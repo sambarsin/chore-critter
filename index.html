@@ -11,7 +11,7 @@
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Three.js for Interactive 3D Mythical Creatures -->
+  <!-- Three.js (r128) for Interactive 3D Mythical Creatures -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <!-- Google Fonts: Fredoka (playful display) & Nunito (crisp kid-friendly body) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -39,11 +39,7 @@
     }
     .font-display { font-family: 'Fredoka', sans-serif; }
 
-    /* Custom Animations */
-    @keyframes floatSlow {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-7px); }
-    }
+    /* Custom UI Animations */
     @keyframes sparklePop {
       0% { transform: scale(0.4) translateY(8px); opacity: 0; }
       40% { transform: scale(1.2) translateY(-6px); opacity: 1; }
@@ -62,7 +58,6 @@
       0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
       100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
     }
-    .anim-float { animation: floatSlow 3.2s ease-in-out infinite; }
     .anim-zzz-1 { animation: zzzFloat 2.2s ease-out infinite; }
     .anim-zzz-2 { animation: zzzFloat 2.2s ease-out 0.7s infinite; }
     .anim-zzz-3 { animation: zzzFloat 2.2s ease-out 1.4s infinite; }
@@ -150,41 +145,31 @@
         ✨ 3D MYTHICAL PET EDITION
       </span>
       <h2 class="font-display font-bold text-3xl sm:text-4xl text-slate-800">Who's Playing?</h2>
-      <p class="text-slate-500 font-bold text-sm sm:text-base mt-1">Tap your profile to care for your 3D pet &amp; check off chores!</p>
+      <p class="text-slate-500 font-bold text-sm sm:text-base mt-1">Tap your profile to care for your 3D mythical pet &amp; check off chores!</p>
     </div>
 
     <!-- Kid Profile Cards Grid -->
     <div id="profiles-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 flex-1 content-start">
       <!-- Rendered dynamically -->
     </div>
-
-    <!-- Footer Tip -->
-    <footer class="mt-8 text-center text-xs font-bold text-slate-400 pb-4">
-      Parent Mode PIN defaults to <span class="text-slate-600 bg-white px-2 py-0.5 rounded-lg border border-slate-200">1234</span> · Add kids, chores &amp; view weekly streaks inside Parent Mode.
-    </footer>
   </section>
 
   <!-- ========================================================================= -->
-  <!-- PAGE 2: KID DASHBOARD (UNIFIED 3D PET + CHORES + SHOP + TRACKER)          -->
+  <!-- PAGE 2: KID DASHBOARD (UNIFIED 3D PET + CHORES / SHOP / TRACKER)          -->
   <!-- ========================================================================= -->
-  <section id="page-kid" class="hidden min-h-screen flex flex-col pb-24 md:pb-6">
-    <!-- Sticky Kid Top Bar -->
-    <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-indigo-100 shadow-sm">
-      <div class="max-w-6xl mx-auto px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2">
+  <section id="page-kid" class="hidden min-h-screen flex flex-col pb-24 md:pb-8">
+    <!-- Top Sticky Kid Header -->
+    <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-indigo-100 px-3 sm:px-5 py-2.5 shadow-sm">
+      <div class="max-w-6xl mx-auto flex items-center justify-between gap-2">
         <div class="flex items-center gap-2 min-w-0">
-          <button onclick="goToProfiles()" class="bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 font-extrabold text-xs sm:text-sm px-3 py-2 rounded-2xl flex items-center gap-1 shrink-0 transition">
-            <span>←</span>
-            <span class="hidden sm:inline">Profiles</span>
+          <button onclick="goToProfiles()" class="bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 font-extrabold text-xs sm:text-sm px-3 py-2 rounded-2xl transition shrink-0">
+            ← Profiles
           </button>
           <div class="flex items-center gap-2 min-w-0">
             <span id="kid-header-avatar" class="text-2xl sm:text-3xl leading-none">🦄</span>
             <div class="min-w-0">
-              <h2 id="kid-header-name" class="font-display font-bold text-base sm:text-lg text-slate-800 truncate leading-tight">Maya</h2>
-              <div class="flex items-center gap-1.5">
-                <span id="kid-header-chores-left" class="text-[11px] font-extrabold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-full border border-indigo-100">
-                  3 chores left
-                </span>
-              </div>
+              <h2 id="kid-header-name" class="font-display font-bold text-base sm:text-lg text-slate-800 leading-tight truncate">Maya</h2>
+              <p id="kid-header-chores-left" class="text-[11px] font-extrabold text-indigo-600 leading-tight truncate">3 chores left</p>
             </div>
           </div>
         </div>
@@ -371,7 +356,7 @@
           <div class="flex items-center justify-between gap-2">
             <div>
               <h3 class="font-display font-bold text-xl text-slate-800">Today's Chores</h3>
-              <p class="text-xs font-bold text-slate-500">Complete chores to earn ⭐ &amp; grow your pet!</p>
+              <p class="text-xs font-bold text-slate-500">Complete chores to earn ⭐ &amp; grow your 3D pet!</p>
             </div>
             <span id="chores-panel-badge" class="bg-indigo-100 text-indigo-700 font-extrabold text-xs px-3 py-1.5 rounded-full border border-indigo-200">
               3 left
@@ -387,7 +372,7 @@
           <div class="bg-white rounded-[2rem] p-4 sm:p-5 shadow-lg border-2 border-indigo-100 space-y-4">
             <div class="flex items-center justify-between">
               <div>
-                <h3 class="font-display font-bold text-xl text-slate-800">🛍️ Pet Accessory Shop</h3>
+                <h3 class="font-display font-bold text-xl text-slate-800">🛍️ 3D Pet Accessory Shop</h3>
                 <p class="text-xs font-bold text-slate-500">Dress up your 3D pet or trade items back for 60% ⭐!</p>
               </div>
             </div>
@@ -411,20 +396,20 @@
           <div class="flex items-center justify-between gap-2">
             <div>
               <h3 class="font-display font-bold text-xl text-slate-800">🏆 Evolved Pet Sanctuary</h3>
-              <p class="text-xs font-bold text-slate-500">Tap any fully grown pet to play &amp; dress them in 3D!</p>
+              <p class="text-xs font-bold text-slate-500">Tap any fully grown 3D pet to spin, play &amp; dress them up!</p>
             </div>
             <span id="species-mastery-badge" class="bg-amber-100 text-amber-800 font-extrabold text-xs px-3 py-1.5 rounded-full border border-amber-200">
               0 / 5 Species
             </span>
           </div>
 
-          <!-- 5 Species Collection Tracker -->
+          <!-- 5 Mythical Species Mastery Row -->
           <div id="species-tracker-row" class="grid grid-cols-5 gap-2">
             <!-- Rendered dynamically -->
           </div>
 
-          <!-- Evolved Pets Cards -->
-          <div id="evolved-pets-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+          <!-- Collected Evolved Pets Grid -->
+          <div id="evolved-pets-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <!-- Rendered dynamically -->
           </div>
         </div>
@@ -516,21 +501,23 @@
         <div class="bg-white rounded-3xl p-5 shadow-md border border-slate-200 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h3 class="font-display font-bold text-lg text-slate-800">Require Parent Approval</h3>
-            <p class="text-xs font-bold text-slate-500">When ON, kids send a notification before earning stars.</p>
+            <p class="text-xs font-bold text-slate-500">Send a phone notification before awarding stars &amp; XP.</p>
           </div>
-          <button id="toggle-approval-btn" onclick="toggleRequireApproval()" class="px-4 py-2 rounded-xl font-extrabold text-xs transition shadow-sm">
-            ON
-          </button>
+          <div class="flex items-center gap-2">
+            <button id="toggle-approval-btn" onclick="toggleRequireApproval()" class="px-4 py-2 rounded-xl font-extrabold text-xs transition shadow-sm bg-emerald-500 text-white">
+              ON · Notify Parent
+            </button>
+            <button onclick="resetAllDailyChores()" class="bg-indigo-100 hover:bg-indigo-200 text-indigo-800 font-extrabold text-xs px-3.5 py-2 rounded-xl transition">
+              🔄 Reset Day
+            </button>
+          </div>
         </div>
 
         <div class="bg-white rounded-3xl p-5 shadow-md border border-slate-200 space-y-3">
-          <div class="flex items-center justify-between">
-            <h3 class="font-display font-bold text-lg text-slate-800">Pending Chore Approvals</h3>
-            <button onclick="resetAllDailyChores()" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-extrabold text-xs px-3 py-1.5 rounded-xl border border-indigo-200 transition">
-              🔄 Reset Daily Chores
-            </button>
+          <h3 class="font-display font-bold text-lg text-slate-800">Pending Chore Approvals</h3>
+          <div id="parent-approvals-list" class="space-y-2.5">
+            <!-- Rendered dynamically -->
           </div>
-          <div id="parent-approvals-list" class="space-y-2.5"></div>
         </div>
       </div>
 
@@ -565,7 +552,26 @@
           <h3 class="font-display font-bold text-lg text-slate-800">Add Kid Profile</h3>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             <input id="new-kid-name" type="text" placeholder="Kid's Name" class="bg-slate-50 border-2 border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-bold focus:outline-none focus:border-indigo-400" />
-            <input id="new-kid-avatar" type="text" value="🦊" maxlength="4" class="bg-slate-50 border-2 border-slate-200 rounded-xl px-3 py-2.5 text-center text-xl focus:outline-none focus:border-indigo-400" />
+            <select id="new-kid-avatar" aria-label="Choose Profile Picture" class="bg-slate-50 border-2 border-slate-200 rounded-xl px-3 py-2.5 text-sm font-extrabold focus:outline-none focus:border-indigo-400">
+              <option value="🦊">🦊 Fox</option>
+              <option value="🦄">🦄 Unicorn</option>
+              <option value="🦖">🦖 Dino</option>
+              <option value="🐉">🐉 Dragon</option>
+              <option value="🦁">🦁 Lion</option>
+              <option value="🐼">🐼 Panda</option>
+              <option value="🐶">🐶 Puppy</option>
+              <option value="🐱">🐱 Kitty</option>
+              <option value="🐰">🐰 Bunny</option>
+              <option value="🐸">🐸 Frog</option>
+              <option value="🦋">🦋 Butterfly</option>
+              <option value="🚀">🚀 Rocket</option>
+              <option value="🦸">🦸 Hero</option>
+              <option value="🧙">🧙 Wizard</option>
+              <option value="🧜">🧜 Mermaid</option>
+              <option value="🤖">🤖 Robot</option>
+              <option value="🌟">🌟 Star</option>
+              <option value="⚽">⚽ Sports</option>
+            </select>
             <select id="new-kid-egg" class="bg-slate-50 border-2 border-slate-200 rounded-xl px-3 py-2.5 text-xs font-extrabold focus:outline-none focus:border-indigo-400">
               <option value="pick">✨ Let Kid Pick Egg!</option>
               <option value="dragon">🐉 Ember Dragon Egg</option>
@@ -719,11 +725,11 @@
   </div>
 
   <!-- ========================================================================= -->
-  <!-- APPLICATION LOGIC & INTERACTIVE 3D ENGINE                                 -->
+  <!-- APPLICATION LOGIC & INTERACTIVE THREE.JS 3D PET ENGINE                    -->
   <!-- ========================================================================= -->
   <script>
     // =========================================================================
-    // 1. PWA MANIFEST & CUSTOM APP ICON INJECTION (FULL-SCREEN ANDROID INSTALL)
+    // 1. PWA MANIFEST & CUSTOM APP ICON (ANDROID FULLSCREEN SUPPORT)
     // =========================================================================
     (function setupPWA() {
       try {
@@ -731,15 +737,20 @@
           <defs>
             <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
               <stop offset="0%" stop-color="#6366f1"/>
-              <stop offset="50%" stop-color="#a855f7"/>
+              <stop offset="55%" stop-color="#a855f7"/>
               <stop offset="100%" stop-color="#ec4899"/>
             </linearGradient>
+            <linearGradient id="egg" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#fffbeb"/>
+              <stop offset="100%" stop-color="#fde68a"/>
+            </linearGradient>
           </defs>
-          <rect width="512" height="512" rx="112" fill="url(#bg)"/>
-          <ellipse cx="256" cy="276" rx="118" ry="148" fill="#fffbeb" stroke="#fde047" stroke-width="14"/>
-          <path d="M160 250 Q256 290 352 250" fill="none" stroke="#f97316" stroke-width="18" stroke-linecap="round"/>
-          <path d="M178 320 Q256 355 334 320" fill="none" stroke="#a855f7" stroke-width="16" stroke-linecap="round"/>
-          <polygon points="256,72 276,122 330,126 288,160 302,212 256,182 210,212 224,160 182,126 236,122" fill="#fde047" stroke="#f59e0b" stroke-width="6"/>
+          <rect width="512" height="512" rx="120" fill="url(#bg)"/>
+          <ellipse cx="256" cy="276" rx="115" ry="145" fill="url(#egg)" stroke="#ffffff" stroke-width="14"/>
+          <circle cx="215" cy="240" r="18" fill="#f59e0b" opacity="0.65"/>
+          <circle cx="295" cy="295" r="24" fill="#ec4899" opacity="0.55"/>
+          <circle cx="235" cy="340" r="14" fill="#6366f1" opacity="0.55"/>
+          <text x="256" y="135" font-size="92" text-anchor="middle">⭐</text>
         </svg>`;
         const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
 
@@ -748,58 +759,115 @@
         appleIcon.href = iconUrl;
         document.head.appendChild(appleIcon);
 
-        const favIcon = document.createElement('link');
-        favIcon.rel = 'icon';
-        favIcon.href = iconUrl;
-        document.head.appendChild(favIcon);
+        const favicon = document.createElement('link');
+        favicon.rel = 'icon';
+        favicon.type = 'image/svg+xml';
+        favicon.href = iconUrl;
+        document.head.appendChild(favicon);
 
         const manifest = {
-          name: 'ChoreCritter - 3D Mythical Pets',
+          name: 'ChoreCritter',
           short_name: 'ChoreCritter',
-          start_url: window.location.pathname || './',
+          description: 'Fun 3D Mythical Pet & Kids Chore Tracker',
+          start_url: '.',
           display: 'standalone',
           background_color: '#eef2ff',
           theme_color: '#6366f1',
           icons: [{ src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }]
         };
         const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
-        const manLink = document.createElement('link');
-        manLink.rel = 'manifest';
-        manLink.href = URL.createObjectURL(blob);
-        document.head.appendChild(manLink);
+        const manifestLink = document.createElement('link');
+        manifestLink.rel = 'manifest';
+        manifestLink.href = URL.createObjectURL(blob);
+        document.head.appendChild(manifestLink);
       } catch (e) {
         console.warn('PWA setup skipped:', e);
       }
     })();
 
     // =========================================================================
-    // 2. STATIC DEFINITIONS: MYTHICAL SPECIES & SHOP ACCESSORIES
+    // 2. DATA DEFINITIONS: MYTHICAL SPECIES & ACCESSORY SHOP
     // =========================================================================
+    const DAYS_SHORT = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
     const SPECIES = {
-      dragon:  { id: 'dragon',  name: 'Ember Dragon',      emoji: '🐉', eggName: 'Magma Egg',         desc: 'Fiery wings, golden horns & glowing flame tail!', color: '#ea580c', bg: 'from-orange-50 to-amber-50 border-orange-200' },
-      unicorn: { id: 'unicorn', name: 'Starlight Unicorn', emoji: '🦄', eggName: 'Crystal Swirl Egg', desc: 'Rainbow mane, golden horn & Pegasus wings!',      color: '#a855f7', bg: 'from-purple-50 to-pink-50 border-purple-200' },
-      phoenix: { id: 'phoenix', name: 'Sunfire Phoenix',   emoji: '🔥', eggName: 'Ember Feather Egg', desc: 'Radiant firebird with flaming crest & wings!',    color: '#ef4444', bg: 'from-rose-50 to-amber-50 border-rose-200' },
-      griffin: { id: 'griffin', name: 'Sky Griffin',       emoji: '🦅', eggName: 'Sky Speckled Egg',  desc: 'Golden lion body with soaring sky-blue wings!',   color: '#0284c7', bg: 'from-sky-50 to-amber-50 border-sky-200' },
-      kitsune: { id: 'kitsune', name: 'Frost Kitsune',     emoji: '🦊', eggName: 'Frosted Rune Egg',  desc: 'Mystical ice fox that grows 1 → 3 → 5 tails!',    color: '#0ea5e9', bg: 'from-cyan-50 to-indigo-50 border-cyan-200' }
+      dragon: {
+        id: 'dragon',
+        name: 'Ember Dragon',
+        emoji: '🐉',
+        eggName: 'Magma Scale Egg',
+        desc: 'Fierce 3D fire dragon with flapping wings, horns & flame tail!',
+        bg: 'from-rose-50 to-orange-50 border-orange-200',
+        primary: 0xef4444,
+        secondary: 0xf97316,
+        belly: 0xfde68a,
+        accent: 0xfacc15
+      },
+      unicorn: {
+        id: 'unicorn',
+        name: 'Starlight Unicorn',
+        emoji: '🦄',
+        eggName: 'Crystal Swirl Egg',
+        desc: 'Magical 3D winged unicorn with a golden spiral horn!',
+        bg: 'from-fuchsia-50 to-indigo-50 border-fuchsia-200',
+        primary: 0xfdf4ff,
+        secondary: 0xe879f9,
+        belly: 0xc084fc,
+        accent: 0xfacc15
+      },
+      phoenix: {
+        id: 'phoenix',
+        name: 'Sunfire Phoenix',
+        emoji: '🔥',
+        eggName: 'Ember Feather Egg',
+        desc: 'Radiant 3D firebird with glowing golden tail plumes!',
+        bg: 'from-amber-50 to-red-50 border-amber-200',
+        primary: 0xf97316,
+        secondary: 0xef4444,
+        belly: 0xfef08a,
+        accent: 0xfde047
+      },
+      griffin: {
+        id: 'griffin',
+        name: 'Sky Griffin',
+        emoji: '🦅',
+        eggName: 'Sky Speckled Egg',
+        desc: 'Noble 3D eagle-lion guardian of the clouds!',
+        bg: 'from-sky-50 to-amber-50 border-sky-200',
+        primary: 0xd97706,
+        secondary: 0xf8fafc,
+        belly: 0xfef3c7,
+        accent: 0x38bdf8
+      },
+      kitsune: {
+        id: 'kitsune',
+        name: 'Frost Kitsune',
+        emoji: '🦊',
+        eggName: 'Frosted Rune Egg',
+        desc: 'Mystical 3D ice fox that grows more glowing tails!',
+        bg: 'from-cyan-50 to-blue-50 border-cyan-200',
+        primary: 0x38bdf8,
+        secondary: 0xe0f2fe,
+        belly: 0xffffff,
+        accent: 0x818cf8
+      }
     };
 
     const SHOP_ITEMS = [
-      { id: 'crown',  name: 'Royal Crown',  emoji: '👑', slot: 'head', price: 25 },
-      { id: 'shades', name: 'Cool Shades',  emoji: '🕶️', slot: 'face', price: 15 },
-      { id: 'wizard', name: 'Wizard Hat',   emoji: '🧙', slot: 'head', price: 30 },
-      { id: 'bowtie', name: 'Fancy Bowtie', emoji: '🎀', slot: 'neck', price: 12 },
-      { id: 'party',  name: 'Party Hat',    emoji: '🥳', slot: 'head', price: 15 },
-      { id: 'cowboy', name: 'Cowboy Hat',   emoji: '🤠', slot: 'head', price: 20 },
-      { id: 'flower', name: 'Flower Crown', emoji: '🌸', slot: 'head', price: 18 },
-      { id: 'cape',   name: 'Star Cape',    emoji: '🦸', slot: 'back', price: 35 }
+      { id: 'crown',  name: 'Royal Crown',  emoji: '👑', price: 20, slot: 'head' },
+      { id: 'wizard', name: 'Wizard Hat',   emoji: '🧙', price: 18, slot: 'head' },
+      { id: 'party',  name: 'Party Hat',    emoji: '🥳', price: 12, slot: 'head' },
+      { id: 'cowboy', name: 'Cowboy Hat',   emoji: '🤠', price: 15, slot: 'head' },
+      { id: 'flower', name: 'Flower Crown', emoji: '🌸', price: 14, slot: 'head' },
+      { id: 'shades', name: 'Cool Shades',  emoji: '🕶️', price: 12, slot: 'face' },
+      { id: 'bowtie', name: 'Fancy Bowtie', emoji: '🎀', price: 10, slot: 'neck' },
+      { id: 'cape',   name: 'Star Cape',    emoji: '🦸', price: 22, slot: 'back' }
     ];
 
-    const DAYS_SHORT = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-
     // =========================================================================
-    // 3. STATE MANAGEMENT & MULTI-TAB / LOCAL STORAGE SYNC
+    // 3. APPLICATION STATE & PERSISTENCE (localStorage + MULTI-TAB SYNC)
     // =========================================================================
-    let roomCode = localStorage.getItem('chorecritter_room') || 'FAM123';
+    let roomCode = (localStorage.getItem('chorecritter_room') || 'FAM123').toUpperCase();
     let state = null;
     let currentPage = 'profiles'; // 'profiles' | 'kid' | 'parent'
     let activeKidId = null;
@@ -807,32 +875,12 @@
     let parentSubTab = 'approvals';
     let isParentUnlocked = false;
     let enteredPin = '';
-    let activeNotifChoreId = null;
-    let activeNotifKidId = null;
-
-    // Egg Picker & Sanctuary modal state
-    let eggPickerMode = 'new'; // 'new' | 'adopt'
+    let eggPickerMode = 'new';
     let selectedEggSpecies = 'dragon';
     let sanctuaryPetId = null;
-
-    // BroadcastChannel for instant multi-tab sync on same device
-    let syncChannel = null;
-    try {
-      if (typeof BroadcastChannel !== 'undefined') {
-        syncChannel = new BroadcastChannel('chorecritter_sync_v3');
-        syncChannel.onmessage = (ev) => {
-          if (ev.data && ev.data.room === roomCode && ev.data.state) {
-            state = ev.data.state;
-            renderAll();
-          }
-        };
-      }
-    } catch (e) {}
-
-    function getTodayDayIndex() {
-      const jsDay = new Date().getDay(); // 0=Sun..6=Sat
-      return jsDay === 0 ? 6 : jsDay - 1; // 0=Mon..6=Sun
-    }
+    let activeNotifKidId = null;
+    let activeNotifChoreId = null;
+    let toastTimer = null;
 
     function createDefaultState() {
       return {
@@ -843,70 +891,63 @@
             id: 'kid_maya',
             name: 'Maya',
             avatar: '🦄',
-            stars: 35,
+            stars: 25,
             needsEggPick: false,
-            ownedAccessories: ['crown', 'shades'],
+            ownedAccessories: ['crown'],
             pet: {
               name: 'Starlight',
               species: 'unicorn',
-              xp: 110, // 10 XP away from Stage 3 Legendary so parents can test maturing right away!
+              xp: 110,
               isHatched: true,
               hunger: 85,
               thirst: 80,
               energy: 90,
               equipped: { head: 'crown', face: null, neck: null, back: null }
             },
-            evolvedPets: [
-              {
-                id: 'evo_demo_1',
-                name: 'Snowbell',
-                species: 'kitsune',
-                evolvedDate: 'Last Week',
-                equipped: { head: null, face: 'shades', neck: null, back: null }
-              }
-            ],
-            weeklyHistory: [3, 2, 4, 3, 2, 1, 0],
-            weeklyStars: [25, 20, 40, 30, 15, 10, 0]
+            evolvedPets: [],
+            weeklyHistory: [2, 3, 2, 4, 3, 1, 0],
+            weeklyStars: [20, 30, 15, 40, 25, 10, 0]
           },
           {
             id: 'kid_leo',
             name: 'Leo',
             avatar: '🦖',
-            stars: 20,
+            stars: 15,
             needsEggPick: false,
-            ownedAccessories: ['bowtie'],
+            ownedAccessories: [],
             pet: {
               name: 'Blaze',
               species: 'dragon',
               xp: 25,
               isHatched: true,
-              hunger: 75,
-              thirst: 70,
+              hunger: 78,
+              thirst: 72,
               energy: 85,
-              equipped: { head: null, face: null, neck: 'bowtie', back: null }
+              equipped: { head: null, face: null, neck: null, back: null }
             },
             evolvedPets: [],
-            weeklyHistory: [2, 3, 2, 4, 2, 0, 0],
-            weeklyStars: [20, 30, 15, 35, 20, 0, 0]
+            weeklyHistory: [1, 2, 2, 3, 2, 2, 0],
+            weeklyStars: [10, 20, 20, 30, 15, 20, 0]
           }
         ],
         chores: [
-          { id: 'c1', title: 'Make Your Bed',   emoji: '🛏️', points: 10, assignedTo: 'all',      statusByKid: {} },
-          { id: 'c2', title: 'Brush Teeth',     emoji: '🪥', points: 5,  assignedTo: 'all',      statusByKid: {} },
-          { id: 'c3', title: 'Help Set Table',  emoji: '🍽️', points: 10, assignedTo: 'all',      statusByKid: {} },
-          { id: 'c4', title: 'Clean Up Toys',   emoji: '🧸', points: 15, assignedTo: 'kid_maya', statusByKid: {} },
-          { id: 'c5', title: 'Feed the Dog',    emoji: '🐶', points: 15, assignedTo: 'kid_leo',  statusByKid: {} }
+          { id: 'c_bed',   title: 'Make Your Bed',  emoji: '🛏️', points: 10, assignedTo: 'all',      statusByKid: {} },
+          { id: 'c_teeth', title: 'Brush Teeth',    emoji: '🪥', points: 5,  assignedTo: 'all',      statusByKid: {} },
+          { id: 'c_table', title: 'Help Set Table', emoji: '🍽️', points: 10, assignedTo: 'all',      statusByKid: {} },
+          { id: 'c_toys',  title: 'Clean Up Toys',  emoji: '🧸', points: 15, assignedTo: 'kid_maya', statusByKid: {} },
+          { id: 'c_dog',   title: 'Feed the Dog',   emoji: '🐶', points: 15, assignedTo: 'kid_leo',  statusByKid: {} }
         ]
       };
     }
 
-    function storageKeyFor(code) {
-      return 'chorecritter_state_v3_' + code;
+    function getStorageKey() {
+      return `chorecritter_state_${roomCode}`;
     }
 
     function loadFamilyState() {
       try {
-        const raw = localStorage.getItem(storageKeyFor(roomCode));
+        localStorage.setItem('chorecritter_room', roomCode);
+        const raw = localStorage.getItem(getStorageKey());
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed && Array.isArray(parsed.kids) && Array.isArray(parsed.chores)) {
@@ -915,7 +956,7 @@
           }
         }
       } catch (e) {
-        console.warn('Error loading saved state:', e);
+        console.warn('Could not read saved state, loading defaults:', e);
       }
       state = createDefaultState();
       persistFamilyState(false);
@@ -924,63 +965,67 @@
     function persistFamilyState(shouldRender = true) {
       try {
         localStorage.setItem('chorecritter_room', roomCode);
-        localStorage.setItem(storageKeyFor(roomCode), JSON.stringify(state));
-        if (syncChannel) {
-          syncChannel.postMessage({ room: roomCode, state });
-        }
+        localStorage.setItem(getStorageKey(), JSON.stringify(state));
       } catch (e) {
-        console.warn('Storage save failed:', e);
+        console.warn('Could not save state:', e);
       }
       if (shouldRender) renderAll();
     }
 
+    window.addEventListener('storage', (e) => {
+      if (e.key === getStorageKey() && e.newValue) {
+        try {
+          state = JSON.parse(e.newValue);
+          renderAll();
+        } catch (err) { /* ignore malformed storage */ }
+      }
+    });
+
     // =========================================================================
-    // 4. PET STAGE, MOOD & HELPER FUNCTIONS
+    // 4. CORE HELPER FUNCTIONS
     // =========================================================================
+    function getActiveKid() {
+      return state ? state.kids.find(k => k.id === activeKidId) || null : null;
+    }
+
+    function getChoresForKid(kidId) {
+      return (state.chores || []).filter(c => c.assignedTo === 'all' || c.assignedTo === kidId);
+    }
+
+    function getChoresLeftCount(kidId) {
+      return getChoresForKid(kidId).filter(c => {
+        const st = (c.statusByKid && c.statusByKid[kidId]) || 'todo';
+        return st !== 'approved';
+      }).length;
+    }
+
+    function getTotalPendingApprovals() {
+      let count = 0;
+      (state.chores || []).forEach(c => {
+        if (!c.statusByKid) return;
+        Object.values(c.statusByKid).forEach(st => {
+          if (st === 'pending') count++;
+        });
+      });
+      return count;
+    }
+
     function getPetStageInfo(pet) {
       const xp = pet.xp || 0;
       if (!pet.isHatched) {
-        return {
-          stage: 0,
-          label: xp >= 20 ? 'Stage 0 · Ready to Hatch!' : 'Stage 0 · Mystical Egg',
-          readyToHatch: xp >= 20,
-          isMature: false,
-          minXp: 0,
-          nextXp: 20,
-          pct: Math.min(100, Math.round((xp / 20) * 100))
-        };
+        const readyToHatch = xp >= 20;
+        const pct = Math.min(100, Math.round((xp / 20) * 100));
+        return { stage: 0, label: 'Stage 0 · Mystical Egg', nextXp: 20, pct, readyToHatch, isMature: false };
       }
       if (xp < 60) {
-        return {
-          stage: 1,
-          label: 'Stage 1 · Baby Hatchling',
-          readyToHatch: false,
-          isMature: false,
-          minXp: 20,
-          nextXp: 60,
-          pct: Math.min(100, Math.max(5, Math.round(((xp - 20) / 40) * 100)))
-        };
+        const pct = Math.min(100, Math.round(((xp - 20) / 40) * 100));
+        return { stage: 1, label: 'Stage 1 · Baby Hatchling', nextXp: 60, pct: Math.max(5, pct), readyToHatch: false, isMature: false };
       }
       if (xp < 120) {
-        return {
-          stage: 2,
-          label: 'Stage 2 · Mid-Size Teen',
-          readyToHatch: false,
-          isMature: false,
-          minXp: 60,
-          nextXp: 120,
-          pct: Math.min(100, Math.max(5, Math.round(((xp - 60) / 60) * 100)))
-        };
+        const pct = Math.min(100, Math.round(((xp - 60) / 60) * 100));
+        return { stage: 2, label: 'Stage 2 · Teen Explorer', nextXp: 120, pct: Math.max(5, pct), readyToHatch: false, isMature: false };
       }
-      return {
-        stage: 3,
-        label: 'Stage 3 · Legendary Adult',
-        readyToHatch: false,
-        isMature: true,
-        minXp: 120,
-        nextXp: 120,
-        pct: 100
-      };
+      return { stage: 3, label: 'Stage 3 · Legendary Adult', nextXp: 120, pct: 100, readyToHatch: false, isMature: true };
     }
 
     function getPetMood(pet, stageInfo) {
@@ -992,88 +1037,74 @@
     }
 
     function getPetSpeech(pet, stageInfo, mood) {
-      const sp = SPECIES[pet.species] || SPECIES.dragon;
-      if (stageInfo.stage === 0) {
-        return stageInfo.readyToHatch
-          ? `Crack! Crack! Tap my ${sp.eggName} to hatch me! ✨`
-          : `Keep doing chores! ${Math.max(0, 20 - pet.xp)} more ⭐ XP to hatch!`;
-      }
-      if (mood === 'hungry')  return `Rumble... I'm hungry! Feed me a snack? 🍎`;
-      if (mood === 'thirsty') return `Phew, I'm thirsty! Can I have water? 💧`;
-      if (mood === 'tired')   return `Yaaawn... I'm sleepy! Time for a nap? 🌙`;
-      if (stageInfo.isMature) return `I'm a Legendary ${sp.name}! You can adopt a new egg anytime! 🌟`;
-      return `I'm feeling awesome! Drag to spin me or do chores to help me grow! ✨`;
+      if (stageInfo.readyToHatch) return "I'm wiggling! Tap my egg to hatch me! ✨";
+      if (stageInfo.stage === 0) return `Earn ${Math.max(0, 20 - pet.xp)} more ⭐ XP so I can hatch!`;
+      if (mood === 'hungry') return "My tummy is rumbling! Can I have a snack? 🍎";
+      if (mood === 'thirsty') return "I'm super thirsty! Some water please? 💧";
+      if (mood === 'tired') return "Yaaawn... I need a cozy nap! 🌙";
+      if (stageInfo.isMature) return "I'm a Legendary Adult! Ready to adopt a new egg anytime! 🌟";
+      return "Yay! Let's finish chores so I can grow even bigger! ⭐";
     }
 
-    function getActiveKid() {
-      if (!state || !activeKidId) return null;
-      return state.kids.find(k => k.id === activeKidId) || null;
+    function getTodayDayIndex() {
+      const jsDay = new Date().getDay(); // 0=Sun, 1=Mon..6=Sat
+      return jsDay === 0 ? 6 : jsDay - 1;
     }
 
-    function getChoresForKid(kidId) {
-      return state.chores.filter(c => c.assignedTo === 'all' || c.assignedTo === kidId);
-    }
-
-    function getChoresLeftCount(kidId) {
-      return getChoresForKid(kidId).filter(c => {
-        const st = (c.statusByKid && c.statusByKid[kidId]) || 'todo';
-        return st === 'todo';
-      }).length;
-    }
-
-    function getTotalPendingApprovals() {
-      let count = 0;
-      state.chores.forEach(c => {
-        if (!c.statusByKid) return;
-        Object.values(c.statusByKid).forEach(st => { if (st === 'pending') count++; });
-      });
-      return count;
-    }
-
-    function calculateStreak(weeklyHistory) {
-      if (!Array.isArray(weeklyHistory)) return 0;
-      const today = getTodayDayIndex();
+    function calculateStreak(hist) {
+      if (!Array.isArray(hist)) return 0;
       let streak = 0;
+      const today = getTodayDayIndex();
       for (let i = today; i >= 0; i--) {
-        if ((weeklyHistory[i] || 0) > 0) streak++;
+        if ((hist[i] || 0) > 0) streak++;
         else if (i < today) break;
       }
       return streak;
     }
 
     // =========================================================================
-    // 5. AUDIO CHIMES, CONFETTI & TOAST HELPERS
+    // 5. FEEDBACK EFFECTS: SOUND CHIMES, TOAST, CONFETTI, SPARKLES
     // =========================================================================
-    function playChime(type = 'pop') {
+    function playChime(type) {
       try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         if (!AudioCtx) return;
         const ctx = new AudioCtx();
         const now = ctx.currentTime;
-        const notes = type === 'success' ? [523.25, 659.25, 783.99, 1046.5] : (type === 'alert' ? [587.33, 880] : [523.25, 659.25]);
-        notes.forEach((freq, i) => {
+
+        const playNote = (freq, start, dur, vol = 0.12) => {
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
           osc.type = 'sine';
-          osc.frequency.setValueAtTime(freq, now + i * 0.08);
-          gain.gain.setValueAtTime(0.12, now + i * 0.08);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.25);
+          osc.frequency.setValueAtTime(freq, start);
+          gain.gain.setValueAtTime(vol, start);
+          gain.gain.exponentialRampToValueAtTime(0.001, start + dur);
           osc.connect(gain);
           gain.connect(ctx.destination);
-          osc.start(now + i * 0.08);
-          osc.stop(now + i * 0.08 + 0.26);
-        });
-      } catch (e) {}
+          osc.start(start);
+          osc.stop(start + dur);
+        };
+
+        if (type === 'success') {
+          playNote(523.25, now, 0.14);
+          playNote(659.25, now + 0.1, 0.14);
+          playNote(783.99, now + 0.2, 0.22);
+        } else if (type === 'alert') {
+          playNote(440, now, 0.12);
+          playNote(587.33, now + 0.12, 0.16);
+        } else {
+          playNote(600, now, 0.1, 0.1);
+        }
+      } catch (e) { /* AudioContext blocked until gesture */ }
     }
 
-    let toastTimer = null;
     function showToast(msg) {
-      const el = document.getElementById('toast-box');
-      if (!el) return;
-      el.textContent = msg;
-      el.classList.remove('hidden');
+      const box = document.getElementById('toast-box');
+      if (!box) return;
+      box.textContent = msg;
+      box.classList.remove('hidden');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+      toastTimer = setTimeout(() => box.classList.add('hidden'), 2800);
     }
 
     function triggerSparkles() {
@@ -1086,142 +1117,95 @@
     function launchConfetti() {
       const layer = document.getElementById('confetti-layer');
       if (!layer) return;
-      const colors = ['#f43f5e', '#f59e0b', '#10b981', '#3b82f6', '#a855f7', '#ec4899'];
-      for (let i = 0; i < 28; i++) {
+      const colors = ['#6366f1', '#ec4899', '#f59e0b', '#10b981', '#38bdf8'];
+      for (let i = 0; i < 24; i++) {
         const piece = document.createElement('div');
-        piece.style.position = 'absolute';
-        piece.style.left = Math.random() * 100 + 'vw';
-        piece.style.top = '-16px';
-        piece.style.width = (8 + Math.random() * 6) + 'px';
-        piece.style.height = (8 + Math.random() * 8) + 'px';
-        piece.style.backgroundColor = colors[i % colors.length];
-        piece.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
-        piece.style.animation = `confettiFall ${1.3 + Math.random() * 1.1}s linear forwards`;
+        piece.style.cssText = `
+          position:absolute; top:-16px; left:${Math.random() * 100}%;
+          width:10px; height:10px; border-radius:3px;
+          background:${colors[i % colors.length]};
+          animation: confettiFall ${1.1 + Math.random() * 0.9}s ease-out forwards;
+        `;
         layer.appendChild(piece);
-        setTimeout(() => piece.remove(), 2500);
+        setTimeout(() => piece.remove(), 2200);
       }
     }
 
     // =========================================================================
-    // 6. INTERACTIVE 3D MYTHICAL CREATURES ENGINE (Three.js)
+    // 6. INTERACTIVE THREE.JS 3D MYTHICAL PET ENGINE
     // =========================================================================
-    let mainPetStage3D = null;
-    let sanctuaryPetStage3D = null;
-
-    class Pet3DStage {
+    class MythicalPet3DStage {
       constructor(containerId, onTapCallback) {
-        this.container = document.getElementById(containerId);
-        this.onTap = onTapCallback;
-        this.enabled = false;
-        this.running = false;
-        this.rafId = null;
-        this.clock = null;
-
+        this.containerId = containerId;
+        this.onTapCallback = onTapCallback;
+        this.container = null;
+        this.scene = null;
+        this.camera = null;
+        this.renderer = null;
+        this.petRoot = null;
+        this.animParts = { wingsL: [], wingsR: [], tails: [], aura: null };
+        this.particles = [];
         this.currentKey = '';
-        this.stage = 0;
         this.mood = 'happy';
+        this.stage = 1;
         this.species = 'dragon';
-
-        // Interactive 360° spin & tap state
-        this.targetRotY = 0.28;
-        this.currentRotY = 0.28;
-        this.targetRotX = 0.08;
-        this.currentRotX = 0.08;
+        this.rotY = 0.25;
+        this.rotX = 0.08;
+        this.jumpVel = 0;
+        this.jumpY = 0;
         this.isDragging = false;
         this.dragMoved = false;
-        this.lastPointerX = 0;
-        this.lastPointerY = 0;
-        this.bounceTime = 0;
-
-        this.rig = {
-          bodyGroup: null,
-          leftWing: null,
-          rightWing: null,
-          tails: [],
-          auraRing: null,
-          particles: []
-        };
-
-        this.initThree();
+        this.lastX = 0;
+        this.lastY = 0;
+        this.clock = new THREE.Clock();
+        this.initialized = false;
       }
 
-      initThree() {
-        if (!this.container || typeof THREE === 'undefined') return;
-        try {
-          this.scene = new THREE.Scene();
-          this.clock = new THREE.Clock();
+      init() {
+        if (this.initialized || typeof THREE === 'undefined') return;
+        this.container = document.getElementById(this.containerId);
+        if (!this.container) return;
 
-          const w = Math.max(220, this.container.clientWidth || 300);
-          const h = Math.max(190, this.container.clientHeight || 224);
+        const w = Math.max(200, this.container.clientWidth || 300);
+        const h = Math.max(180, this.container.clientHeight || 224);
 
-          this.camera = new THREE.PerspectiveCamera(38, w / h, 0.1, 100);
-          this.camera.position.set(0, 1.38, 5.4);
-          this.camera.lookAt(0, 0.72, 0);
+        this.scene = new THREE.Scene();
+        this.camera = new THREE.PerspectiveCamera(38, w / h, 0.1, 50);
+        this.camera.position.set(0, 1.35, 5.4);
+        this.camera.lookAt(0, 0.55, 0);
 
-          this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
-          this.renderer.setSize(w, h);
-          this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-          this.renderer.shadowMap.enabled = true;
-          this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        this.renderer.setSize(w, h);
+        this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        this.container.innerHTML = '';
+        this.container.appendChild(this.renderer.domElement);
 
-          this.container.innerHTML = '';
-          this.renderer.domElement.style.width = '100%';
-          this.renderer.domElement.style.height = '100%';
-          this.renderer.domElement.style.display = 'block';
-          this.container.appendChild(this.renderer.domElement);
+        // Warm 3-Point Stylized Lighting
+        const hemi = new THREE.HemisphereLight(0xffffff, 0xc7d2fe, 0.95);
+        this.scene.add(hemi);
 
-          // Warm Studio Lighting + Magical Rim Light
-          const hemi = new THREE.HemisphereLight(0xffffff, 0xcbd5e1, 0.95);
-          this.scene.add(hemi);
+        const keyLight = new THREE.DirectionalLight(0xfff7ed, 1.05);
+        keyLight.position.set(3.5, 5.5, 4.5);
+        this.scene.add(keyLight);
 
-          const dirLight = new THREE.DirectionalLight(0xfffbeb, 0.95);
-          dirLight.position.set(4, 7, 5);
-          dirLight.castShadow = true;
-          dirLight.shadow.mapSize.width = 512;
-          dirLight.shadow.mapSize.height = 512;
-          this.scene.add(dirLight);
+        const rimLight = new THREE.DirectionalLight(0x818cf8, 0.55);
+        rimLight.position.set(-4, 2.5, -3.5);
+        this.scene.add(rimLight);
 
-          const rimLight = new THREE.DirectionalLight(0xa5b4fc, 0.55);
-          rimLight.position.set(-4, 4, -5);
-          this.scene.add(rimLight);
+        // Soft floating grass/shadow pedestal
+        const pad = new THREE.Mesh(
+          new THREE.CylinderGeometry(1.45, 1.6, 0.14, 28),
+          new THREE.MeshStandardMaterial({ color: 0x86efac, roughness: 0.85, transparent: true, opacity: 0.72 })
+        );
+        pad.position.y = -0.78;
+        this.scene.add(pad);
 
-          // Ground Pedestal Disk
-          const pedGeo = new THREE.CylinderGeometry(1.35, 1.48, 0.12, 32);
-          const pedMat = new THREE.MeshStandardMaterial({ color: 0xd1fae5, roughness: 0.85, metalness: 0.05 });
-          this.pedestal = new THREE.Mesh(pedGeo, pedMat);
-          this.pedestal.position.y = -0.06;
-          this.pedestal.receiveShadow = true;
-          this.scene.add(this.pedestal);
-
-          const ringGeo = new THREE.TorusGeometry(1.32, 0.035, 12, 40);
-          const ringMat = new THREE.MeshStandardMaterial({ color: 0x6ee7b7, roughness: 0.5 });
-          const pedRing = new THREE.Mesh(ringGeo, ringMat);
-          pedRing.rotation.x = Math.PI / 2;
-          pedRing.position.y = 0.01;
-          this.scene.add(pedRing);
-
-          this.pivot = new THREE.Group();
-          this.scene.add(this.pivot);
-
-          this.particleGroup = new THREE.Group();
-          this.scene.add(this.particleGroup);
-
-          this.bindInteractions();
-          this.enabled = true;
-
-          if (typeof ResizeObserver !== 'undefined') {
-            this.resizeObserver = new ResizeObserver(() => this.handleResize());
-            this.resizeObserver.observe(this.container);
-          }
-          window.addEventListener('resize', () => this.handleResize());
-        } catch (err) {
-          console.warn('WebGL unavailable, falling back to 2D:', err);
-          this.enabled = false;
-        }
+        this.bindPointerEvents(this.renderer.domElement);
+        this.initialized = true;
       }
 
-      handleResize() {
-        if (!this.enabled || !this.container) return;
+      resize() {
+        if (!this.initialized || !this.container) return;
         const w = this.container.clientWidth;
         const h = this.container.clientHeight;
         if (w < 10 || h < 10) return;
@@ -1230,923 +1214,798 @@
         this.renderer.setSize(w, h);
       }
 
-      bindInteractions() {
-        const el = this.renderer.domElement;
-
-        const onStart = (cx, cy) => {
+      bindPointerEvents(dom) {
+        const start = (x, y) => {
           this.isDragging = true;
           this.dragMoved = false;
-          this.lastPointerX = cx;
-          this.lastPointerY = cy;
+          this.lastX = x;
+          this.lastY = y;
         };
-
-        const onMove = (cx, cy) => {
+        const move = (x, y) => {
           if (!this.isDragging) return;
-          const dx = cx - this.lastPointerX;
-          const dy = cy - this.lastPointerY;
-          if (Math.abs(dx) > 4 || Math.abs(dy) > 4) this.dragMoved = true;
-          this.targetRotY += dx * 0.014;
-          this.targetRotX = Math.max(-0.35, Math.min(0.45, this.targetRotX + dy * 0.008));
-          this.lastPointerX = cx;
-          this.lastPointerY = cy;
+          const dx = x - this.lastX;
+          const dy = y - this.lastY;
+          if (Math.abs(dx) > 3 || Math.abs(dy) > 3) this.dragMoved = true;
+          this.rotY += dx * 0.014;
+          this.rotX = Math.max(-0.35, Math.min(0.45, this.rotX + dy * 0.008));
+          this.lastX = x;
+          this.lastY = y;
         };
-
-        const onEnd = () => {
-          if (!this.isDragging) return;
+        const end = () => {
+          if (this.isDragging && !this.dragMoved && this.onTapCallback) {
+            this.onTapCallback();
+          }
           this.isDragging = false;
-          if (!this.dragMoved && typeof this.onTap === 'function') {
-            this.triggerActionBurst();
-            this.onTap();
-          }
         };
 
-        el.addEventListener('mousedown', (e) => onStart(e.clientX, e.clientY));
-        window.addEventListener('mousemove', (e) => onMove(e.clientX, e.clientY));
-        window.addEventListener('mouseup', onEnd);
+        dom.addEventListener('mousedown', (e) => start(e.clientX, e.clientY));
+        window.addEventListener('mousemove', (e) => move(e.clientX, e.clientY));
+        window.addEventListener('mouseup', end);
 
-        el.addEventListener('touchstart', (e) => {
-          if (e.touches.length === 1) onStart(e.touches[0].clientX, e.touches[0].clientY);
+        dom.addEventListener('touchstart', (e) => {
+          if (e.touches.length === 1) start(e.touches[0].clientX, e.touches[0].clientY);
         }, { passive: true });
-
-        el.addEventListener('touchmove', (e) => {
-          if (this.isDragging && e.touches.length === 1) {
-            e.preventDefault();
-            onMove(e.touches[0].clientX, e.touches[0].clientY);
-          }
-        }, { passive: false });
-
-        el.addEventListener('touchend', onEnd);
+        dom.addEventListener('touchmove', (e) => {
+          if (e.touches.length === 1) move(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: true });
+        dom.addEventListener('touchend', end);
       }
 
-      setRunning(shouldRun) {
-        if (!this.enabled) return;
-        if (shouldRun && !this.running) {
-          this.running = true;
-          this.clock.getDelta();
-          this.handleResize();
-          this.animate();
-        } else if (!shouldRun && this.running) {
-          this.running = false;
-          if (this.rafId) cancelAnimationFrame(this.rafId);
-        }
+      mat(color, roughness = 0.48, metalness = 0.08, emissive = 0x000000) {
+        return new THREE.MeshStandardMaterial({ color, roughness, metalness, emissive });
       }
 
-      triggerActionBurst() {
-        this.bounceTime = 0.65;
-        if (!this.enabled) return;
-        const colorsBySpecies = {
-          dragon:  [0xf97316, 0xfacc15, 0xef4444],
-          unicorn: [0xf472b6, 0x38bdf8, 0xfde047],
-          phoenix: [0xef4444, 0xf59e0b, 0xfef08a],
-          griffin: [0x38bdf8, 0xfbbf24, 0xffffff],
-          kitsune: [0x38bdf8, 0xbae6fd, 0x818cf8]
-        };
-        const palette = colorsBySpecies[this.species] || [0xfde047, 0x38bdf8];
+      addEyes(headGroup, zPos, yPos = 0.06, xSpan = 0.22, size = 0.095) {
+        const whiteMat = this.mat(0xffffff, 0.2, 0.05);
+        const pupilMat = this.mat(0x0f172a, 0.1, 0.1);
+        const shineMat = this.mat(0xffffff, 0.1, 0.1, 0x444444);
 
-        for (let i = 0; i < 16; i++) {
-          const geo = new THREE.OctahedronGeometry(0.08 + Math.random() * 0.06, 0);
-          const mat = new THREE.MeshStandardMaterial({
-            color: palette[i % palette.length],
-            emissive: palette[i % palette.length],
-            emissiveIntensity: 0.65,
-            roughness: 0.3
-          });
-          const mesh = new THREE.Mesh(geo, mat);
-          mesh.position.set((Math.random() - 0.5) * 0.6, 0.85 + Math.random() * 0.5, (Math.random() - 0.5) * 0.6);
-          const angle = Math.random() * Math.PI * 2;
-          const speed = 1.2 + Math.random() * 1.8;
-          this.particleGroup.add(mesh);
-          this.rig.particles.push({
-            mesh,
-            vx: Math.cos(angle) * speed,
-            vy: 1.5 + Math.random() * 2.2,
-            vz: Math.sin(angle) * speed,
-            life: 0.85
-          });
-        }
-      }
-
-      mat(color, opts = {}) {
-        return new THREE.MeshStandardMaterial({
-          color,
-          roughness: opts.roughness ?? 0.46,
-          metalness: opts.metalness ?? 0.08,
-          emissive: opts.emissive ?? 0x000000,
-          emissiveIntensity: opts.emissiveIntensity ?? 0,
-          transparent: !!opts.transparent,
-          opacity: opts.opacity ?? 1,
-          side: opts.doubleSide ? THREE.DoubleSide : THREE.FrontSide
-        });
-      }
-
-      addEyes(headGroup, xOffset, yPos, zPos, eyeScale, mood, irisColor = 0x1e293b) {
         [-1, 1].forEach(side => {
-          const x = side * xOffset;
-          if (mood === 'tired') {
-            const lid = new THREE.Mesh(new THREE.BoxGeometry(0.14 * eyeScale, 0.03 * eyeScale, 0.05), this.mat(0x1e293b));
-            lid.position.set(x, yPos, zPos + 0.02);
-            headGroup.add(lid);
-          } else {
-            const white = new THREE.Mesh(new THREE.SphereGeometry(0.095 * eyeScale, 14, 14), this.mat(0xffffff, { roughness: 0.2 }));
-            white.position.set(x, yPos, zPos);
-            headGroup.add(white);
+          const eye = new THREE.Mesh(new THREE.SphereGeometry(size, 14, 14), whiteMat);
+          eye.position.set(side * xSpan, yPos, zPos);
+          headGroup.add(eye);
 
-            const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.068 * eyeScale, 14, 14), this.mat(irisColor, { roughness: 0.15 }));
-            pupil.position.set(x * 1.02, yPos, zPos + 0.045 * eyeScale);
-            headGroup.add(pupil);
+          const pupil = new THREE.Mesh(new THREE.SphereGeometry(size * 0.62, 12, 12), pupilMat);
+          pupil.position.set(side * xSpan, yPos, zPos + size * 0.55);
+          headGroup.add(pupil);
 
-            const shine = new THREE.Mesh(new THREE.SphereGeometry(0.024 * eyeScale, 8, 8), this.mat(0xffffff, { emissive: 0xffffff, emissiveIntensity: 0.6 }));
-            shine.position.set(x - 0.02 * eyeScale, yPos + 0.03 * eyeScale, zPos + 0.095 * eyeScale);
-            headGroup.add(shine);
-
-            if (mood === 'hungry' || mood === 'thirsty') {
-              const brow = new THREE.Mesh(new THREE.BoxGeometry(0.15 * eyeScale, 0.028 * eyeScale, 0.04), this.mat(0x1e293b));
-              brow.position.set(x, yPos + 0.11 * eyeScale, zPos + 0.05 * eyeScale);
-              brow.rotation.z = side * 0.35;
-              headGroup.add(brow);
-            }
-          }
+          const shine = new THREE.Mesh(new THREE.SphereGeometry(size * 0.24, 8, 8), shineMat);
+          shine.position.set(side * xSpan + size * 0.22, yPos + size * 0.25, zPos + size * 0.95);
+          headGroup.add(shine);
         });
       }
 
-      updatePet(species, stage, mood, equipped) {
-        if (!this.enabled) return false;
-        this.species = SPECIES[species] ? species : 'dragon';
-        this.stage = stage;
-        this.mood = mood;
-
-        const key = `${this.species}|${stage}|${mood}|${JSON.stringify(equipped || {})}`;
-        if (key === this.currentKey) return true;
-        this.currentKey = key;
-
-        while (this.pivot.children.length > 0) {
-          this.pivot.remove(this.pivot.children[0]);
-        }
-        this.rig.bodyGroup = null;
-        this.rig.leftWing = null;
-        this.rig.rightWing = null;
-        this.rig.tails = [];
-        this.rig.auraRing = null;
-
-        const pedColors = {
-          dragon: 0xffedd5, unicorn: 0xf3e8ff, phoenix: 0xfee2e2, griffin: 0xe0f2fe, kitsune: 0xecfeff
-        };
-        if (this.pedestal) this.pedestal.material.color.setHex(pedColors[this.species] || 0xd1fae5);
-
-        const group = new THREE.Group();
-        this.rig.bodyGroup = group;
-
-        if (stage === 0) {
-          this.build3DEgg(group, this.species, mood);
-        } else {
-          const anchors = this.build3DCreature(group, this.species, stage, mood);
-          this.attach3DAccessories(anchors, equipped);
-          if (stage === 3) {
-            const auraGeo = new THREE.TorusGeometry(1.18, 0.032, 10, 48);
-            const auraMat = new THREE.MeshStandardMaterial({
-              color: 0xfde047, emissive: 0xf59e0b, emissiveIntensity: 0.7, roughness: 0.2
-            });
-            const aura = new THREE.Mesh(auraGeo, auraMat);
-            aura.rotation.x = Math.PI / 2;
-            aura.position.y = 0.22;
-            group.add(aura);
-            this.rig.auraRing = aura;
-          }
-        }
-
-        // Physical Growth Scale: Egg (0.95) -> Small Baby (0.68) -> Mid-Size Teen (0.88) -> Full-Size Legendary Adult (1.08)
-        const stageScales = { 0: 0.95, 1: 0.68, 2: 0.88, 3: 1.08 };
-        const sc = stageScales[stage] || 1;
-        group.scale.set(sc, sc, sc);
-
-        this.pivot.add(group);
-        return true;
-      }
-
-      // STAGE 0: 3D MYSTICAL EGG IN NEST
-      build3DEgg(group, species, mood) {
+      buildEggModel(sp) {
+        const g = new THREE.Group();
+        // Cozy wooden nest
         const nest = new THREE.Mesh(
-          new THREE.TorusGeometry(0.68, 0.16, 12, 24),
-          this.mat(species === 'dragon' ? 0x78350f : (species === 'kitsune' ? 0xbae6fd : 0xd97706), { roughness: 0.85 })
+          new THREE.TorusGeometry(0.76, 0.22, 12, 24),
+          this.mat(0xb45309, 0.9, 0.02)
         );
         nest.rotation.x = Math.PI / 2;
-        nest.position.y = 0.14;
-        group.add(nest);
+        nest.position.y = -0.42;
+        g.add(nest);
 
-        const eggThemes = {
-          dragon:  { shell: 0x451a03, accent: 0xf97316, glow: 0xfacc15 },
-          unicorn: { shell: 0xf5f3ff, accent: 0xf472b6, glow: 0x38bdf8 },
-          phoenix: { shell: 0xfee2e2, accent: 0xef4444, glow: 0xf59e0b },
-          griffin: { shell: 0xe0f2fe, accent: 0xfbbf24, glow: 0x0284c7 },
-          kitsune: { shell: 0xecfeff, accent: 0x38bdf8, glow: 0x818cf8 }
-        };
-        const t = eggThemes[species] || eggThemes.dragon;
-
-        const eggGeo = new THREE.SphereGeometry(0.66, 28, 24);
-        eggGeo.scale(0.88, 1.18, 0.88);
-        const eggMesh = new THREE.Mesh(eggGeo, this.mat(t.shell, { roughness: 0.32, metalness: 0.12 }));
-        eggMesh.position.y = 0.86;
-        eggMesh.castShadow = true;
-        group.add(eggMesh);
-
-        const band1 = new THREE.Mesh(
-          new THREE.TorusGeometry(0.56, 0.045, 10, 32),
-          this.mat(t.accent, { emissive: t.accent, emissiveIntensity: mood === 'ready' ? 0.75 : 0.25 })
+        const nestBase = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.75, 0.6, 0.24, 18),
+          this.mat(0x92400e, 0.95, 0.02)
         );
-        band1.rotation.x = Math.PI / 2.2;
-        band1.rotation.y = 0.3;
-        band1.position.y = 0.78;
-        group.add(band1);
+        nestBase.position.y = -0.54;
+        g.add(nestBase);
 
-        const band2 = new THREE.Mesh(
-          new THREE.TorusGeometry(0.49, 0.038, 10, 32),
-          this.mat(t.glow, { emissive: t.glow, emissiveIntensity: mood === 'ready' ? 0.85 : 0.3 })
+        // Sculpted Mystical Egg
+        const egg = new THREE.Mesh(
+          new THREE.SphereGeometry(0.68, 24, 24),
+          this.mat(sp.primary, 0.3, 0.12)
         );
-        band2.rotation.x = Math.PI / 1.85;
-        band2.rotation.y = -0.35;
-        band2.position.y = 1.05;
-        group.add(band2);
+        egg.scale.set(0.92, 1.28, 0.92);
+        egg.position.y = 0.22;
+        g.add(egg);
 
-        const gem = new THREE.Mesh(
-          new THREE.OctahedronGeometry(0.16, 0),
-          this.mat(t.glow, { emissive: t.glow, emissiveIntensity: 0.65, roughness: 0.2 })
-        );
-        gem.position.set(0, 1.75, 0);
-        group.add(gem);
-        this.rig.auraRing = gem;
+        // Glowing Spots / Runes
+        const spotMat = this.mat(sp.accent, 0.25, 0.2, sp.secondary);
+        const spots = [
+          [0.42, 0.45, 0.36, 0.14],
+          [-0.4, 0.18, 0.44, 0.17],
+          [0.12, 0.68, 0.46, 0.11],
+          [-0.36, 0.56, -0.35, 0.13],
+          [0.38, 0.05, -0.4, 0.15]
+        ];
+        spots.forEach(([x, y, z, r]) => {
+          const s = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 12), spotMat);
+          s.position.set(x, y, z);
+          g.add(s);
+        });
+
+        return g;
       }
 
-      build3DCreature(group, species, stage, mood) {
-        if (species === 'dragon')  return this.buildDragon3D(group, stage, mood);
-        if (species === 'unicorn') return this.buildUnicorn3D(group, stage, mood);
-        if (species === 'phoenix') return this.buildPhoenix3D(group, stage, mood);
-        if (species === 'griffin') return this.buildGriffin3D(group, stage, mood);
-        return this.buildKitsune3D(group, stage, mood);
-      }
+      buildDragon(sp, stage) {
+        const g = new THREE.Group();
+        const bodyMat = this.mat(sp.primary, 0.42, 0.12);
+        const bellyMat = this.mat(sp.belly, 0.55, 0.05);
+        const hornMat = this.mat(sp.accent, 0.35, 0.25);
+        const wingMat = this.mat(sp.secondary, 0.45, 0.1);
 
-      // 1. EMBER DRAGON
-      buildDragon3D(group, stage, mood) {
-        const bodyMat = this.mat(0xea580c, { roughness: 0.42 });
-        const darkMat = this.mat(0x9a3412, { roughness: 0.5 });
-        const bellyMat = this.mat(0xfef08a, { roughness: 0.55 });
-        const hornMat = this.mat(0xfde047, { roughness: 0.28, metalness: 0.2 });
-        const wingMemMat = this.mat(0xfb923c, { roughness: 0.35, emissive: 0xea580c, emissiveIntensity: 0.2, doubleSide: true });
+        // Torso
+        const torso = new THREE.Mesh(new THREE.SphereGeometry(0.66, 20, 20), bodyMat);
+        torso.scale.set(0.92, 1.05, 1.22);
+        torso.position.set(0, 0.12, 0);
+        g.add(torso);
 
-        const torso = new THREE.Mesh(new THREE.SphereGeometry(0.56, 20, 18), bodyMat);
-        torso.scale.set(0.95, 1.05, 1.25);
-        torso.position.set(0, 0.72, -0.05);
-        torso.castShadow = true;
-        group.add(torso);
-
-        for (let i = 0; i < 4; i++) {
-          const plate = new THREE.Mesh(new THREE.SphereGeometry(0.32 - i * 0.03, 14, 12), bellyMat);
-          plate.scale.set(1.15, 0.42, 0.55);
-          plate.position.set(0, 0.48 + i * 0.15, 0.44 - i * 0.04);
-          group.add(plate);
+        // Armored Belly Plates
+        for (let i = 0; i < 3; i++) {
+          const plate = new THREE.Mesh(new THREE.BoxGeometry(0.56 - i * 0.05, 0.16, 0.18), bellyMat);
+          plate.position.set(0, -0.18 + i * 0.2, 0.66 - i * 0.04);
+          g.add(plate);
         }
 
-        [[-0.36, 0.28, 0.32], [0.36, 0.28, 0.32], [-0.4, 0.3, -0.34], [0.4, 0.3, -0.34]].forEach(([lx, ly, lz]) => {
-          const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 0.46, 12), bodyMat);
-          leg.position.set(lx, ly, lz);
-          leg.castShadow = true;
-          group.add(leg);
-
-          const foot = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 10), darkMat);
-          foot.scale.set(1, 0.55, 1.25);
-          foot.position.set(lx, 0.08, lz + 0.06);
-          group.add(foot);
-
-          [-0.07, 0, 0.07].forEach(cx => {
-            const claw = new THREE.Mesh(new THREE.ConeGeometry(0.032, 0.12, 8), hornMat);
-            claw.rotation.x = Math.PI / 2;
-            claw.position.set(lx + cx, 0.06, lz + 0.24);
-            group.add(claw);
-          });
-        });
-
-        const neckLen = stage === 1 ? 0.35 : (stage === 2 ? 0.5 : 0.62);
-        const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.3, neckLen, 14), bodyMat);
-        neck.position.set(0, 1.15 + (neckLen - 0.35) * 0.4, 0.34);
-        neck.rotation.x = 0.28;
-        group.add(neck);
-
+        // Neck & Dragon Head
         const headGroup = new THREE.Group();
-        headGroup.position.set(0, 1.38 + (neckLen - 0.35) * 0.85, 0.46);
-        group.add(headGroup);
+        headGroup.position.set(0, 0.92, 0.52);
 
-        const cranium = new THREE.Mesh(new THREE.SphereGeometry(0.34, 18, 16), bodyMat);
-        cranium.scale.set(1.05, 0.95, 1.1);
+        const cranium = new THREE.Mesh(new THREE.SphereGeometry(0.44, 18, 18), bodyMat);
+        cranium.scale.set(1.0, 0.92, 1.1);
         headGroup.add(cranium);
 
-        const snoutLen = stage === 1 ? 0.36 : (stage === 2 ? 0.48 : 0.58);
-        const snout = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.22, snoutLen), bodyMat);
-        snout.position.set(0, -0.05, 0.3 + snoutLen * 0.3);
+        // Projecting Snout + Nostrils
+        const snout = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.26, 0.52), bodyMat);
+        snout.position.set(0, -0.06, 0.42);
         headGroup.add(snout);
 
-        const jaw = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.09, snoutLen * 0.9), bellyMat);
-        jaw.position.set(0, -0.17, 0.28 + snoutLen * 0.28);
-        headGroup.add(jaw);
-
-        [-0.08, 0.08].forEach(nx => {
-          const nostril = new THREE.Mesh(new THREE.SphereGeometry(0.03, 8, 8), darkMat);
-          nostril.position.set(nx, 0.03, 0.3 + snoutLen * 0.72);
-          headGroup.add(nostril);
+        [-0.12, 0.12].forEach(nx => {
+          const nos = new THREE.Mesh(new THREE.SphereGeometry(0.04, 8, 8), this.mat(0x1e293b));
+          nos.position.set(nx, 0.02, 0.67);
+          headGroup.add(nos);
         });
 
-        this.addEyes(headGroup, 0.2, 0.08, 0.25, stage === 1 ? 1.25 : 1.0, mood, 0xb45309);
-
-        const hornLen = stage === 1 ? 0.26 : (stage === 2 ? 0.46 : 0.68);
+        // Curved Horns (grow with stage)
+        const hornLen = 0.24 + stage * 0.16;
         [-1, 1].forEach(side => {
-          const horn = new THREE.Mesh(new THREE.ConeGeometry(0.065 + stage * 0.012, hornLen, 10), hornMat);
-          horn.position.set(side * 0.2, 0.26 + hornLen * 0.3, -0.14);
-          horn.rotation.x = -0.58;
-          horn.rotation.z = -side * 0.32;
+          const horn = new THREE.Mesh(new THREE.ConeGeometry(0.08, hornLen, 10), hornMat);
+          horn.position.set(side * 0.26, 0.36 + stage * 0.04, -0.12);
+          horn.rotation.z = -side * 0.35;
+          horn.rotation.x = -0.35;
           headGroup.add(horn);
         });
 
-        for (let i = 0; i < 4 + stage; i++) {
-          const spike = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.16 + stage * 0.03, 6), hornMat);
-          spike.position.set(0, 1.18 - i * 0.1, 0.1 - i * 0.18);
-          spike.rotation.x = -0.45;
-          group.add(spike);
+        this.addEyes(headGroup, 0.34, 0.1, 0.21, 0.095);
+        g.add(headGroup);
+
+        // Dorsal Spine Ridges
+        const ridgeCount = 2 + stage;
+        for (let i = 0; i < ridgeCount; i++) {
+          const spike = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.22 + (stage * 0.04), 6), hornMat);
+          spike.position.set(0, 0.68 - i * 0.14, -0.12 - i * 0.24);
+          spike.rotation.x = -0.55;
+          g.add(spike);
         }
 
-        const wingSpan = stage === 1 ? 0.72 : (stage === 2 ? 1.12 : 1.48);
-        const buildDragonWing = (side) => {
-          const wingPivot = new THREE.Group();
-          wingPivot.position.set(side * 0.4, 1.05, -0.05);
-
-          const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.055, wingSpan, 8), darkMat);
-          arm.rotation.z = -side * (Math.PI / 2.6);
-          arm.position.set(side * wingSpan * 0.46, wingSpan * 0.22, -0.1);
-          wingPivot.add(arm);
-
-          const shape = new THREE.Shape();
-          shape.moveTo(0, 0);
-          shape.lineTo(side * wingSpan * 0.98, wingSpan * 0.42);
-          shape.lineTo(side * wingSpan * 0.78, -wingSpan * 0.28);
-          shape.lineTo(side * wingSpan * 0.42, -wingSpan * 0.18);
-          shape.lineTo(0, -0.35);
-          shape.closePath();
-
-          const mem = new THREE.Mesh(new THREE.ShapeGeometry(shape), wingMemMat);
-          mem.position.set(0, 0.05, -0.12);
-          wingPivot.add(mem);
-
-          group.add(wingPivot);
-          return wingPivot;
-        };
-        this.rig.leftWing = buildDragonWing(-1);
-        this.rig.rightWing = buildDragonWing(1);
-
-        const tailPivot = new THREE.Group();
-        tailPivot.position.set(0, 0.56, -0.58);
-        const segCount = 3 + stage;
-        for (let i = 0; i < segCount; i++) {
-          const r = Math.max(0.06, 0.2 - i * 0.026);
-          const seg = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 10), bodyMat);
-          seg.position.set(0, i * 0.04, -i * 0.22);
-          tailPivot.add(seg);
-        }
-        const flame = new THREE.Mesh(
-          new THREE.ConeGeometry(0.14 + stage * 0.02, 0.36 + stage * 0.06, 10),
-          this.mat(0xfacc15, { emissive: 0xf97316, emissiveIntensity: 0.9, roughness: 0.2 })
-        );
-        flame.position.set(0, segCount * 0.05 + 0.14, -segCount * 0.22);
-        tailPivot.add(flame);
-        group.add(tailPivot);
-        this.rig.tails.push(tailPivot);
-
-        return {
-          head: { parent: headGroup, pos: [0, 0.36, 0.02] },
-          face: { parent: headGroup, pos: [0, 0.08, 0.36] },
-          neck: { parent: group, pos: [0, 1.05, 0.48] },
-          back: { parent: group, pos: [0, 0.95, -0.45] }
-        };
-      }
-
-      // 2. STARLIGHT UNICORN
-      buildUnicorn3D(group, stage, mood) {
-        const coatMat = this.mat(0xfaf5ff, { roughness: 0.45 });
-        const hoofMat = this.mat(0xa855f7, { roughness: 0.3, metalness: 0.25 });
-        const hornMat = this.mat(0xfbbf24, { emissive: 0xf59e0b, emissiveIntensity: 0.35, roughness: 0.2, metalness: 0.35 });
-        const maneColors = [0xf472b6, 0x38bdf8, 0xfde047, 0xc084fc];
-
-        const torso = new THREE.Mesh(new THREE.SphereGeometry(0.48, 20, 18), coatMat);
-        torso.scale.set(0.88, 0.88, 1.38);
-        torso.position.set(0, 0.78, 0);
-        torso.castShadow = true;
-        group.add(torso);
-
-        [[-0.28, 0.36], [0.28, 0.36], [-0.28, -0.38], [0.28, -0.38]].forEach(([lx, lz]) => {
-          const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.08, 0.64, 12), coatMat);
-          leg.position.set(lx, 0.36, lz);
-          leg.castShadow = true;
-          group.add(leg);
-
-          const hoof = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.1, 0.14, 12), hoofMat);
-          hoof.position.set(lx, 0.07, lz);
-          group.add(hoof);
+        // Clawed Legs
+        const legPositions = [[-0.4, -0.46, 0.34], [0.4, -0.46, 0.34], [-0.42, -0.46, -0.34], [0.42, -0.46, -0.34]];
+        legPositions.forEach(([x, y, z]) => {
+          const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 0.48, 10), bodyMat);
+          leg.position.set(x, y, z);
+          g.add(leg);
+          const claw = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.14, 6), hornMat);
+          claw.position.set(x, y - 0.22, z + 0.14);
+          claw.rotation.x = Math.PI / 2;
+          g.add(claw);
         });
 
-        const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.26, 0.62, 14), coatMat);
-        neck.position.set(0, 1.18, 0.44);
-        neck.rotation.x = 0.25;
-        group.add(neck);
+        // Articulated Bat-Style Wings
+        const wingSpan = 0.65 + stage * 0.28;
+        [-1, 1].forEach(side => {
+          const wingPivot = new THREE.Group();
+          wingPivot.position.set(side * 0.42, 0.42, -0.06);
 
-        for (let i = 0; i < 4; i++) {
-          const tuft = new THREE.Mesh(new THREE.SphereGeometry(0.14, 12, 10), this.mat(maneColors[i % maneColors.length], { roughness: 0.4 }));
-          tuft.scale.set(0.75, 1.15, 1.25);
-          tuft.position.set(0, 1.42 - i * 0.14, 0.24 - i * 0.05);
-          group.add(tuft);
-        }
+          const wingBone = new THREE.Mesh(new THREE.BoxGeometry(wingSpan, 0.1, 0.08), bodyMat);
+          wingBone.position.set(side * (wingSpan / 2), 0.18, 0);
+          wingBone.rotation.z = side * 0.28;
+          wingPivot.add(wingBone);
 
+          const membrane = new THREE.Mesh(new THREE.BoxGeometry(wingSpan * 0.95, 0.46 + stage * 0.08, 0.04), wingMat);
+          membrane.position.set(side * (wingSpan / 2), -0.02, -0.04);
+          membrane.rotation.z = side * 0.18;
+          wingPivot.add(membrane);
+
+          g.add(wingPivot);
+          if (side < 0) this.animParts.wingsL.push(wingPivot);
+          else this.animParts.wingsR.push(wingPivot);
+        });
+
+        // Segmented Tail + Glowing Flame Tip
+        const tailPivot = new THREE.Group();
+        tailPivot.position.set(0, -0.06, -0.72);
+        const tailBody = new THREE.Mesh(new THREE.ConeGeometry(0.22, 1.15, 10), bodyMat);
+        tailBody.rotation.x = -Math.PI / 2.2;
+        tailBody.position.set(0, 0.05, -0.45);
+        tailPivot.add(tailBody);
+
+        const flame = new THREE.Mesh(
+          new THREE.ConeGeometry(0.16, 0.38, 10),
+          this.mat(0xfacc15, 0.2, 0.1, 0xf97316)
+        );
+        flame.position.set(0, 0.22, -1.02);
+        tailPivot.add(flame);
+        g.add(tailPivot);
+        this.animParts.tails.push(tailPivot);
+
+        return { group: g, headGroup, neckPos: [0, 0.48, 0.56], backPos: [0, 0.45, -0.42] };
+      }
+
+      buildUnicorn(sp, stage) {
+        const g = new THREE.Group();
+        const bodyMat = this.mat(sp.primary, 0.35, 0.05);
+        const maneMat = this.mat(sp.secondary, 0.4, 0.1, 0x3b0764);
+        const hornMat = this.mat(sp.accent, 0.25, 0.55, 0x854d0e);
+        const hoofMat = this.mat(0x6366f1, 0.4, 0.2);
+
+        // Equine Body
+        const torso = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.72, 1.38), bodyMat);
+        torso.position.set(0, 0.12, 0);
+        g.add(torso);
+
+        // 4 Hooved Legs
+        [[-0.28, -0.44, 0.46], [0.28, -0.44, 0.46], [-0.28, -0.44, -0.46], [0.28, -0.44, -0.46]].forEach(([x, y, z]) => {
+          const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.1, 0.58, 10), bodyMat);
+          leg.position.set(x, y, z);
+          g.add(leg);
+          const hoof = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.12, 0.12, 10), hoofMat);
+          hoof.position.set(x, y - 0.28, z);
+          g.add(hoof);
+        });
+
+        // Arched Neck
+        const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.28, 0.72, 12), bodyMat);
+        neck.position.set(0, 0.64, 0.48);
+        neck.rotation.x = 0.28;
+        g.add(neck);
+
+        // Unicorn Head
         const headGroup = new THREE.Group();
-        headGroup.position.set(0, 1.52, 0.56);
-        group.add(headGroup);
+        headGroup.position.set(0, 1.02, 0.62);
 
-        headGroup.add(new THREE.Mesh(new THREE.SphereGeometry(0.28, 16, 16), coatMat));
+        const headBox = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.48, 0.68), bodyMat);
+        headGroup.add(headBox);
 
-        const muzzle = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.18, 0.38, 14), coatMat);
-        muzzle.rotation.x = Math.PI / 2.2;
-        muzzle.position.set(0, -0.08, 0.26);
+        const muzzle = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.3, 0.36), this.mat(0xfce7f3, 0.4));
+        muzzle.position.set(0, -0.06, 0.42);
         headGroup.add(muzzle);
 
+        // Ears
         [-1, 1].forEach(side => {
-          const ear = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.22, 10), coatMat);
-          ear.position.set(side * 0.17, 0.26, -0.05);
-          ear.rotation.z = -side * 0.25;
+          const ear = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.26, 8), bodyMat);
+          ear.position.set(side * 0.2, 0.34, -0.14);
+          ear.rotation.z = -side * 0.2;
           headGroup.add(ear);
         });
 
-        const hornH = stage === 1 ? 0.3 : (stage === 2 ? 0.48 : 0.66);
-        const horn = new THREE.Mesh(new THREE.ConeGeometry(0.055, hornH, 12), hornMat);
-        horn.position.set(0, 0.26 + hornH * 0.42, 0.18);
-        horn.rotation.x = 0.32;
+        // Golden Spiral Horn
+        const hornLen = 0.38 + stage * 0.18;
+        const horn = new THREE.Mesh(new THREE.ConeGeometry(0.075, hornLen, 10), hornMat);
+        horn.position.set(0, 0.42 + stage * 0.06, 0.14);
+        horn.rotation.x = 0.35;
         headGroup.add(horn);
 
-        this.addEyes(headGroup, 0.18, 0.04, 0.2, stage === 1 ? 1.2 : 1.0, mood, 0x7e22ce);
-
-        const tailPivot = new THREE.Group();
-        tailPivot.position.set(0, 0.85, -0.62);
-        for (let i = 0; i < 4; i++) {
-          const plume = new THREE.Mesh(new THREE.SphereGeometry(0.14 - i * 0.015, 12, 10), this.mat(maneColors[i % maneColors.length]));
-          plume.scale.set(0.85, 1.35, 0.9);
-          plume.position.set(0, -i * 0.14, -0.12 - i * 0.08);
-          tailPivot.add(plume);
-        }
-        group.add(tailPivot);
-        this.rig.tails.push(tailPivot);
-
-        if (stage >= 2) {
-          const wScale = stage === 2 ? 0.72 : 1.15;
-          const buildWing = (side) => {
-            const wp = new THREE.Group();
-            wp.position.set(side * 0.38, 1.02, 0.04);
-            for (let f = 0; f < 4; f++) {
-              const feather = new THREE.Mesh(new THREE.BoxGeometry(0.65 * wScale - f * 0.08, 0.08, 0.22), this.mat(f === 0 ? 0xf5f3ff : 0xe9d5ff));
-              feather.position.set(side * (0.34 * wScale), 0.12 - f * 0.09, -0.05 - f * 0.08);
-              feather.rotation.z = side * (0.32 - f * 0.12);
-              wp.add(feather);
-            }
-            group.add(wp);
-            return wp;
-          };
-          this.rig.leftWing = buildWing(-1);
-          this.rig.rightWing = buildWing(1);
-        }
-
-        return {
-          head: { parent: headGroup, pos: [0, 0.3, -0.04] },
-          face: { parent: headGroup, pos: [0, 0.04, 0.32] },
-          neck: { parent: group, pos: [0, 1.05, 0.56] },
-          back: { parent: group, pos: [0, 0.95, -0.4] }
-        };
-      }
-
-      // 3. SUNFIRE PHOENIX
-      buildPhoenix3D(group, stage, mood) {
-        const redMat = this.mat(0xef4444, { roughness: 0.38 });
-        const orangeMat = this.mat(0xf97316, { roughness: 0.35, emissive: 0xea580c, emissiveIntensity: 0.25 });
-        const goldMat = this.mat(0xfacc15, { roughness: 0.25, emissive: 0xf59e0b, emissiveIntensity: 0.45 });
-
-        const torso = new THREE.Mesh(new THREE.SphereGeometry(0.48, 20, 18), redMat);
-        torso.scale.set(0.92, 1.18, 0.95);
-        torso.position.set(0, 0.85, 0);
-        torso.castShadow = true;
-        group.add(torso);
-
-        const chest = new THREE.Mesh(new THREE.SphereGeometry(0.36, 16, 14), goldMat);
-        chest.scale.set(0.95, 1.05, 0.65);
-        chest.position.set(0, 0.82, 0.26);
-        group.add(chest);
-
-        [-0.18, 0.18].forEach(lx => {
-          const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.04, 0.34, 8), goldMat);
-          leg.position.set(lx, 0.22, 0.05);
-          group.add(leg);
-          const foot = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.05, 0.22), goldMat);
-          foot.position.set(lx, 0.05, 0.1);
-          group.add(foot);
+        // Rainbow Mane Tufts
+        const maneColors = [0xec4899, 0xa855f7, 0x38bdf8];
+        maneColors.forEach((mc, i) => {
+          const tuft = new THREE.Mesh(new THREE.SphereGeometry(0.15, 10, 10), this.mat(mc, 0.35));
+          tuft.position.set(0, 0.26 - i * 0.22, -0.32 - i * 0.08);
+          headGroup.add(tuft);
         });
 
+        this.addEyes(headGroup, 0.3, 0.06, 0.21, 0.085);
+        g.add(headGroup);
+
+        // Pegasus Wings (sprout at Stage 2 & grow at Stage 3)
+        if (stage >= 2) {
+          const span = stage === 2 ? 0.72 : 1.05;
+          [-1, 1].forEach(side => {
+            const wp = new THREE.Group();
+            wp.position.set(side * 0.42, 0.4, 0.05);
+            const wing = new THREE.Mesh(new THREE.BoxGeometry(span, 0.42, 0.06), this.mat(0xffffff, 0.3, 0.1));
+            wing.position.set(side * (span / 2), 0.14, 0);
+            wing.rotation.z = side * 0.26;
+            wp.add(wing);
+            g.add(wp);
+            if (side < 0) this.animParts.wingsL.push(wp);
+            else this.animParts.wingsR.push(wp);
+          });
+        }
+
+        // Flowing Starlight Tail
+        const tailPivot = new THREE.Group();
+        tailPivot.position.set(0, 0.24, -0.7);
+        const tailMesh = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.85, 10), maneMat);
+        tailMesh.rotation.x = -2.3;
+        tailMesh.position.set(0, -0.28, -0.26);
+        tailPivot.add(tailMesh);
+        g.add(tailPivot);
+        this.animParts.tails.push(tailPivot);
+
+        return { group: g, headGroup, neckPos: [0, 0.56, 0.68], backPos: [0, 0.48, -0.2] };
+      }
+
+      buildPhoenix(sp, stage) {
+        const g = new THREE.Group();
+        const bodyMat = this.mat(sp.primary, 0.35, 0.1, 0x7c2d12);
+        const redMat = this.mat(sp.secondary, 0.35, 0.1);
+        const goldMat = this.mat(sp.accent, 0.25, 0.35, 0x854d0e);
+
+        // Regal Bird Body
+        const torso = new THREE.Mesh(new THREE.SphereGeometry(0.62, 18, 18), bodyMat);
+        torso.scale.set(0.88, 1.15, 1.05);
+        torso.position.set(0, 0.18, 0);
+        g.add(torso);
+
+        // Golden Chest Plumage
+        const chest = new THREE.Mesh(new THREE.SphereGeometry(0.46, 14, 14), goldMat);
+        chest.position.set(0, 0.12, 0.28);
+        g.add(chest);
+
+        // Bird Head
         const headGroup = new THREE.Group();
-        headGroup.position.set(0, 1.5, 0.16);
-        group.add(headGroup);
+        headGroup.position.set(0, 0.96, 0.24);
+        const cranium = new THREE.Mesh(new THREE.SphereGeometry(0.4, 16, 16), redMat);
+        headGroup.add(cranium);
 
-        headGroup.add(new THREE.Mesh(new THREE.SphereGeometry(0.3, 18, 16), redMat));
-
-        const beak = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.26, 8), goldMat);
+        // Hooked Golden Beak
+        const beak = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.36, 8), goldMat);
         beak.rotation.x = Math.PI / 1.8;
-        beak.position.set(0, -0.03, 0.34);
+        beak.position.set(0, -0.04, 0.44);
         headGroup.add(beak);
 
-        const crestCount = 2 + stage;
-        for (let i = 0; i < crestCount; i++) {
-          const spread = (i - (crestCount - 1) / 2) * 0.28;
-          const plume = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.32 + stage * 0.09, 8), i % 2 === 0 ? goldMat : orangeMat);
-          plume.position.set(spread * 0.45, 0.34, -0.06);
-          plume.rotation.z = -spread;
+        // Flaming Head Crest
+        for (let i = -1; i <= 1; i++) {
+          const plume = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.36 + stage * 0.1, 8), goldMat);
+          plume.position.set(i * 0.14, 0.44, -0.08);
+          plume.rotation.z = -i * 0.3;
           plume.rotation.x = -0.35;
           headGroup.add(plume);
         }
 
-        this.addEyes(headGroup, 0.17, 0.05, 0.22, stage === 1 ? 1.2 : 1.0, mood, 0x1e293b);
+        this.addEyes(headGroup, 0.32, 0.08, 0.18, 0.085);
+        g.add(headGroup);
 
-        const wSpan = stage === 1 ? 0.72 : (stage === 2 ? 1.1 : 1.42);
-        const buildBirdWing = (side) => {
-          const wp = new THREE.Group();
-          wp.position.set(side * 0.38, 1.02, -0.04);
-          const mats = [redMat, orangeMat, goldMat, orangeMat];
-          for (let f = 0; f < 4; f++) {
-            const blade = new THREE.Mesh(new THREE.BoxGeometry(wSpan - f * 0.14, 0.07, 0.24), mats[f]);
-            blade.position.set(side * (wSpan * 0.48 - f * 0.05), 0.16 - f * 0.11, -f * 0.08);
-            blade.rotation.z = side * (0.35 - f * 0.15);
-            wp.add(blade);
-          }
-          group.add(wp);
-          return wp;
-        };
-        this.rig.leftWing = buildBirdWing(-1);
-        this.rig.rightWing = buildBirdWing(1);
-
-        const tailPivot = new THREE.Group();
-        tailPivot.position.set(0, 0.62, -0.4);
-        const tailCount = 2 + stage;
-        for (let i = 0; i < tailCount; i++) {
-          const spread = (i - (tailCount - 1) / 2) * 0.26;
-          const feather = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.04, 0.65 + stage * 0.18), i % 2 === 0 ? goldMat : orangeMat);
-          feather.position.set(spread * 0.5, -0.1, -0.38 - stage * 0.08);
-          feather.rotation.y = spread;
-          feather.rotation.x = -0.25;
-          tailPivot.add(feather);
-        }
-        group.add(tailPivot);
-        this.rig.tails.push(tailPivot);
-
-        return {
-          head: { parent: headGroup, pos: [0, 0.34, 0.02] },
-          face: { parent: headGroup, pos: [0, 0.05, 0.32] },
-          neck: { parent: group, pos: [0, 1.2, 0.35] },
-          back: { parent: group, pos: [0, 0.95, -0.42] }
-        };
-      }
-
-      // 4. SKY GRIFFIN
-      buildGriffin3D(group, stage, mood) {
-        const lionMat = this.mat(0xfbbf24, { roughness: 0.48 });
-        const eagleMat = this.mat(0xf8fafc, { roughness: 0.42 });
-        const skyMat = this.mat(0x38bdf8, { roughness: 0.36 });
-        const beakMat = this.mat(0xf59e0b, { roughness: 0.3, metalness: 0.2 });
-
-        const backBody = new THREE.Mesh(new THREE.SphereGeometry(0.46, 18, 16), lionMat);
-        backBody.scale.set(0.95, 0.92, 1.15);
-        backBody.position.set(0, 0.68, -0.18);
-        backBody.castShadow = true;
-        group.add(backBody);
-
-        const frontChest = new THREE.Mesh(new THREE.SphereGeometry(0.48, 18, 16), eagleMat);
-        frontChest.scale.set(1.0, 1.05, 0.92);
-        frontChest.position.set(0, 0.82, 0.26);
-        group.add(frontChest);
-
-        [[-0.3, 0.32, true], [0.3, 0.32, true], [-0.32, -0.4, false], [0.32, -0.4, false]].forEach(([lx, lz, isFront]) => {
-          const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.1, 0.52, 12), isFront ? eagleMat : lionMat);
-          leg.position.set(lx, 0.32, lz);
-          group.add(leg);
-          const paw = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 10), isFront ? beakMat : lionMat);
-          paw.scale.set(1, 0.55, 1.3);
-          paw.position.set(lx, 0.08, lz + 0.06);
-          group.add(paw);
+        // Talons
+        [-0.24, 0.24].forEach(x => {
+          const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.42, 8), goldMat);
+          leg.position.set(x, -0.48, 0.04);
+          g.add(leg);
         });
 
+        // Layered Feathered Wings
+        const span = 0.72 + stage * 0.3;
+        [-1, 1].forEach(side => {
+          const wp = new THREE.Group();
+          wp.position.set(side * 0.48, 0.34, 0);
+          const w1 = new THREE.Mesh(new THREE.BoxGeometry(span, 0.36, 0.07), redMat);
+          w1.position.set(side * (span / 2), 0.14, 0);
+          w1.rotation.z = side * 0.22;
+          wp.add(w1);
+
+          const w2 = new THREE.Mesh(new THREE.BoxGeometry(span * 0.85, 0.24, 0.06), goldMat);
+          w2.position.set(side * (span / 2.2), -0.08, -0.03);
+          w2.rotation.z = side * 0.12;
+          wp.add(w2);
+
+          g.add(wp);
+          if (side < 0) this.animParts.wingsL.push(wp);
+          else this.animParts.wingsR.push(wp);
+        });
+
+        // Flowing Fiery Tail Feathers
+        const tailPivot = new THREE.Group();
+        tailPivot.position.set(0, -0.08, -0.58);
+        for (let i = -1; i <= 1; i++) {
+          const feather = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.06, 0.9 + stage * 0.2), i === 0 ? goldMat : redMat);
+          feather.position.set(i * 0.22, -0.06, -0.45);
+          feather.rotation.y = i * 0.25;
+          feather.rotation.x = -0.2;
+          tailPivot.add(feather);
+        }
+        g.add(tailPivot);
+        this.animParts.tails.push(tailPivot);
+
+        return { group: g, headGroup, neckPos: [0, 0.56, 0.46], backPos: [0, 0.4, -0.45] };
+      }
+
+      buildGriffin(sp, stage) {
+        const g = new THREE.Group();
+        const lionMat = this.mat(sp.primary, 0.5, 0.05);
+        const eagleMat = this.mat(sp.secondary, 0.35, 0.05);
+        const beakMat = this.mat(0xfacc15, 0.3, 0.3);
+        const skyMat = this.mat(sp.accent, 0.35, 0.1);
+
+        // Golden Lion Body + White Eagle Chest
+        const torso = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.72, 1.32), lionMat);
+        torso.position.set(0, 0.1, 0);
+        g.add(torso);
+
+        const chest = new THREE.Mesh(new THREE.SphereGeometry(0.5, 16, 16), eagleMat);
+        chest.position.set(0, 0.22, 0.48);
+        g.add(chest);
+
+        // 4 Legs
+        [[-0.3, -0.44, 0.44], [0.3, -0.44, 0.44], [-0.3, -0.44, -0.44], [0.3, -0.44, -0.44]].forEach(([x, y, z], idx) => {
+          const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.11, 0.56, 10), idx < 2 ? beakMat : lionMat);
+          leg.position.set(x, y, z);
+          g.add(leg);
+        });
+
+        // Eagle Head
         const headGroup = new THREE.Group();
-        headGroup.position.set(0, 1.42, 0.42);
-        group.add(headGroup);
+        headGroup.position.set(0, 0.92, 0.56);
+        const cranium = new THREE.Mesh(new THREE.SphereGeometry(0.42, 16, 16), eagleMat);
+        headGroup.add(cranium);
 
-        headGroup.add(new THREE.Mesh(new THREE.SphereGeometry(0.32, 18, 16), eagleMat));
-
-        const beak = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.28, 8), beakMat);
+        const beak = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.38, 8), beakMat);
         beak.rotation.x = Math.PI / 1.85;
-        beak.position.set(0, -0.04, 0.34);
+        beak.position.set(0, -0.05, 0.45);
         headGroup.add(beak);
 
+        // Sky-Blue Ear Tufts
         [-1, 1].forEach(side => {
-          const tuft = new THREE.Mesh(new THREE.ConeGeometry(0.075, 0.28 + stage * 0.05, 8), skyMat);
-          tuft.position.set(side * 0.22, 0.25, -0.04);
-          tuft.rotation.z = -side * 0.42;
-          tuft.rotation.x = -0.25;
+          const tuft = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.3 + stage * 0.06, 8), skyMat);
+          tuft.position.set(side * 0.28, 0.3, -0.08);
+          tuft.rotation.z = -side * 0.45;
           headGroup.add(tuft);
         });
 
-        this.addEyes(headGroup, 0.18, 0.05, 0.24, stage === 1 ? 1.2 : 1.0, mood, 0x0369a1);
+        this.addEyes(headGroup, 0.34, 0.08, 0.19, 0.085);
+        g.add(headGroup);
 
-        const wSpan = stage === 1 ? 0.72 : (stage === 2 ? 1.08 : 1.4);
-        const buildWing = (side) => {
+        // Feathered Wings
+        const span = 0.68 + stage * 0.28;
+        [-1, 1].forEach(side => {
           const wp = new THREE.Group();
-          wp.position.set(side * 0.42, 0.98, 0.08);
-          for (let f = 0; f < 4; f++) {
-            const feather = new THREE.Mesh(new THREE.BoxGeometry(wSpan - f * 0.14, 0.075, 0.24), f % 2 === 0 ? skyMat : eagleMat);
-            feather.position.set(side * (wSpan * 0.48 - f * 0.05), 0.14 - f * 0.1, -f * 0.08);
-            feather.rotation.z = side * (0.34 - f * 0.14);
-            wp.add(feather);
-          }
-          group.add(wp);
-          return wp;
-        };
-        this.rig.leftWing = buildWing(-1);
-        this.rig.rightWing = buildWing(1);
-
-        const tailPivot = new THREE.Group();
-        tailPivot.position.set(0, 0.68, -0.62);
-        const tailCord = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.055, 0.62, 10), lionMat);
-        tailCord.rotation.x = Math.PI / 2.6;
-        tailCord.position.set(0, 0.08, -0.28);
-        tailPivot.add(tailCord);
-        const tailTuft = new THREE.Mesh(new THREE.SphereGeometry(0.14, 12, 12), skyMat);
-        tailTuft.scale.set(0.9, 0.9, 1.35);
-        tailTuft.position.set(0, 0.2, -0.58);
-        tailPivot.add(tailTuft);
-        group.add(tailPivot);
-        this.rig.tails.push(tailPivot);
-
-        return {
-          head: { parent: headGroup, pos: [0, 0.34, 0.0] },
-          face: { parent: headGroup, pos: [0, 0.05, 0.34] },
-          neck: { parent: group, pos: [0, 1.12, 0.56] },
-          back: { parent: group, pos: [0, 0.95, -0.35] }
-        };
-      }
-
-      // 5. FROST KITSUNE
-      buildKitsune3D(group, stage, mood) {
-        const furMat = this.mat(0xf0f9ff, { roughness: 0.5 });
-        const iceMat = this.mat(0x38bdf8, { roughness: 0.28, emissive: 0x0284c7, emissiveIntensity: 0.28 });
-        const softBlueMat = this.mat(0xbae6fd, { roughness: 0.45 });
-
-        const torso = new THREE.Mesh(new THREE.SphereGeometry(0.44, 18, 16), furMat);
-        torso.scale.set(0.88, 0.95, 1.25);
-        torso.position.set(0, 0.68, 0);
-        torso.castShadow = true;
-        group.add(torso);
-
-        const ruff = new THREE.Mesh(new THREE.SphereGeometry(0.32, 14, 12), softBlueMat);
-        ruff.scale.set(1.1, 0.85, 0.85);
-        ruff.position.set(0, 0.88, 0.32);
-        group.add(ruff);
-
-        [[-0.24, 0.32], [0.24, 0.32], [-0.26, -0.34], [0.26, -0.34]].forEach(([lx, lz]) => {
-          const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.075, 0.5, 10), furMat);
-          leg.position.set(lx, 0.28, lz);
-          group.add(leg);
-          const paw = new THREE.Mesh(new THREE.SphereGeometry(0.095, 10, 10), iceMat);
-          paw.scale.set(1, 0.6, 1.25);
-          paw.position.set(lx, 0.06, lz + 0.04);
-          group.add(paw);
+          wp.position.set(side * 0.44, 0.38, 0.02);
+          const wing = new THREE.Mesh(new THREE.BoxGeometry(span, 0.4, 0.07), eagleMat);
+          wing.position.set(side * (span / 2), 0.14, 0);
+          wing.rotation.z = side * 0.24;
+          wp.add(wing);
+          g.add(wp);
+          if (side < 0) this.animParts.wingsL.push(wp);
+          else this.animParts.wingsR.push(wp);
         });
 
+        // Lion Tail with Tuft
+        const tailPivot = new THREE.Group();
+        tailPivot.position.set(0, 0.16, -0.68);
+        const tailRod = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.8, 8), lionMat);
+        tailRod.rotation.x = -1.2;
+        tailRod.position.set(0, -0.1, -0.35);
+        tailPivot.add(tailRod);
+        const tuft = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 10), skyMat);
+        tuft.position.set(0, -0.22, -0.72);
+        tailPivot.add(tuft);
+        g.add(tailPivot);
+        this.animParts.tails.push(tailPivot);
+
+        return { group: g, headGroup, neckPos: [0, 0.5, 0.65], backPos: [0, 0.48, -0.22] };
+      }
+
+      buildKitsune(sp, stage) {
+        const g = new THREE.Group();
+        const furMat = this.mat(sp.primary, 0.42, 0.08);
+        const iceMat = this.mat(sp.secondary, 0.3, 0.15);
+        const ruffMat = this.mat(sp.belly, 0.5, 0.05);
+        const runeMat = this.mat(sp.accent, 0.25, 0.2, 0x312e81);
+
+        // Sleek Fox Body
+        const torso = new THREE.Mesh(new THREE.SphereGeometry(0.56, 18, 18), furMat);
+        torso.scale.set(0.9, 0.92, 1.32);
+        torso.position.set(0, 0.05, 0);
+        g.add(torso);
+
+        // Fluffy Chest Ruff
+        const ruff = new THREE.Mesh(new THREE.SphereGeometry(0.46, 14, 14), ruffMat);
+        ruff.position.set(0, 0.16, 0.45);
+        g.add(ruff);
+
+        // 4 Fox Paws
+        [[-0.26, -0.44, 0.38], [0.26, -0.44, 0.38], [-0.26, -0.44, -0.38], [0.26, -0.44, -0.38]].forEach(([x, y, z]) => {
+          const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.09, 0.52, 10), furMat);
+          leg.position.set(x, y, z);
+          g.add(leg);
+        });
+
+        // Fox Head
         const headGroup = new THREE.Group();
-        headGroup.position.set(0, 1.28, 0.34);
-        group.add(headGroup);
+        headGroup.position.set(0, 0.78, 0.56);
+        const cranium = new THREE.Mesh(new THREE.SphereGeometry(0.42, 16, 16), furMat);
+        headGroup.add(cranium);
 
-        const skull = new THREE.Mesh(new THREE.SphereGeometry(0.32, 18, 16), furMat);
-        skull.scale.set(1.08, 0.95, 1.0);
-        headGroup.add(skull);
-
-        const snout = new THREE.Mesh(new THREE.ConeGeometry(0.15, 0.34, 12), furMat);
+        // Pointed Snout
+        const snout = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.44, 10), ruffMat);
         snout.rotation.x = Math.PI / 2;
-        snout.position.set(0, -0.06, 0.34);
+        snout.position.set(0, -0.06, 0.44);
         headGroup.add(snout);
 
-        const nose = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 10), iceMat);
-        nose.position.set(0, -0.05, 0.51);
+        const nose = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 8), this.mat(0x0f172a));
+        nose.position.set(0, -0.06, 0.66);
         headGroup.add(nose);
 
+        // Tall Fox Ears with Ice Tips
         [-1, 1].forEach(side => {
-          const outerEar = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.42, 10), furMat);
-          outerEar.position.set(side * 0.22, 0.34, -0.02);
-          outerEar.rotation.z = -side * 0.28;
-          headGroup.add(outerEar);
+          const ear = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.44, 8), furMat);
+          ear.position.set(side * 0.25, 0.42, -0.04);
+          ear.rotation.z = -side * 0.22;
+          headGroup.add(ear);
 
-          const innerEar = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.28, 10), iceMat);
-          innerEar.position.set(side * 0.22, 0.33, 0.04);
-          innerEar.rotation.z = -side * 0.28;
-          headGroup.add(innerEar);
+          const tip = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.2, 8), runeMat);
+          tip.position.set(side * 0.29, 0.58, -0.04);
+          tip.rotation.z = -side * 0.22;
+          headGroup.add(tip);
         });
 
-        this.addEyes(headGroup, 0.18, 0.05, 0.24, stage === 1 ? 1.2 : 1.0, mood, 0x0284c7);
+        this.addEyes(headGroup, 0.34, 0.06, 0.18, 0.085);
+        g.add(headGroup);
 
+        // Multiplying Mystical Tails: 1 (Baby) -> 3 (Teen) -> 5 (Legendary Adult)
         const tailCount = stage === 1 ? 1 : (stage === 2 ? 3 : 5);
         for (let i = 0; i < tailCount; i++) {
-          const fanAngle = tailCount === 1 ? 0 : (i - (tailCount - 1) / 2) * 0.42;
-          const tailPivot = new THREE.Group();
-          tailPivot.position.set(0, 0.72, -0.48);
-          tailPivot.rotation.y = fanAngle;
+          const spread = tailCount === 1 ? 0 : ((i / (tailCount - 1)) - 0.5) * 1.45;
+          const tp = new THREE.Group();
+          tp.position.set(0, 0.14, -0.66);
+          tp.rotation.y = spread;
 
-          const base = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 10), furMat);
-          base.scale.set(0.85, 1.35, 0.85);
-          base.position.set(0, 0.22, -0.24);
-          base.rotation.x = -0.45;
-          tailPivot.add(base);
+          const tail = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.95, 10), i % 2 === 0 ? iceMat : furMat);
+          tail.rotation.x = -0.85;
+          tail.position.set(0, 0.24, -0.38);
+          tp.add(tail);
 
-          const tip = new THREE.Mesh(new THREE.ConeGeometry(0.15, 0.42, 10), iceMat);
-          tip.position.set(0, 0.52, -0.42);
-          tip.rotation.x = -0.35;
-          tailPivot.add(tip);
+          const glowTip = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 8), runeMat);
+          glowTip.position.set(0, 0.54, -0.74);
+          tp.add(glowTip);
 
-          group.add(tailPivot);
-          this.rig.tails.push(tailPivot);
+          g.add(tp);
+          this.animParts.tails.push(tp);
         }
 
-        return {
-          head: { parent: headGroup, pos: [0, 0.34, 0.02] },
-          face: { parent: headGroup, pos: [0, 0.05, 0.34] },
-          neck: { parent: group, pos: [0, 0.92, 0.52] },
-          back: { parent: group, pos: [0, 0.88, -0.34] }
-        };
+        return { group: g, headGroup, neckPos: [0, 0.44, 0.62], backPos: [0, 0.4, -0.2] };
       }
 
-      // 3D ACCESSORIES
-      attach3DAccessories(anchors, equipped) {
-        if (!anchors || !equipped) return;
+      attach3DAccessories(parts, equipped) {
+        if (!equipped || !parts.headGroup) return;
+        const hg = parts.headGroup;
 
-        if (equipped.head && anchors.head) {
-          const hatGroup = new THREE.Group();
-          hatGroup.position.set(...anchors.head.pos);
-
-          if (equipped.head === 'crown') {
-            hatGroup.add(new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.2, 0.14, 16), this.mat(0xfbbf24, { metalness: 0.4, roughness: 0.25 })));
-            for (let i = 0; i < 5; i++) {
-              const a = (i / 5) * Math.PI * 2;
-              const spike = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.16, 6), this.mat(0xfbbf24, { metalness: 0.4, roughness: 0.25 }));
-              spike.position.set(Math.cos(a) * 0.18, 0.13, Math.sin(a) * 0.18);
-              hatGroup.add(spike);
-            }
-            const gem = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 8), this.mat(0xef4444, { emissive: 0xef4444, emissiveIntensity: 0.5 }));
-            gem.position.set(0, 0.02, 0.21);
-            hatGroup.add(gem);
-          } else if (equipped.head === 'wizard') {
-            hatGroup.add(new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.4, 0.05, 18), this.mat(0x7c3aed)));
-            const cone = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.54, 14), this.mat(0x8b5cf6));
-            cone.position.y = 0.27;
-            cone.rotation.z = -0.12;
-            hatGroup.add(cone);
-            const star = new THREE.Mesh(new THREE.OctahedronGeometry(0.06, 0), this.mat(0xfde047, { emissive: 0xfde047, emissiveIntensity: 0.6 }));
-            star.position.set(0, 0.24, 0.18);
-            hatGroup.add(star);
-          } else if (equipped.head === 'party') {
-            const cone = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.46, 14), this.mat(0xf43f5e));
-            cone.position.y = 0.22;
-            hatGroup.add(cone);
-            const pom = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 10), this.mat(0xfde047));
-            pom.position.y = 0.46;
-            hatGroup.add(pom);
-          } else if (equipped.head === 'cowboy') {
-            const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.04, 18), this.mat(0x92400e));
-            brim.scale.set(1.1, 1, 0.9);
-            hatGroup.add(brim);
-            const top = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.24, 0.24, 14), this.mat(0xb45309));
-            top.position.y = 0.12;
-            hatGroup.add(top);
-            const band = new THREE.Mesh(new THREE.CylinderGeometry(0.23, 0.24, 0.06, 14), this.mat(0xf59e0b));
-            band.position.y = 0.04;
-            hatGroup.add(band);
-          } else if (equipped.head === 'flower') {
-            const vine = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.035, 8, 20), this.mat(0x22c55e));
-            vine.rotation.x = Math.PI / 2;
-            hatGroup.add(vine);
-            [0xf472b6, 0xfb923c, 0xa78bfa, 0xfde047, 0x38bdf8].forEach((c, i) => {
-              const a = (i / 5) * Math.PI * 2;
-              const fl = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 10), this.mat(c));
-              fl.position.set(Math.cos(a) * 0.24, 0.04, Math.sin(a) * 0.24);
-              hatGroup.add(fl);
-            });
+        // HEAD SLOT
+        if (equipped.head === 'crown') {
+          const crown = new THREE.Group();
+          crown.position.set(0, 0.44, 0);
+          const band = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.22, 0.16, 12), this.mat(0xfacc15, 0.2, 0.65));
+          crown.add(band);
+          for (let i = 0; i < 5; i++) {
+            const a = (i / 5) * Math.PI * 2;
+            const pt = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.14, 6), this.mat(0xfacc15, 0.2, 0.65));
+            pt.position.set(Math.cos(a) * 0.2, 0.13, Math.sin(a) * 0.2);
+            crown.add(pt);
           }
-          anchors.head.parent.add(hatGroup);
+          hg.add(crown);
+        } else if (equipped.head === 'wizard') {
+          const hat = new THREE.Group();
+          hat.position.set(0, 0.46, 0);
+          const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.05, 16), this.mat(0x4338ca, 0.5));
+          const cone = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.62, 14), this.mat(0x4f46e5, 0.5));
+          cone.position.y = 0.3;
+          hat.add(brim, cone);
+          hg.add(hat);
+        } else if (equipped.head === 'party') {
+          const hat = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.52, 12), this.mat(0xec4899, 0.35));
+          hat.position.set(0, 0.62, 0);
+          const pom = new THREE.Mesh(new THREE.SphereGeometry(0.08, 10, 10), this.mat(0xfde047));
+          pom.position.y = 0.28;
+          hat.add(pom);
+          hg.add(hat);
+        } else if (equipped.head === 'cowboy') {
+          const hat = new THREE.Group();
+          hat.position.set(0, 0.46, 0);
+          const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.44, 0.05, 16), this.mat(0x92400e, 0.8));
+          const top = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.24, 0.26, 12), this.mat(0x78350f, 0.8));
+          top.position.y = 0.15;
+          hat.add(brim, top);
+          hg.add(hat);
+        } else if (equipped.head === 'flower') {
+          const wreath = new THREE.Group();
+          wreath.position.set(0, 0.42, 0);
+          const cols = [0xf472b6, 0xfacc15, 0xa78bfa, 0x34d399, 0xfb7185, 0x38bdf8];
+          for (let i = 0; i < 6; i++) {
+            const a = (i / 6) * Math.PI * 2;
+            const fl = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 8), this.mat(cols[i], 0.4));
+            fl.position.set(Math.cos(a) * 0.26, 0, Math.sin(a) * 0.26);
+            wreath.add(fl);
+          }
+          hg.add(wreath);
         }
 
-        if (equipped.face === 'shades' && anchors.face) {
+        // FACE SLOT (Cool Shades)
+        if (equipped.face === 'shades') {
           const shades = new THREE.Group();
-          shades.position.set(...anchors.face.pos);
-          const lensMat = this.mat(0x0f172a, { roughness: 0.1, metalness: 0.6 });
-          [-0.14, 0.14].forEach(lx => {
-            const lens = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.12, 0.04), lensMat);
-            lens.position.set(lx, 0, 0);
-            shades.add(lens);
-          });
-          shades.add(new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.03, 0.04), this.mat(0x38bdf8, { metalness: 0.3 })));
-          anchors.face.parent.add(shades);
+          shades.position.set(0, 0.08, 0.44);
+          const lensMat = this.mat(0x0f172a, 0.1, 0.6);
+          const l1 = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.11, 0.05), lensMat);
+          l1.position.x = -0.16;
+          const l2 = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.11, 0.05), lensMat);
+          l2.position.x = 0.16;
+          const bridge = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.04, 0.05), lensMat);
+          shades.add(l1, l2, bridge);
+          hg.add(shades);
         }
 
-        if (equipped.neck === 'bowtie' && anchors.neck) {
+        // NECK SLOT (Fancy Bowtie)
+        if (equipped.neck === 'bowtie') {
           const bow = new THREE.Group();
-          bow.position.set(...anchors.neck.pos);
-          const bowMat = this.mat(0xec4899);
-          [-1, 1].forEach(side => {
-            const wing = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.18, 6), bowMat);
-            wing.rotation.z = side * (Math.PI / 2);
-            wing.position.x = side * 0.09;
-            bow.add(wing);
-          });
-          bow.add(new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 8), this.mat(0xf472b6)));
-          anchors.neck.parent.add(bow);
+          bow.position.set(...parts.neckPos);
+          const bMat = this.mat(0xe11d48, 0.35);
+          const left = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.18, 6), bMat);
+          left.rotation.z = -Math.PI / 2;
+          left.position.x = -0.1;
+          const right = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.18, 6), bMat);
+          right.rotation.z = Math.PI / 2;
+          right.position.x = 0.1;
+          const knot = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 8), this.mat(0xfb7185));
+          bow.add(left, right, knot);
+          parts.group.add(bow);
         }
 
-        if (equipped.back === 'cape' && anchors.back) {
-          const cape = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.65, 0.05), this.mat(0x6366f1, { roughness: 0.55 }));
-          cape.position.set(anchors.back.pos[0], anchors.back.pos[1] - 0.25, anchors.back.pos[2] - 0.12);
-          cape.rotation.x = 0.45;
-          anchors.back.parent.add(cape);
-          const star = new THREE.Mesh(new THREE.OctahedronGeometry(0.09, 0), this.mat(0xfde047, { emissive: 0xfde047, emissiveIntensity: 0.6 }));
-          star.position.set(0, -0.05, -0.05);
-          cape.add(star);
+        // BACK SLOT (Star Cape)
+        if (equipped.back === 'cape') {
+          const cape = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.72, 0.06), this.mat(0x6366f1, 0.45, 0.1));
+          cape.position.set(...parts.backPos);
+          cape.rotation.x = 0.55;
+          parts.group.add(cape);
         }
       }
 
-      animate() {
-        if (!this.running) return;
-        this.rafId = requestAnimationFrame(() => this.animate());
+      setPet(species, stage, mood, equipped) {
+        this.init();
+        if (!this.initialized) return;
 
-        const dt = Math.min(0.05, this.clock.getDelta());
-        const t = this.clock.elapsedTime;
+        this.species = species;
+        this.stage = stage;
+        this.mood = mood;
 
-        if (!this.isDragging) this.targetRotY += dt * 0.24;
-        this.currentRotY += (this.targetRotY - this.currentRotY) * 0.12;
-        this.currentRotX += (this.targetRotX - this.currentRotX) * 0.12;
-        this.pivot.rotation.y = this.currentRotY;
-        this.pivot.rotation.x = this.currentRotX;
+        const key = `${species}_${stage}_${JSON.stringify(equipped || {})}`;
+        if (this.currentKey === key) return;
+        this.currentKey = key;
 
-        if (this.rig.bodyGroup) {
-          let jumpY = 0;
-          if (this.bounceTime > 0) {
-            this.bounceTime = Math.max(0, this.bounceTime - dt);
-            jumpY = Math.sin((this.bounceTime / 0.65) * Math.PI) * 0.55;
-            this.pivot.rotation.y += dt * 4.5;
+        if (this.petRoot) {
+          this.scene.remove(this.petRoot);
+        }
+
+        const sp = SPECIES[species] || SPECIES.dragon;
+        this.animParts = { wingsL: [], wingsR: [], tails: [], aura: null };
+        this.petRoot = new THREE.Group();
+
+        if (stage === 0) {
+          const egg = this.buildEggModel(sp);
+          this.petRoot.add(egg);
+        } else {
+          let built;
+          if (species === 'unicorn') built = this.buildUnicorn(sp, stage);
+          else if (species === 'phoenix') built = this.buildPhoenix(sp, stage);
+          else if (species === 'griffin') built = this.buildGriffin(sp, stage);
+          else if (species === 'kitsune') built = this.buildKitsune(sp, stage);
+          else built = this.buildDragon(sp, stage);
+
+          this.attach3DAccessories(built, equipped);
+
+          // Physical growth scaling: Small Baby -> Mid Teen -> Full Legendary Adult
+          const scaleMap = { 1: 0.74, 2: 0.94, 3: 1.12 };
+          const sc = scaleMap[stage] || 1.0;
+          built.group.scale.set(sc, sc, sc);
+          this.petRoot.add(built.group);
+
+          // Stage 3 Legendary Golden Aura Ring
+          if (stage === 3) {
+            const aura = new THREE.Mesh(
+              new THREE.TorusGeometry(1.38, 0.045, 10, 36),
+              this.mat(0xfacc15, 0.2, 0.5, 0xd97706)
+            );
+            aura.rotation.x = Math.PI / 2;
+            aura.position.y = -0.62;
+            this.petRoot.add(aura);
+            this.animParts.aura = aura;
           }
+        }
+
+        this.scene.add(this.petRoot);
+      }
+
+      triggerJumpAndBurst() {
+        if (!this.initialized) return;
+        this.jumpVel = 0.14;
+        const sp = SPECIES[this.species] || SPECIES.dragon;
+
+        for (let i = 0; i < 14; i++) {
+          const p = new THREE.Mesh(
+            new THREE.OctahedronGeometry(0.09, 0),
+            this.mat(i % 2 === 0 ? sp.accent : sp.secondary, 0.2, 0.2, sp.primary)
+          );
+          p.position.set(0, 0.4, 0);
+          p.userData = {
+            vx: (Math.random() - 0.5) * 0.12,
+            vy: 0.05 + Math.random() * 0.1,
+            vz: (Math.random() - 0.5) * 0.12,
+            life: 1.0
+          };
+          this.scene.add(p);
+          this.particles.push(p);
+        }
+      }
+
+      tick() {
+        if (!this.initialized || !this.renderer) return;
+        const t = this.clock.getElapsedTime();
+
+        if (this.petRoot) {
+          // Gentle auto-idle spin when not dragging
+          if (!this.isDragging) {
+            this.rotY += 0.004;
+          }
+          this.petRoot.rotation.y = this.rotY;
+          this.petRoot.rotation.x = this.rotX;
+
+          // Jump physics
+          if (this.jumpVel !== 0 || this.jumpY > 0) {
+            this.jumpY += this.jumpVel;
+            this.jumpVel -= 0.011;
+            if (this.jumpY <= 0) {
+              this.jumpY = 0;
+              this.jumpVel = 0;
+            }
+          }
+
+          // Mood & Stage Idle Animations
+          let bobY = Math.sin(t * 2.4) * 0.06;
+          let wobbleZ = 0;
 
           if (this.stage === 0) {
-            const wiggleSpeed = this.mood === 'ready' ? 11 : 2.8;
-            const wiggleAmp = this.mood === 'ready' ? 0.14 : 0.05;
-            this.rig.bodyGroup.rotation.z = Math.sin(t * wiggleSpeed) * wiggleAmp;
-            this.rig.bodyGroup.position.y = jumpY + (this.mood === 'ready' ? Math.abs(Math.sin(t * 7)) * 0.08 : 0);
-          } else {
-            const speed = this.mood === 'tired' ? 1.5 : (this.mood === 'happy' ? 3.2 : 2.2);
-            const bob = this.mood === 'happy' ? Math.sin(t * speed) * 0.06 : Math.sin(t * speed) * 0.025;
-            this.rig.bodyGroup.position.y = jumpY + Math.max(0, bob);
-            this.rig.bodyGroup.rotation.z = (this.mood === 'hungry' || this.mood === 'thirsty') ? Math.sin(t * 18) * 0.035 : 0;
+            wobbleZ = this.mood === 'ready' ? Math.sin(t * 14) * 0.14 : Math.sin(t * 2.5) * 0.04;
+          } else if (this.mood === 'hungry' || this.mood === 'thirsty') {
+            wobbleZ = Math.sin(t * 16) * 0.05;
+          } else if (this.mood === 'tired') {
+            bobY = Math.sin(t * 1.1) * 0.025 - 0.08;
+          }
+
+          this.petRoot.position.y = bobY + this.jumpY;
+          this.petRoot.rotation.z = wobbleZ;
+
+          // Wing flapping
+          const flap = Math.sin(t * 5.2) * 0.32;
+          this.animParts.wingsL.forEach(w => { w.rotation.z = flap; });
+          this.animParts.wingsR.forEach(w => { w.rotation.z = -flap; });
+
+          // Tail wagging
+          const wag = Math.sin(t * 4.0) * 0.18;
+          this.animParts.tails.forEach((tl, idx) => { tl.rotation.z = wag * (idx % 2 === 0 ? 1 : -1); });
+
+          // Legendary Aura pulse
+          if (this.animParts.aura) {
+            this.animParts.aura.rotation.z = t * 0.9;
+            const pulse = 1 + Math.sin(t * 3) * 0.04;
+            this.animParts.aura.scale.set(pulse, pulse, 1);
           }
         }
 
-        if (this.rig.leftWing && this.rig.rightWing) {
-          const flapSpeed = this.mood === 'tired' ? 1.8 : 4.5;
-          const flap = Math.sin(t * flapSpeed) * 0.35;
-          this.rig.leftWing.rotation.z = flap;
-          this.rig.rightWing.rotation.z = -flap;
-        }
-
-        this.rig.tails.forEach((tail, idx) => {
-          tail.rotation.z = Math.sin(t * 3.6 + idx * 0.7) * 0.18;
-        });
-
-        if (this.rig.auraRing) {
-          this.rig.auraRing.rotation.z = t * 1.4;
-          if (this.stage === 0) this.rig.auraRing.position.y = 1.75 + Math.sin(t * 3) * 0.08;
-        }
-
-        for (let i = this.rig.particles.length - 1; i >= 0; i--) {
-          const p = this.rig.particles[i];
-          p.life -= dt;
-          p.mesh.position.x += p.vx * dt;
-          p.mesh.position.y += p.vy * dt;
-          p.mesh.position.z += p.vz * dt;
-          p.vy -= 4.2 * dt;
-          p.mesh.rotation.x += dt * 5;
-          p.mesh.rotation.y += dt * 4;
-          const s = Math.max(0.01, p.life / 0.85);
-          p.mesh.scale.set(s, s, s);
-          if (p.life <= 0) {
-            this.particleGroup.remove(p.mesh);
-            this.rig.particles.splice(i, 1);
+        // Update 3D Elemental Particles
+        for (let i = this.particles.length - 1; i >= 0; i--) {
+          const p = this.particles[i];
+          p.position.x += p.userData.vx;
+          p.position.y += p.userData.vy;
+          p.position.z += p.userData.vz;
+          p.userData.vy -= 0.004;
+          p.userData.life -= 0.026;
+          p.rotation.x += 0.12;
+          p.rotation.y += 0.12;
+          const sc = Math.max(0.01, p.userData.life);
+          p.scale.set(sc, sc, sc);
+          if (p.userData.life <= 0) {
+            this.scene.remove(p);
+            this.particles.splice(i, 1);
           }
         }
 
@@ -2154,24 +2013,13 @@
       }
     }
 
-    function ensureMain3DStage() {
-      if (!mainPetStage3D) {
-        mainPetStage3D = new Pet3DStage('pet-3d-wrapper', () => handlePetTap());
-      }
-      return mainPetStage3D;
-    }
+    const mainPetStage = new MythicalPet3DStage('pet-3d-wrapper', () => handlePetTap());
+    const sanctuaryPetStage = new MythicalPet3DStage('sanctuary-3d-wrapper', () => playWithSanctuaryPet('tap'));
 
-    function ensureSanctuary3DStage() {
-      if (!sanctuaryPetStage3D) {
-        sanctuaryPetStage3D = new Pet3DStage('sanctuary-3d-wrapper', () => playWithSanctuaryPet('tap'));
-      }
-      return sanctuaryPetStage3D;
-    }
-
-    // Fallback 2D Badge if WebGL is disabled
-    function buildFallbackBadge(species, stage) {
-      const sp = SPECIES[species] || SPECIES.dragon;
-      return `<div class="text-center anim-float"><div class="text-7xl">${stage === 0 ? '🥚' : sp.emoji}</div><div class="text-xs font-extrabold text-slate-500 mt-1">${sp.name}</div></div>`;
+    function animateAll3D() {
+      requestAnimationFrame(animateAll3D);
+      if (currentPage === 'kid') mainPetStage.tick();
+      if (sanctuaryPetId) sanctuaryPetStage.tick();
     }
 
     // =========================================================================
@@ -2202,6 +2050,7 @@
       currentPage = 'kid';
       kidActiveTab = 'home';
       renderAll();
+      setTimeout(() => mainPetStage.resize(), 60);
 
       if (kid.needsEggPick) {
         openEggPicker('new');
@@ -2211,10 +2060,7 @@
     window.switchKidTab = (tab) => {
       kidActiveTab = tab;
       applyKidTabVisibility();
-      if (mainPetStage3D && mainPetStage3D.enabled) {
-        const petVisible = currentPage === 'kid' && (window.innerWidth >= 768 || kidActiveTab === 'home');
-        mainPetStage3D.setRunning(petVisible);
-      }
+      if (tab === 'home') setTimeout(() => mainPetStage.resize(), 40);
     };
 
     function applyKidTabVisibility() {
@@ -2236,7 +2082,6 @@
         pTracker.classList.toggle('hidden', kidActiveTab !== 'tracker');
       }
 
-      // Highlight desktop & mobile tabs
       ['home', 'shop', 'tracker'].forEach(t => {
         const dt = document.getElementById('dtab-' + t);
         const mt = document.getElementById('mtab-' + t);
@@ -2288,11 +2133,6 @@
 
       if (currentPage === 'parent') {
         renderParentSection();
-      }
-
-      if (mainPetStage3D && mainPetStage3D.enabled) {
-        const petVisible = currentPage === 'kid' && (window.innerWidth >= 768 || kidActiveTab === 'home');
-        mainPetStage3D.setRunning(petVisible);
       }
     }
 
@@ -2376,19 +2216,14 @@
       document.getElementById('pet-xp-bar').style.width = stageInfo.pct + '%';
       document.getElementById('pet-next-stage-hint').textContent = stageInfo.isMature
         ? '🌟 Fully Matured! Adopt a new mystical egg above!'
-        : (stageInfo.readyToHatch ? '✨ Ready! Tap the 3D egg to hatch!' : `${Math.max(0, stageInfo.nextXp - pet.xp)} more ⭐ XP to next stage!`);
+        : (stageInfo.readyToHatch ? '✨ Ready! Tap the egg to hatch!' : `${Math.max(0, stageInfo.nextXp - pet.xp)} more ⭐ XP to next stage!`);
 
       document.getElementById('mature-adopt-banner').classList.toggle('hidden', !stageInfo.isMature);
       document.getElementById('hatch-btn').classList.toggle('hidden', !stageInfo.readyToHatch);
       document.getElementById('pet-zzz').classList.toggle('hidden', mood !== 'tired');
 
-      // Render 3D Pet
-      const stage3D = ensureMain3DStage();
-      if (stage3D && stage3D.enabled) {
-        stage3D.updatePet(pet.species, stageInfo.stage, mood, pet.equipped);
-      } else {
-        document.getElementById('pet-3d-wrapper').innerHTML = buildFallbackBadge(pet.species, stageInfo.stage);
-      }
+      // Update Interactive Three.js 3D Pet
+      mainPetStage.setPet(pet.species, stageInfo.stage, mood, pet.equipped);
 
       // Needs bars (hidden while still an egg)
       document.getElementById('pet-needs-section').classList.toggle('hidden', stageInfo.stage === 0);
@@ -2414,7 +2249,7 @@
 
       if (stageInfo.readyToHatch) {
         pet.isHatched = true;
-        if (mainPetStage3D && mainPetStage3D.enabled) mainPetStage3D.triggerActionBurst();
+        mainPetStage.triggerJumpAndBurst();
         triggerSparkles();
         launchConfetti();
         playChime('success');
@@ -2422,10 +2257,12 @@
         persistFamilyState();
       } else if (!pet.isHatched) {
         playChime('pop');
+        mainPetStage.triggerJumpAndBurst();
         showToast(`Need ${Math.max(0, 20 - pet.xp)} more ⭐ XP to hatch!`);
       } else {
         playChime('pop');
         triggerSparkles();
+        mainPetStage.triggerJumpAndBurst();
       }
     };
 
@@ -2461,7 +2298,7 @@
         playChime('success');
         showToast('🧁 Super Treat! +25% to all stats!');
       }
-      if (mainPetStage3D && mainPetStage3D.enabled) mainPetStage3D.triggerActionBurst();
+      mainPetStage.triggerJumpAndBurst();
       persistFamilyState();
     };
 
@@ -2569,7 +2406,6 @@
       kid.stars += chore.points;
       kid.pet.xp += chore.points;
 
-      // Record in weekly streak history
       const dayIdx = getTodayDayIndex();
       if (!kid.weeklyHistory) kid.weeklyHistory = [0, 0, 0, 0, 0, 0, 0];
       if (!kid.weeklyStars) kid.weeklyStars = [0, 0, 0, 0, 0, 0, 0];
@@ -2585,8 +2421,8 @@
       } else {
         showToast(`⭐ Approved! ${kid.name} earned +${chore.points} stars!`);
       }
-      if (mainPetStage3D && mainPetStage3D.enabled && activeKidId === kidId) {
-        mainPetStage3D.triggerActionBurst();
+      if (activeKidId === kidId) {
+        mainPetStage.triggerJumpAndBurst();
       }
       persistFamilyState();
     };
@@ -2760,7 +2596,7 @@
     };
 
     // =========================================================================
-    // 11. MYSTICAL EGG SELECTION & EVOLVED PET SANCTUARY
+    // 11. MYSTICAL EGG SELECTION & 3D EVOLVED PET SANCTUARY
     // =========================================================================
     window.startNewEggAdoption = () => {
       openEggPicker('adopt');
@@ -2860,7 +2696,7 @@
 
       const grid = document.getElementById('evolved-pets-grid');
       if (evolved.length === 0) {
-        grid.innerHTML = `<div class="col-span-full text-center py-8 bg-slate-50 rounded-2xl border-2 border-dashed border-slate-200 text-slate-400 font-bold text-sm">Raise your pet to 120 XP (Stage 3) and adopt a new egg to collect your Legendary pets here! 🏆</div>`;
+        grid.innerHTML = `<div class="col-span-full text-center py-8 bg-slate-50 rounded-2xl border-2 border-dashed border-slate-200 text-slate-400 font-bold text-sm">Raise your pet to 120 XP (Stage 3) and adopt a new egg to collect your Legendary 3D pets here! 🏆</div>`;
         return;
       }
 
@@ -2874,7 +2710,7 @@
             <div class="min-w-0 flex-1">
               <div class="font-display font-bold text-base text-slate-800 truncate">${ep.name}</div>
               <div class="text-xs font-extrabold text-indigo-700 truncate">Legendary ${sp.name}</div>
-              <div class="text-[10px] font-bold text-slate-500 mt-0.5">Tap to play &amp; dress up in 3D →</div>
+              <div class="text-[10px] font-bold text-slate-500 mt-0.5">Tap to spin, play &amp; dress up →</div>
             </div>
           </button>
         `;
@@ -2885,12 +2721,12 @@
       sanctuaryPetId = evoId;
       document.getElementById('sanctuary-modal').classList.remove('hidden');
       renderSanctuaryModal();
+      setTimeout(() => sanctuaryPetStage.resize(), 60);
     };
 
     window.closeSanctuaryModal = () => {
       sanctuaryPetId = null;
       document.getElementById('sanctuary-modal').classList.add('hidden');
-      if (sanctuaryPetStage3D) sanctuaryPetStage3D.setRunning(false);
     };
 
     function renderSanctuaryModal() {
@@ -2902,18 +2738,12 @@
       document.getElementById('sanctuary-pet-title').textContent = pet.name;
       document.getElementById('sanctuary-pet-species').textContent = `${sp.emoji} Legendary ${sp.name}`;
 
-      const sStage = ensureSanctuary3DStage();
-      if (sStage && sStage.enabled) {
-        sStage.updatePet(pet.species, 3, 'happy', pet.equipped);
-        setTimeout(() => sStage.setRunning(true), 25);
-      } else {
-        document.getElementById('sanctuary-3d-wrapper').innerHTML = buildFallbackBadge(pet.species, 3);
-      }
+      sanctuaryPetStage.setPet(pet.species, 3, 'happy', pet.equipped);
 
       const owned = kid.ownedAccessories || [];
       const ward = document.getElementById('sanctuary-wardrobe');
       if (owned.length === 0) {
-        ward.innerHTML = `<p class="text-xs font-bold text-slate-400">Buy accessories in the Shop to dress up your evolved pets!</p>`;
+        ward.innerHTML = `<p class="text-xs font-bold text-slate-400">Buy accessories in the Shop to dress up your evolved 3D pets!</p>`;
         return;
       }
 
@@ -2949,11 +2779,11 @@
       const msgs = {
         cuddle: `${pet.name} purrs happily and gives you a big mythical hug! 💖`,
         fetch:  `${pet.name} zooms across the sanctuary and brings back a golden star! 🎾`,
-        magic:  `${pet.name} unleashes a dazzling burst of elemental magic! ✨`,
+        magic:  `${pet.name} unleashes a dazzling burst of 3D elemental magic! ✨`,
         tap:    `${pet.name} does a happy flip for you! 🌟`
       };
       document.getElementById('sanctuary-speech').firstChild.textContent = msgs[action] || msgs.tap;
-      if (sanctuaryPetStage3D && sanctuaryPetStage3D.enabled) sanctuaryPetStage3D.triggerActionBurst();
+      sanctuaryPetStage.triggerJumpAndBurst();
 
       const spEl = document.getElementById('sanctuary-sparkles');
       spEl.classList.remove('hidden');
@@ -2973,6 +2803,7 @@
     window.exitParentPage = () => {
       currentPage = activeKidId ? 'kid' : 'profiles';
       renderAll();
+      if (currentPage === 'kid') setTimeout(() => mainPetStage.resize(), 60);
     };
 
     window.lockParentMode = () => {
@@ -3034,12 +2865,13 @@
         if (panel) panel.classList.toggle('hidden', !active);
       });
 
-      // Toggle approval button
       const appBtn = document.getElementById('toggle-approval-btn');
-      appBtn.textContent = state.requireApproval ? 'ON · Notify Parent' : 'OFF · Instant Stars';
-      appBtn.className = state.requireApproval
-        ? 'px-4 py-2 rounded-xl font-extrabold text-xs transition shadow-sm bg-emerald-500 text-white'
-        : 'px-4 py-2 rounded-xl font-extrabold text-xs transition shadow-sm bg-slate-200 text-slate-700';
+      if (appBtn) {
+        appBtn.textContent = state.requireApproval ? 'ON · Notify Parent' : 'OFF · Instant Stars';
+        appBtn.className = state.requireApproval
+          ? 'px-4 py-2 rounded-xl font-extrabold text-xs transition shadow-sm bg-emerald-500 text-white'
+          : 'px-4 py-2 rounded-xl font-extrabold text-xs transition shadow-sm bg-slate-200 text-slate-700';
+      }
 
       // Populate Approvals List
       const appList = document.getElementById('parent-approvals-list');
@@ -3054,20 +2886,22 @@
         });
       });
 
-      appList.innerHTML = pendingItems.length === 0
-        ? `<p class="text-xs font-bold text-slate-400 py-4 text-center">No pending chores right now! 🎉</p>`
-        : pendingItems.map(({ kid, chore }) => `
-            <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3 flex items-center justify-between gap-2">
-              <div class="min-w-0">
-                <div class="font-display font-bold text-sm text-slate-800 truncate">${kid.avatar} ${kid.name}: ${chore.emoji} ${chore.title}</div>
-                <div class="text-xs font-extrabold text-amber-700">+${chore.points} ⭐ &amp; XP</div>
+      if (appList) {
+        appList.innerHTML = pendingItems.length === 0
+          ? `<p class="text-xs font-bold text-slate-400 py-4 text-center">No pending chores right now! 🎉</p>`
+          : pendingItems.map(({ kid, chore }) => `
+              <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="font-display font-bold text-sm text-slate-800 truncate">${kid.avatar} ${kid.name}: ${chore.emoji} ${chore.title}</div>
+                  <div class="text-xs font-extrabold text-amber-700">+${chore.points} ⭐ &amp; XP</div>
+                </div>
+                <div class="flex gap-1.5 shrink-0">
+                  <button onclick="approveChoreForKid('${kid.id}', '${chore.id}')" class="bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-xs px-3 py-2 rounded-xl">Approve</button>
+                  <button onclick="denyChoreForKid('${kid.id}', '${chore.id}')" class="bg-rose-500 hover:bg-rose-600 text-white font-extrabold text-xs px-3 py-2 rounded-xl">Deny</button>
+                </div>
               </div>
-              <div class="flex gap-1.5 shrink-0">
-                <button onclick="approveChoreForKid('${kid.id}', '${chore.id}')" class="bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-xs px-3 py-2 rounded-xl">Approve</button>
-                <button onclick="denyChoreForKid('${kid.id}', '${chore.id}')" class="bg-rose-500 hover:bg-rose-600 text-white font-extrabold text-xs px-3 py-2 rounded-xl">Deny</button>
-              </div>
-            </div>
-          `).join('');
+            `).join('');
+      }
 
       // Populate Kid Selector for New Chore
       const kidSel = document.getElementById('new-chore-kid');
@@ -3273,16 +3107,17 @@
     function bootApp() {
       loadFamilyState();
       renderAll();
+      animateAll3D();
       window.addEventListener('resize', () => {
-        if (currentPage === 'kid') applyKidTabVisibility();
+        if (currentPage === 'kid') {
+          applyKidTabVisibility();
+          mainPetStage.resize();
+        }
+        if (sanctuaryPetId) sanctuaryPetStage.resize();
       });
     }
 
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', bootApp);
-    } else {
-      bootApp();
-    }
+    window.onload = bootApp;
   </script>
 </body>
 </html>
