@@ -727,9 +727,6 @@
     let currentUser = null;
     let unsubscribeFamily = null;
     let firestoreApi = null;
-    let auth = null;
-    let currentUser = null;
-    let unsubscribeFamily = null;
 
     const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
     const TODAY_IDX = (new Date().getDay() + 6) % 7; // Mon=0 ... Sun=6
@@ -880,6 +877,15 @@
 
     // In-Memory App State
     let familyCode = getInitialFamilyCode();
+    let state = createDefaultFamilyData(familyCode);
+    let activeKidId = state.kids[0].id;
+    let mobileTab = 'pet';
+    let desktopRightPanel = 'chores';
+    let desktopInParentMode = false;
+    let parentSubTab = 'approvals';
+    let isParentUnlocked = false;
+    let enteredPin = '';
+    let lastHandledEventId = null;
     let toastTimeout = null;
 
     // Normalize kid object to ensure new fields always exist
