@@ -717,16 +717,16 @@
   </div>
 
   <!-- ==================== FIREBASE & APP LOGIC ==================== -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
+  <script>
     // =========================================================================
     // CONSTANTS: THEMES, ACCESSORIES, DAYS OF WEEK
     // =========================================================================
     const appId = typeof __app_id !== 'undefined' ? __app_id : 'chorecritter-default';
     let db = null;
+    let auth = null;
+    let currentUser = null;
+    let unsubscribeFamily = null;
+    let firestoreApi = null;
     let auth = null;
     let currentUser = null;
     let unsubscribeFamily = null;
@@ -866,20 +866,20 @@
       return code;
     }
 
-    // In-Memory App State
-    let familyCode = (window.location.hash && window.location.hash.length === 7)
-      ? window.location.hash.substring(1).toUpperCase()
-      : generateFamilyCode();
+    // Restore last used Family Code so reopening from Android Home Screen keeps all progress
+    function getInitialFamilyCode() {
+      if (window.location.hash && window.location.hash.length === 7) {
+        return window.location.hash.substring(1).toUpperCase();
+      }
+      try {
+        const saved = localStorage.getItem('chorecritter_last_family_code');
+        if (saved && saved.length === 6) return saved.toUpperCase();
+      } catch (e) {}
+      return generateFamilyCode();
+    }
 
-    let state = createDefaultFamilyData(familyCode);
-    let activeKidId = 'kid_maya';
-    let mobileTab = 'pet';         // 'pet' | 'chores' | 'shop' | 'parent'
-    let desktopRightPanel = 'chores'; // 'chores' | 'shop'
-    let desktopInParentMode = false;
-    let parentSubTab = 'approvals';   // 'approvals' | 'streaks' | 'kids' | 'settings'
-    let isParentUnlocked = false;
-    let enteredPin = '';
-    let lastHandledEventId = null;
+    // In-Memory App State
+    let familyCode = getInitialFamilyCode();
     let toastTimeout = null;
 
     // Normalize kid object to ensure new fields always exist
@@ -1943,10 +1943,10 @@
     async function persistFamilyState() {
       saveLocalFamily();
       renderAll();
-      if (db && currentUser) {
+      if (db && currentUser && firestoreApi) {
         try {
-          const ref = doc(db, 'artifacts', appId, 'public', 'data', 'families', familyCode);
-          await setDoc(ref, state);
+          const ref = firestoreApi.doc(db, 'artifacts', appId, 'public', 'data', 'families', familyCode);
+          await firestoreApi.setDoc(ref, state);
         } catch (err) {
           console.warn('Cloud sync write skipped:', err);
         }
@@ -1955,33 +1955,36 @@
 
     async function connectToFamilyRoom(code) {
       familyCode = code.toUpperCase();
-      try { window.location.hash = familyCode; } catch (e) {}
+      try {
+        localStorage.setItem('chorecritter_last_family_code', familyCode);
+        window.location.hash = familyCode;
+      } catch (e) {}
 
       if (unsubscribeFamily) {
         unsubscribeFamily();
         unsubscribeFamily = null;
       }
 
-      if (!db || !currentUser) {
+      if (!db || !currentUser || !firestoreApi) {
         const local = loadLocalFamily(familyCode);
         state = local || createDefaultFamilyData(familyCode);
         saveLocalFamily();
-        updateSyncPill(`Room ${familyCode}`, 'bg-emerald-400');
+        updateSyncPill(`Saved: ${familyCode}`, 'bg-emerald-400');
         renderAll();
         return;
       }
 
       updateSyncPill('Syncing...', 'bg-amber-300 animate-pulse');
-      const ref = doc(db, 'artifacts', appId, 'public', 'data', 'families', familyCode);
+      const ref = firestoreApi.doc(db, 'artifacts', appId, 'public', 'data', 'families', familyCode);
       try {
-        const snap = await getDoc(ref);
+        const snap = await firestoreApi.getDoc(ref);
         if (!snap.exists()) {
           const local = loadLocalFamily(familyCode);
           state = local || createDefaultFamilyData(familyCode);
-          await setDoc(ref, state);
+          await firestoreApi.setDoc(ref, state);
         }
 
-        unsubscribeFamily = onSnapshot(ref, (docSnap) => {
+        unsubscribeFamily = firestoreApi.onSnapshot(ref, (docSnap) => {
           if (docSnap.exists()) {
             const data = docSnap.data();
             if (Array.isArray(data.kids)) data.kids = data.kids.map(normalizeKid);
@@ -1998,12 +2001,12 @@
             renderAll();
           }
         }, () => {
-          updateSyncPill(`Room ${familyCode}`, 'bg-emerald-400');
+          updateSyncPill(`Saved: ${familyCode}`, 'bg-emerald-400');
         });
       } catch (err) {
         const local = loadLocalFamily(familyCode);
         state = local || createDefaultFamilyData(familyCode);
-        updateSyncPill(`Room ${familyCode}`, 'bg-emerald-400');
+        updateSyncPill(`Saved: ${familyCode}`, 'bg-emerald-400');
         renderAll();
       }
     }
@@ -2017,17 +2020,23 @@
 
       try {
         if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+          const [appMod, authMod, fsMod] = await Promise.all([
+            import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js"),
+            import("https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js"),
+            import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js")
+          ]);
+          firestoreApi = fsMod;
           const firebaseConfig = typeof __firebase_config === 'string'
             ? JSON.parse(__firebase_config)
             : __firebase_config;
-          const app = initializeApp(firebaseConfig);
-          auth = getAuth(app);
-          db = getFirestore(app);
+          const app = appMod.initializeApp(firebaseConfig);
+          auth = authMod.getAuth(app);
+          db = fsMod.getFirestore(app);
 
           if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-            await signInWithCustomToken(auth, __initial_auth_token);
+            await authMod.signInWithCustomToken(auth, __initial_auth_token);
           } else {
-            await signInAnonymously(auth);
+            await authMod.signInAnonymously(auth);
           }
           currentUser = auth.currentUser;
         }
@@ -2583,10 +2592,16 @@
 
     window.addEventListener('resize', applyLayoutVisibility);
 
-    window.addEventListener('DOMContentLoaded', () => {
+    function bootApp() {
       renderAll();
       initFirebase();
-    });
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', bootApp);
+    } else {
+      bootApp();
+    }
   </script>
 </body>
 </html>
