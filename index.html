@@ -22,7 +22,7 @@
       -webkit-tap-highlight-color: transparent;
       overscroll-behavior-y: none;
     }
-    h1, h2, h3, .font-display {
+    h1, h2, h3, h4, .font-display {
       font-family: 'Fredoka', sans-serif;
     }
 
@@ -68,7 +68,7 @@
       100% { transform: translateY(0); opacity: 1; }
     }
     @keyframes popIn {
-      0% { transform: scale(0.92); opacity: 0; }
+      0% { transform: scale(0.93); opacity: 0; }
       100% { transform: scale(1); opacity: 1; }
     }
 
@@ -106,325 +106,491 @@
   <!-- Subtle In-App Feedback Toast -->
   <div id="feedback-toast" class="hidden fixed bottom-24 md:bottom-6 left-1/2 -translate-x-1/2 z-50 bg-slate-900/95 text-white text-sm font-bold px-5 py-3 rounded-2xl shadow-xl text-center max-w-[90vw] anim-pop"></div>
 
-  <!-- ==================== WHO'S PLAYING? MODAL ==================== -->
-  <div id="profile-picker-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-[#FFFDF7] w-full max-w-lg rounded-[2rem] p-6 shadow-2xl border-4 border-white anim-pop max-h-[90vh] overflow-y-auto no-scrollbar">
-      <div class="text-center mb-5">
-        <div class="inline-flex items-center justify-center w-14 h-14 rounded-3xl bg-amber-100 text-3xl mb-2 shadow-inner">🐣</div>
-        <h2 class="text-3xl font-display font-bold text-slate-800">Who's Playing?</h2>
-        <p class="text-sm font-bold text-slate-500 mt-1">Pick your profile to care for your pet & do chores!</p>
-      </div>
-
-      <div id="profile-picker-grid" class="grid grid-cols-2 gap-3.5 mb-5"></div>
-
-      <div class="border-t-2 border-slate-100 pt-4 flex flex-col sm:flex-row items-center justify-between gap-3">
-        <button onclick="openParentFromPicker()" class="w-full sm:w-auto flex-1 bg-indigo-100 hover:bg-indigo-200 active:scale-95 transition text-indigo-800 font-display font-bold py-3 px-4 rounded-2xl flex items-center justify-center gap-2 border-2 border-indigo-200">
-          <span>🔒</span> Parent Mode
-        </button>
-        <button onclick="closeProfilePicker()" class="w-full sm:w-auto bg-slate-100 hover:bg-slate-200 active:scale-95 transition text-slate-600 font-extrabold text-sm py-3 px-5 rounded-2xl">
-          Close
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== MYTHICAL SPECIES PICKER MODAL ==================== -->
-  <div id="species-picker-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-[#FFFDF7] w-full max-w-2xl rounded-[2rem] p-6 shadow-2xl border-4 border-white anim-pop max-h-[90vh] overflow-y-auto no-scrollbar">
-      <div class="flex items-center justify-between gap-3 mb-4">
+  <!-- ==================== MYSTICAL EGG SELECTION MODAL (New Profile / Matured Pet) ==================== -->
+  <div id="egg-picker-modal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#FFFDF7] w-full max-w-2xl rounded-[2rem] p-5 sm:p-6 shadow-2xl border-4 border-white anim-pop max-h-[92vh] overflow-y-auto no-scrollbar">
+      <div class="flex items-start justify-between gap-3 mb-4">
         <div>
-          <h2 class="text-2xl sm:text-3xl font-display font-bold text-slate-800">✨ Mythical Pet Species</h2>
-          <p class="text-xs sm:text-sm font-bold text-slate-500">Choose your magical companion! Each grows through 4 epic stages.</p>
+          <span id="egg-picker-badge" class="inline-block bg-amber-100 text-amber-800 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full mb-1">✨ New Adventure</span>
+          <h2 id="egg-picker-title" class="text-2xl sm:text-3xl font-display font-bold text-slate-800">Choose Your Mystical Egg!</h2>
+          <p id="egg-picker-subtitle" class="text-xs sm:text-sm font-bold text-slate-500 mt-0.5">Pick 1 egg to raise until it fully matures into a Legendary companion.</p>
         </div>
-        <button onclick="closeSpeciesPicker()" class="w-10 h-10 rounded-2xl bg-slate-100 hover:bg-slate-200 active:scale-95 transition text-slate-600 font-extrabold flex items-center justify-center shrink-0">
+        <button id="egg-picker-close-btn" onclick="closeEggPicker()" class="w-10 h-10 rounded-2xl bg-slate-100 hover:bg-slate-200 active:scale-95 transition text-slate-600 font-extrabold flex items-center justify-center shrink-0">
           ✕
         </button>
       </div>
 
-      <div id="species-picker-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-5"></div>
+      <!-- Egg Selection Cards -->
+      <div id="egg-picker-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4"></div>
 
-      <div class="text-right">
-        <button onclick="closeSpeciesPicker()" class="bg-slate-100 hover:bg-slate-200 active:scale-95 transition text-slate-600 font-extrabold text-sm py-2.5 px-6 rounded-2xl">
-          Done
+      <!-- Name & Confirm Footer -->
+      <div class="bg-indigo-50/80 border-2 border-indigo-100 rounded-2xl p-3.5 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+        <div class="flex-1">
+          <label class="text-[11px] font-extrabold text-indigo-800 uppercase tracking-wide block mb-1">Name Your New Pet</label>
+          <input id="egg-picker-name-input" type="text" maxlength="20" placeholder="e.g. Sparkle, Blaze, Frosty..." class="w-full bg-white border-2 border-indigo-200 rounded-xl px-3 py-2 text-sm font-bold text-slate-800 focus:outline-none focus:border-indigo-500" />
+        </div>
+        <button onclick="confirmEggAdoption()" class="bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 hover:opacity-95 active:scale-95 transition text-white font-display font-bold text-base px-6 py-3 rounded-2xl shadow-md sm:mt-4 shrink-0">
+          🥚 Adopt This Egg!
         </button>
       </div>
     </div>
   </div>
 
-  <!-- ==================== MAIN APP CONTAINER ==================== -->
+  <!-- ==================== EVOLVED PET SANCTUARY MODAL (View, Play & Dress) ==================== -->
+  <div id="sanctuary-modal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#FFFDF7] w-full max-w-xl rounded-[2rem] p-5 sm:p-6 shadow-2xl border-4 border-white anim-pop max-h-[92vh] overflow-y-auto no-scrollbar space-y-4">
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <span class="inline-flex items-center gap-1 bg-amber-100 text-amber-800 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full">
+            🏆 Fully Matured · Legendary
+          </span>
+          <h2 id="sanctuary-pet-title" class="text-2xl font-display font-bold text-slate-800 mt-0.5">Sunny</h2>
+          <p id="sanctuary-pet-species" class="text-xs font-bold text-slate-500">Sunfire Phoenix</p>
+        </div>
+        <button onclick="closeSanctuaryModal()" class="w-10 h-10 rounded-2xl bg-slate-100 hover:bg-slate-200 active:scale-95 transition text-slate-600 font-extrabold flex items-center justify-center shrink-0">
+          ✕
+        </button>
+      </div>
+
+      <!-- Interactive Play Stage -->
+      <div class="relative bg-gradient-to-b from-amber-50 via-pink-50 to-indigo-50 rounded-[2rem] p-4 border-2 border-amber-200 shadow-inner flex flex-col items-center justify-between min-h-[235px] overflow-hidden">
+        <div id="sanctuary-speech" class="relative z-10 bg-white text-slate-700 font-bold text-sm px-4 py-2 rounded-2xl shadow-sm border-2 border-amber-200 text-center max-w-[92%]">
+          So happy to see you again! Tap me or let's play! ✨
+          <div class="absolute -bottom-2 left-1/2 -translate-x-1/2 w-3.5 h-3.5 bg-white border-r-2 border-b-2 border-amber-200 rotate-45"></div>
+        </div>
+
+        <div onclick="playWithSanctuaryPet('tap')" class="relative my-2 cursor-pointer select-none flex items-center justify-center w-44 h-44">
+          <div id="sanctuary-sparkles" class="hidden absolute inset-0 pointer-events-none z-20">
+            <span class="absolute top-1 left-3 text-2xl" style="animation: sparklePop 0.9s ease-out forwards;">✨</span>
+            <span class="absolute top-3 right-3 text-3xl" style="animation: sparklePop 0.9s ease-out 0.15s forwards;">🌟</span>
+            <span class="absolute bottom-4 left-2 text-2xl" style="animation: sparklePop 0.9s ease-out 0.3s forwards;">💖</span>
+            <span class="absolute bottom-3 right-3 text-2xl" style="animation: sparklePop 0.9s ease-out 0.2s forwards;">✨</span>
+          </div>
+          <div id="sanctuary-svg-wrapper" class="w-44 h-44 flex items-center justify-center"></div>
+        </div>
+
+        <div class="w-36 h-3.5 bg-amber-300/40 rounded-full blur-[1px] -mt-2"></div>
+      </div>
+
+      <!-- Free Play Actions -->
+      <div class="grid grid-cols-3 gap-2.5">
+        <button onclick="playWithSanctuaryPet('cuddle')" class="bg-pink-50 hover:bg-pink-100 active:scale-95 transition border-2 border-pink-200 rounded-2xl p-2.5 flex flex-col items-center gap-0.5">
+          <span class="text-xl">💖</span>
+          <span class="font-display font-bold text-pink-900 text-xs">Cuddle</span>
+        </button>
+        <button onclick="playWithSanctuaryPet('fetch')" class="bg-sky-50 hover:bg-sky-100 active:scale-95 transition border-2 border-sky-200 rounded-2xl p-2.5 flex flex-col items-center gap-0.5">
+          <span class="text-xl">🎾</span>
+          <span class="font-display font-bold text-sky-900 text-xs">Play Fetch</span>
+        </button>
+        <button onclick="playWithSanctuaryPet('magic')" class="bg-purple-50 hover:bg-purple-100 active:scale-95 transition border-2 border-purple-200 rounded-2xl p-2.5 flex flex-col items-center gap-0.5">
+          <span class="text-xl">✨</span>
+          <span class="font-display font-bold text-purple-900 text-xs">Magic Trick</span>
+        </button>
+      </div>
+
+      <!-- Dress Up Wardrobe (Uses Kid's Owned Accessories) -->
+      <div class="bg-white rounded-3xl p-4 border-2 border-indigo-100 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h3 class="font-display font-bold text-base text-slate-800">👑 Dress Up Wardrobe</h3>
+          <span class="text-[11px] font-extrabold text-indigo-500">Uses your Shop Closet</span>
+        </div>
+        <div id="sanctuary-wardrobe-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN APP SHELL ==================== -->
   <div id="app-shell" class="w-full md:max-w-[1080px] min-h-screen md:min-h-[780px] md:h-[92vh] bg-[#FFFDF7] md:rounded-[2.25rem] md:shadow-2xl md:border-[6px] md:border-slate-800 flex flex-col overflow-hidden relative">
 
-    <!-- Top Header Bar -->
-    <header id="app-header" class="bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 text-white px-4 pt-3 pb-3 shadow-md z-20 shrink-0 transition-colors duration-300">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <!-- Brand & Live Sync Pill -->
-        <div class="flex items-center gap-2.5">
-          <div class="w-10 h-10 rounded-2xl bg-white/25 backdrop-blur-sm flex items-center justify-center text-2xl shadow-inner shrink-0">
-            🐣
+    <!-- ==================== PAGE 1: DEDICATED PROFILE SELECTION PAGE ==================== -->
+    <div id="page-profiles" class="flex-1 flex flex-col overflow-y-auto no-scrollbar">
+      <!-- Profiles Header -->
+      <header class="bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 text-white px-5 py-4 shadow-md shrink-0">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-white/25 backdrop-blur-sm flex items-center justify-center text-2xl shadow-inner shrink-0">
+              🐣
+            </div>
+            <div>
+              <h1 class="text-2xl font-display font-bold leading-none tracking-wide drop-shadow-sm">ChoreCritter</h1>
+              <p class="text-xs font-bold text-white/90 mt-0.5">Family Chores & Mythical Pets</p>
+            </div>
           </div>
-          <div>
+
+          <div class="flex items-center gap-2">
+            <button onclick="openFamilySettingsShortcut()" class="sync-status-btn bg-black/20 hover:bg-black/30 transition text-[11px] font-extrabold px-2.5 py-1.5 rounded-full flex items-center gap-1.5 border border-white/20">
+              <span class="sync-dot w-2 h-2 rounded-full bg-amber-300 animate-pulse"></span>
+              <span class="sync-text">Connecting...</span>
+            </button>
+            <button onclick="openParentPage()" class="relative bg-white text-indigo-700 hover:bg-indigo-50 active:scale-95 transition text-xs font-extrabold px-3.5 py-2 rounded-xl shadow-sm flex items-center gap-1.5">
+              <span>🔒</span>
+              <span>Parent</span>
+              <span id="profiles-parent-badge" class="hidden -top-1.5 -right-1.5 absolute min-w-[20px] h-5 px-1 bg-rose-500 text-white text-[10px] font-extrabold rounded-full flex items-center justify-center border-2 border-white">0</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Profiles Grid Body -->
+      <div class="flex-1 p-5 sm:p-8 max-w-3xl w-full mx-auto flex flex-col justify-center">
+        <div class="text-center mb-6">
+          <h2 class="text-3xl sm:text-4xl font-display font-bold text-slate-800">Who's Playing?</h2>
+          <p class="text-sm font-bold text-slate-500 mt-1">Tap your profile to see your pet and finish today's chores!</p>
+        </div>
+
+        <div id="profiles-page-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6"></div>
+
+        <!-- Bottom Quick Actions -->
+        <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+          <button onclick="openAddKidInParent()" class="bg-indigo-100 hover:bg-indigo-200 active:scale-95 transition text-indigo-800 font-display font-bold text-sm px-5 py-3 rounded-2xl border-2 border-indigo-200 flex items-center gap-2 shadow-sm">
+            <span>➕</span> Add New Kid Profile
+          </button>
+          <button onclick="openParentPage()" class="bg-white hover:bg-slate-50 active:scale-95 transition text-slate-700 font-display font-bold text-sm px-5 py-3 rounded-2xl border-2 border-slate-200 flex items-center gap-2 shadow-sm">
+            <span>🔒</span> Parent Controls & Approvals
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== PAGE 2: KID DASHBOARD PAGE (CHORES + PET + SHOP + TRACKER) ==================== -->
+    <div id="page-kid" class="hidden flex-1 flex flex-col overflow-hidden">
+      <!-- Kid Header Bar -->
+      <header id="kid-header" class="bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 text-white px-4 py-3 shadow-md z-20 shrink-0 transition-colors duration-300">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <!-- Left: Back to Profiles + Active Kid Info -->
+          <div class="flex items-center gap-2.5">
+            <button onclick="goToProfilesPage()" class="bg-white/20 hover:bg-white/30 active:scale-95 transition text-white text-xs font-extrabold px-3 py-2 rounded-xl border border-white/30 flex items-center gap-1 shadow-sm shrink-0">
+              <span>←</span> Profiles
+            </button>
             <div class="flex items-center gap-2">
-              <h1 class="text-xl font-display font-bold leading-none tracking-wide drop-shadow-sm">ChoreCritter</h1>
-              <button onclick="openFamilySettingsShortcut()" id="sync-status-pill" class="bg-black/20 hover:bg-black/30 transition text-[10px] font-extrabold px-2 py-0.5 rounded-full flex items-center gap-1.5 border border-white/20">
-                <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-300 animate-pulse"></span>
-                <span id="sync-text">Connecting...</span>
+              <div id="kid-header-avatar" class="w-9 h-9 rounded-xl bg-white/25 flex items-center justify-center text-xl shadow-inner shrink-0">🦄</div>
+              <div>
+                <h1 id="kid-header-name" class="text-lg font-display font-bold leading-none drop-shadow-sm">Maya</h1>
+                <p id="kid-header-subtitle" class="text-[11px] font-bold text-white/90 mt-0.5">Starlight Unicorn</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Controls: Chores Left, +4h, Stars, Parent Mode -->
+          <div class="flex items-center gap-2">
+            <!-- Chores Left Header Badge -->
+            <div class="bg-white/20 backdrop-blur-sm text-white text-xs font-extrabold px-2.5 py-1.5 rounded-xl border border-white/30 flex items-center gap-1 shadow-sm">
+              <span>📋</span>
+              <span id="header-chores-left-text">0 left</span>
+            </div>
+
+            <!-- +4h Time Decay Simulator -->
+            <button onclick="simulateTimePassing()" title="Simulate 4 Hours Passing for Current Pet" class="bg-white/20 hover:bg-white/30 active:scale-95 transition text-white text-xs font-extrabold px-2.5 py-1.5 rounded-xl flex items-center gap-1 border border-white/30 shadow-sm">
+              <span>⏩</span>
+              <span>+4h</span>
+            </button>
+
+            <!-- Star Balance -->
+            <div class="bg-amber-300 text-amber-950 font-display font-bold px-3 py-1.5 rounded-2xl shadow-md border-2 border-amber-100 flex items-center gap-1.5">
+              <span class="text-base">⭐</span>
+              <span id="points-balance" class="text-lg leading-none">0</span>
+            </div>
+
+            <!-- Desktop Parent Mode Button -->
+            <button onclick="openParentPage()" class="hidden md:flex relative items-center gap-1.5 bg-white text-indigo-700 hover:bg-indigo-50 active:scale-95 transition text-xs font-extrabold px-3.5 py-2 rounded-xl shadow-sm border-2 border-white/50">
+              <span>🔒</span>
+              <span>Parent</span>
+              <span id="desktop-parent-badge" class="hidden -top-1.5 -right-1.5 absolute min-w-[20px] h-5 px-1 bg-rose-500 text-white text-[10px] font-extrabold rounded-full flex items-center justify-center border-2 border-white">0</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Kid Main Content Area -->
+      <main class="flex-1 overflow-y-auto no-scrollbar relative bg-[#FFFDF7] pb-24 md:pb-6">
+        <div class="p-4 md:p-6 md:grid md:grid-cols-12 md:gap-6 items-start space-y-5 md:space-y-0">
+
+          <!-- LEFT COLUMN (Tablet) / TOP OF MAIN PAGE (Phone): ACTIVE PET -->
+          <section id="section-pet" class="md:col-span-5 lg:col-span-5 space-y-4">
+            <!-- Growth / XP Progress Card -->
+            <div class="bg-white rounded-3xl p-3.5 shadow-sm border-2 border-indigo-100">
+              <div class="flex items-center justify-between text-xs font-extrabold text-indigo-900 mb-1.5">
+                <span id="xp-stage-title" class="flex items-center gap-1.5">
+                  <span>🥚</span> Stage 0: Egg
+                </span>
+                <span id="xp-progress-text" class="text-indigo-500">0 / 20 XP</span>
+              </div>
+              <div class="w-full h-3.5 bg-indigo-100 rounded-full overflow-hidden p-0.5">
+                <div id="xp-progress-bar" class="h-full bg-gradient-to-r from-amber-400 via-orange-400 to-pink-500 rounded-full transition-all duration-500" style="width: 0%;"></div>
+              </div>
+            </div>
+
+            <!-- Fully Matured Callout Banner (Shown at Stage 3: 120+ XP) -->
+            <div id="mature-adopt-banner" class="hidden bg-gradient-to-r from-amber-100 via-yellow-100 to-orange-100 border-2 border-amber-300 rounded-3xl p-3.5 shadow-sm flex items-center justify-between gap-3 anim-pop">
+              <div>
+                <p class="font-display font-bold text-amber-950 text-sm">🌟 Fully Matured!</p>
+                <p class="text-[11px] font-bold text-amber-800 leading-snug">Save this pet to your Tracker & pick a new mystical egg!</p>
+              </div>
+              <button onclick="openEggPickerForNewPet()" class="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 active:scale-95 transition text-white font-display font-bold text-xs px-3.5 py-2.5 rounded-2xl shadow-md shrink-0">
+                🥚 New Egg!
               </button>
             </div>
-            <p id="header-subtitle" class="text-[11px] font-bold text-white/90 mt-0.5">Loading family...</p>
+
+            <!-- Virtual Pet Stage Arena -->
+            <div class="relative bg-gradient-to-b from-sky-100 via-emerald-50 to-amber-50 rounded-[2rem] p-5 border-2 border-sky-200 shadow-inner flex flex-col items-center justify-between min-h-[265px] overflow-hidden">
+              <div class="absolute top-3 left-5 text-white/80 text-3xl select-none pointer-events-none">☁️</div>
+              <div class="absolute top-6 right-7 text-white/70 text-2xl select-none pointer-events-none">☁️</div>
+
+              <!-- Locked Species Pill (No free switching while raising!) -->
+              <div class="absolute top-3 left-3 z-20 bg-white/90 backdrop-blur-sm text-indigo-800 text-[11px] font-extrabold px-2.5 py-1 rounded-full border border-indigo-200 shadow-sm flex items-center gap-1">
+                <span id="pet-species-emoji">🐉</span>
+                <span id="pet-species-label">Ember Dragon</span>
+              </div>
+
+              <!-- Pet Name Tag -->
+              <div class="absolute top-3 right-3 z-20 bg-white/90 backdrop-blur-sm text-slate-700 text-[11px] font-extrabold px-2.5 py-1 rounded-full border border-white shadow-sm">
+                🐾 <span id="pet-name-label">Critter</span>
+              </div>
+
+              <!-- Pet Speech Bubble -->
+              <div id="pet-speech-bubble" class="relative z-10 bg-white text-slate-700 font-bold text-sm px-4 py-2 rounded-2xl shadow-sm border-2 border-sky-200 text-center max-w-[92%] mt-7">
+                Let's do chores to hatch me!
+                <div class="absolute -bottom-2 left-1/2 -translate-x-1/2 w-3.5 h-3.5 bg-white border-r-2 border-b-2 border-sky-200 rotate-45"></div>
+              </div>
+
+              <!-- Interactive Pet Character Container -->
+              <div onclick="handlePetTap()" class="relative my-2 cursor-pointer select-none flex items-center justify-center w-44 h-44">
+                <div id="pet-sparkles" class="hidden absolute inset-0 pointer-events-none z-20">
+                  <span class="absolute top-2 left-4 text-2xl" style="animation: sparklePop 0.9s ease-out forwards;">✨</span>
+                  <span class="absolute top-4 right-4 text-3xl" style="animation: sparklePop 0.9s ease-out 0.15s forwards;">🌟</span>
+                  <span class="absolute bottom-6 left-2 text-2xl" style="animation: sparklePop 0.9s ease-out 0.3s forwards;">💖</span>
+                  <span class="absolute bottom-4 right-3 text-2xl" style="animation: sparklePop 0.9s ease-out 0.2s forwards;">✨</span>
+                </div>
+
+                <div id="pet-zzz" class="hidden absolute top-0 right-2 pointer-events-none z-20 font-display font-bold text-indigo-500">
+                  <span class="absolute top-4 right-2 text-lg anim-zzz-1">Z</span>
+                  <span class="absolute top-1 right-0 text-xl anim-zzz-2">z</span>
+                  <span class="absolute -top-2 right-3 text-sm anim-zzz-3">z</span>
+                </div>
+
+                <div id="pet-svg-wrapper" class="w-44 h-44 flex items-center justify-center"></div>
+              </div>
+
+              <!-- Tap to Hatch Callout -->
+              <button id="hatch-btn" onclick="handlePetTap()" class="hidden z-20 bg-gradient-to-r from-amber-400 to-orange-500 text-white font-display font-bold text-base px-6 py-2.5 rounded-full shadow-lg border-2 border-white animate-bounce">
+                ✨ Tap Egg to Hatch! ✨
+              </button>
+
+              <div class="w-36 h-4 bg-emerald-300/50 rounded-full blur-[1px] -mt-2"></div>
+            </div>
+
+            <!-- Need Meters -->
+            <div class="bg-white rounded-3xl p-4 shadow-sm border-2 border-slate-100 space-y-2.5">
+              <div>
+                <div class="flex justify-between items-center text-xs font-extrabold mb-1">
+                  <span class="flex items-center gap-1.5 text-rose-600"><span class="text-base">🍎</span> Hunger</span>
+                  <span id="stat-hunger-val" class="text-slate-600">80%</span>
+                </div>
+                <div class="w-full h-3 bg-rose-100 rounded-full overflow-hidden">
+                  <div id="stat-hunger-bar" class="h-full bg-gradient-to-r from-rose-400 to-red-500 rounded-full transition-all duration-500" style="width: 80%;"></div>
+                </div>
+              </div>
+              <div>
+                <div class="flex justify-between items-center text-xs font-extrabold mb-1">
+                  <span class="flex items-center gap-1.5 text-sky-600"><span class="text-base">💧</span> Thirst</span>
+                  <span id="stat-thirst-val" class="text-slate-600">80%</span>
+                </div>
+                <div class="w-full h-3 bg-sky-100 rounded-full overflow-hidden">
+                  <div id="stat-thirst-bar" class="h-full bg-gradient-to-r from-cyan-400 to-sky-500 rounded-full transition-all duration-500" style="width: 80%;"></div>
+                </div>
+              </div>
+              <div>
+                <div class="flex justify-between items-center text-xs font-extrabold mb-1">
+                  <span class="flex items-center gap-1.5 text-amber-600"><span class="text-base">⚡</span> Energy</span>
+                  <span id="stat-energy-val" class="text-slate-600">80%</span>
+                </div>
+                <div class="w-full h-3 bg-amber-100 rounded-full overflow-hidden">
+                  <div id="stat-energy-bar" class="h-full bg-gradient-to-r from-amber-400 to-yellow-500 rounded-full transition-all duration-500" style="width: 80%;"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Pet Care Actions -->
+            <div class="grid grid-cols-2 gap-2.5">
+              <button onclick="careForPet('feed')" class="bg-rose-50 hover:bg-rose-100 active:scale-95 transition border-2 border-rose-200 rounded-2xl p-2.5 flex flex-col items-center gap-0.5 shadow-sm">
+                <span class="text-2xl">🍎</span>
+                <span class="font-display font-bold text-rose-900 text-sm">Feed Snack</span>
+                <span class="text-[11px] font-extrabold text-rose-600 bg-white px-2.5 py-0.5 rounded-full border border-rose-200">5 ⭐ · +30</span>
+              </button>
+
+              <button onclick="careForPet('water')" class="bg-sky-50 hover:bg-sky-100 active:scale-95 transition border-2 border-sky-200 rounded-2xl p-2.5 flex flex-col items-center gap-0.5 shadow-sm">
+                <span class="text-2xl">💧</span>
+                <span class="font-display font-bold text-sky-900 text-sm">Give Water</span>
+                <span class="text-[11px] font-extrabold text-sky-600 bg-white px-2.5 py-0.5 rounded-full border border-sky-200">5 ⭐ · +30</span>
+              </button>
+
+              <button onclick="careForPet('nap')" class="bg-indigo-50 hover:bg-indigo-100 active:scale-95 transition border-2 border-indigo-200 rounded-2xl p-2.5 flex flex-col items-center gap-0.5 shadow-sm">
+                <span class="text-2xl">🌙</span>
+                <span class="font-display font-bold text-indigo-900 text-sm">Cozy Nap</span>
+                <span class="text-[11px] font-extrabold text-indigo-600 bg-white px-2.5 py-0.5 rounded-full border border-indigo-200">5 ⭐ · +30</span>
+              </button>
+
+              <button onclick="careForPet('treat')" class="bg-gradient-to-br from-amber-100 to-pink-100 hover:from-amber-200 hover:to-pink-200 active:scale-95 transition border-2 border-amber-300 rounded-2xl p-2.5 flex flex-col items-center gap-0.5 shadow-sm">
+                <span class="text-2xl">🧁</span>
+                <span class="font-display font-bold text-amber-950 text-sm">Super Treat</span>
+                <span class="text-[11px] font-extrabold text-amber-700 bg-white px-2.5 py-0.5 rounded-full border border-amber-300">15 ⭐ · +25 All</span>
+              </button>
+            </div>
+          </section>
+
+          <!-- RIGHT COLUMN (Tablet: Chores / Shop / My Pets Switcher) / PHONE SECTIONS -->
+          <div class="md:col-span-7 lg:col-span-7 space-y-4">
+
+            <!-- Tablet Right-Panel Mode Switcher (3 Tabs) -->
+            <div class="hidden md:grid grid-cols-3 gap-2 bg-slate-100 p-1.5 rounded-2xl">
+              <button onclick="switchKidTab('home')" id="rtab-btn-home" class="py-2.5 px-3 rounded-xl text-sm font-display font-bold transition bg-white text-indigo-700 shadow-sm flex items-center justify-center gap-1.5">
+                <span>✅</span> Chores
+                <span id="rtab-chores-left-pill" class="bg-amber-100 text-amber-800 text-[11px] font-extrabold px-2 py-0.5 rounded-full">0</span>
+              </button>
+              <button onclick="switchKidTab('shop')" id="rtab-btn-shop" class="py-2.5 px-3 rounded-xl text-sm font-display font-bold transition text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1.5">
+                <span>🛍️</span> Shop & Barter
+              </button>
+              <button onclick="switchKidTab('tracker')" id="rtab-btn-tracker" class="py-2.5 px-3 rounded-xl text-sm font-display font-bold transition text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1.5">
+                <span>🏆</span> My Pets
+                <span id="rtab-evolved-pill" class="bg-purple-100 text-purple-800 text-[11px] font-extrabold px-2 py-0.5 rounded-full">0</span>
+              </button>
+            </div>
+
+            <!-- CHORES SECTION (Visible on Home tab on both Mobile & Tablet!) -->
+            <section id="section-chores" class="space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2 bg-white p-4 rounded-3xl border-2 border-slate-100 shadow-sm">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <h2 class="text-2xl font-display font-bold text-slate-800">
+                      <span id="chores-kid-name">Maya</span>'s Chores
+                    </h2>
+                    <span id="chores-left-badge" class="bg-amber-100 text-amber-800 border border-amber-200 text-xs font-extrabold px-2.5 py-0.5 rounded-full">
+                      0 Left
+                    </span>
+                  </div>
+                  <p class="text-xs font-bold text-slate-500">Tap "Done!" to earn stars & grow your pet!</p>
+                </div>
+                <div id="approval-mode-pill" class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-700 border border-indigo-200 shrink-0">
+                  🔔 Parent Approval ON
+                </div>
+              </div>
+
+              <div id="chores-list" class="space-y-3"></div>
+            </section>
+
+            <!-- SHOP, CLOSET & BARTER SECTION -->
+            <section id="section-shop" class="hidden space-y-4">
+              <div class="bg-gradient-to-r from-amber-50 to-pink-50 p-4 rounded-3xl border-2 border-amber-200 shadow-sm flex items-center justify-between gap-3">
+                <div>
+                  <h2 class="text-2xl font-display font-bold text-slate-800">🛍️ Shop & Closet</h2>
+                  <p class="text-xs font-bold text-slate-600">Dress up your active or evolved pets, or barter with siblings!</p>
+                </div>
+                <div class="bg-white px-3 py-1.5 rounded-2xl border-2 border-amber-200 font-display font-bold text-amber-700 text-sm shadow-sm shrink-0">
+                  ⭐ <span id="shop-stars-balance">0</span>
+                </div>
+              </div>
+
+              <div id="shop-accessories-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+
+              <!-- Sibling Barter & Gift Station -->
+              <div class="bg-white rounded-3xl p-4 border-2 border-indigo-100 shadow-sm space-y-3">
+                <div class="flex items-center justify-between">
+                  <h3 class="font-display font-bold text-lg text-indigo-950 flex items-center gap-1.5">
+                    <span>🤝</span> Sibling Barter & Gift
+                  </h3>
+                  <span class="text-[11px] font-extrabold text-indigo-600 bg-indigo-50 px-2.5 py-0.5 rounded-full">Share the Fun!</span>
+                </div>
+
+                <div id="barter-sibling-content" class="space-y-3">
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div>
+                      <label class="text-xs font-extrabold text-slate-600 block mb-1">Trade / Gift To</label>
+                      <select id="barter-target-kid" class="w-full bg-slate-50 border-2 border-slate-200 rounded-xl px-3 py-2 text-sm font-bold text-slate-700 focus:outline-none focus:border-indigo-400"></select>
+                    </div>
+                    <div>
+                      <label class="text-xs font-extrabold text-slate-600 block mb-1">What to Send</label>
+                      <select id="barter-item-select" class="w-full bg-slate-50 border-2 border-slate-200 rounded-xl px-3 py-2 text-sm font-bold text-slate-700 focus:outline-none focus:border-indigo-400"></select>
+                    </div>
+                  </div>
+                  <button onclick="executeSiblingBarter()" class="w-full bg-gradient-to-r from-indigo-500 to-purple-500 hover:from-indigo-600 hover:to-purple-600 active:scale-95 transition text-white font-display font-bold py-2.5 rounded-2xl shadow-md">
+                    🎁 Send Gift / Trade!
+                  </button>
+                </div>
+              </div>
+            </section>
+
+            <!-- EVOLVED PET TRACKER & SANCTUARY SECTION -->
+            <section id="section-tracker" class="hidden space-y-4">
+              <div class="bg-gradient-to-r from-purple-50 via-indigo-50 to-sky-50 p-4 rounded-3xl border-2 border-purple-200 shadow-sm space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                  <div>
+                    <h2 class="text-2xl font-display font-bold text-slate-800">🏆 Evolved Pet Tracker</h2>
+                    <p class="text-xs font-bold text-slate-600">Tap any fully matured pet to play with them & dress them up!</p>
+                  </div>
+                  <div class="bg-white px-3 py-1.5 rounded-2xl border-2 border-purple-200 font-display font-bold text-purple-700 text-sm shadow-sm shrink-0">
+                    <span id="tracker-species-count">0</span> / 5 Species
+                  </div>
+                </div>
+
+                <!-- 5-Species Discovery Checklist Pills -->
+                <div id="tracker-species-pills" class="flex flex-wrap gap-1.5"></div>
+              </div>
+
+              <!-- Evolved Pets Gallery -->
+              <div id="tracker-pets-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+            </section>
+
           </div>
         </div>
+      </main>
 
-        <!-- Right Controls: Chores Left, +4h Test, Stars, Parent Mode -->
-        <div class="flex items-center gap-2">
-          <!-- Chores Left Header Badge -->
-          <div id="header-chores-left-badge" class="bg-white/20 backdrop-blur-sm text-white text-xs font-extrabold px-2.5 py-1.5 rounded-xl border border-white/30 flex items-center gap-1 shadow-sm">
-            <span>📋</span>
-            <span id="header-chores-left-text">0 left</span>
-          </div>
-
-          <!-- +4h Time Decay Simulator -->
-          <button onclick="simulateTimePassing()" title="Simulate 4 Hours Passing for Current Pet" class="bg-white/20 hover:bg-white/30 active:scale-95 transition text-white text-xs font-extrabold px-2.5 py-1.5 rounded-xl flex items-center gap-1 border border-white/30 shadow-sm">
-            <span>⏩</span>
-            <span>+4h</span>
-          </button>
-
-          <!-- Current Kid Star Balance -->
-          <div id="header-stars-badge" class="bg-amber-300 text-amber-950 font-display font-bold px-3 py-1.5 rounded-2xl shadow-md border-2 border-amber-100 flex items-center gap-1.5">
-            <span class="text-base">⭐</span>
-            <span id="points-balance" class="text-lg leading-none">0</span>
-          </div>
-
-          <!-- Tablet/Desktop Parent Mode Button -->
-          <button onclick="toggleParentModeDesktop()" id="desktop-parent-btn" class="hidden md:flex relative items-center gap-1.5 bg-white text-indigo-700 hover:bg-indigo-50 active:scale-95 transition text-xs font-extrabold px-3.5 py-2 rounded-xl shadow-sm border-2 border-white/50">
-            <span>🔒</span>
-            <span id="desktop-parent-btn-label">Parent Mode</span>
-            <span id="desktop-parent-badge" class="hidden -top-1.5 -right-1.5 absolute min-w-[20px] h-5 px-1 bg-rose-500 text-white text-[10px] font-extrabold rounded-full flex items-center justify-center border-2 border-white">0</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- Quick-Switch Kid Avatar Bar -->
-      <div class="mt-2.5 flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
-        <button onclick="openProfilePicker()" class="shrink-0 bg-white/20 hover:bg-white/30 active:scale-95 transition text-white text-xs font-extrabold px-3 py-1.5 rounded-full flex items-center gap-1 border border-white/25">
-          <span>👥</span> Switch
+      <!-- Bottom Navigation Bar (Mobile / Phone Only) -->
+      <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t-2 border-slate-100 px-2 py-2 flex items-center justify-around z-30 shadow-[0_-4px_15px_rgba(0,0,0,0.05)]">
+        <button onclick="switchKidTab('home')" id="nav-home" class="relative flex flex-col items-center justify-center w-20 py-1.5 rounded-2xl transition active:scale-95 bg-sky-100 text-sky-700">
+          <span class="text-xl leading-none mb-0.5">🐾</span>
+          <span class="text-[11px] font-extrabold">Pet & Chores</span>
+          <span id="nav-chores-badge" class="hidden absolute top-0.5 right-2 min-w-[18px] h-[18px] px-1 bg-amber-400 text-amber-950 text-[10px] font-extrabold rounded-full flex items-center justify-center border-2 border-white">0</span>
         </button>
-        <div id="quick-kid-bar" class="flex items-center gap-2"></div>
-      </div>
-    </header>
 
-    <!-- Main Content Area -->
-    <main class="flex-1 overflow-y-auto no-scrollbar relative bg-[#FFFDF7] pb-24 md:pb-6">
+        <button onclick="switchKidTab('shop')" id="nav-shop" class="flex flex-col items-center justify-center w-20 py-1.5 rounded-2xl transition active:scale-95 text-slate-500">
+          <span class="text-xl leading-none mb-0.5">🛍️</span>
+          <span class="text-[11px] font-extrabold">Shop</span>
+        </button>
 
-      <!-- ==================== KID VIEW (Phone Tabs / Tablet Split-Screen) ==================== -->
-      <div id="view-kid" class="p-4 md:p-6 md:grid md:grid-cols-12 md:gap-6 items-start">
+        <button onclick="switchKidTab('tracker')" id="nav-tracker" class="relative flex flex-col items-center justify-center w-20 py-1.5 rounded-2xl transition active:scale-95 text-slate-500">
+          <span class="text-xl leading-none mb-0.5">🏆</span>
+          <span class="text-[11px] font-extrabold">My Pets</span>
+          <span id="nav-evolved-badge" class="hidden absolute top-0.5 right-2 min-w-[18px] h-[18px] px-1 bg-purple-500 text-white text-[10px] font-extrabold rounded-full flex items-center justify-center border-2 border-white">0</span>
+        </button>
 
-        <!-- LEFT COLUMN (Tablet) / TAB 1 (Phone): VIRTUAL PET -->
-        <section id="section-pet" class="md:col-span-5 lg:col-span-5 space-y-4">
-          <!-- Growth / XP Progress Card -->
-          <div class="bg-white rounded-3xl p-3.5 shadow-sm border-2 border-indigo-100">
-            <div class="flex items-center justify-between text-xs font-extrabold text-indigo-900 mb-1.5">
-              <span id="xp-stage-title" class="flex items-center gap-1.5">
-                <span>🥚</span> Stage 0: Speckled Egg
-              </span>
-              <span id="xp-progress-text" class="text-indigo-500">0 / 20 pts</span>
-            </div>
-            <div class="w-full h-3.5 bg-indigo-100 rounded-full overflow-hidden p-0.5">
-              <div id="xp-progress-bar" class="h-full bg-gradient-to-r from-amber-400 via-orange-400 to-pink-500 rounded-full transition-all duration-500" style="width: 0%;"></div>
-            </div>
+        <button onclick="openParentPage()" id="nav-parent" class="relative flex flex-col items-center justify-center w-20 py-1.5 rounded-2xl transition active:scale-95 text-slate-500">
+          <span class="text-xl leading-none mb-0.5">🔒</span>
+          <span class="text-[11px] font-extrabold">Parent</span>
+          <span id="nav-parent-badge" class="hidden absolute top-0.5 right-2 min-w-[18px] h-[18px] px-1 bg-rose-500 text-white text-[10px] font-extrabold rounded-full flex items-center justify-center border-2 border-white">0</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- ==================== PAGE 3: PARENT MODE PAGE ==================== -->
+    <div id="page-parent" class="hidden flex-1 flex flex-col overflow-hidden">
+      <header class="bg-slate-900 text-white px-4 py-3.5 shadow-md shrink-0 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <button onclick="goToProfilesPage()" class="bg-white/15 hover:bg-white/25 active:scale-95 transition text-white text-xs font-extrabold px-3 py-2 rounded-xl flex items-center gap-1">
+            <span>←</span> Profiles
+          </button>
+          <div>
+            <h1 class="text-lg font-display font-bold leading-none">🔒 Parent Controls</h1>
+            <p class="text-[11px] font-bold text-slate-400 mt-0.5">Manage kids, chores, streaks & sync</p>
           </div>
-
-          <!-- Virtual Pet Stage Arena -->
-          <div id="pet-arena-bg" class="relative bg-gradient-to-b from-sky-100 via-emerald-50 to-amber-50 rounded-[2rem] p-5 border-2 border-sky-200 shadow-inner flex flex-col items-center justify-between min-h-[270px] overflow-hidden">
-            <div class="absolute top-3 left-5 text-white/80 text-3xl select-none pointer-events-none">☁️</div>
-            <div class="absolute top-6 right-7 text-white/70 text-2xl select-none pointer-events-none">☁️</div>
-
-            <!-- Mythical Species Picker Button -->
-            <button onclick="openSpeciesPicker()" class="absolute top-3 left-3 z-20 bg-white/90 hover:bg-white active:scale-95 transition backdrop-blur-sm text-indigo-700 text-[11px] font-extrabold px-2.5 py-1 rounded-full border-2 border-indigo-200 shadow-sm flex items-center gap-1">
-              <span id="pet-species-emoji">🐉</span>
-              <span id="pet-species-label">Species</span>
-              <span class="text-indigo-400">▾</span>
-            </button>
-
-            <!-- Pet Name Tag -->
-            <div class="absolute top-3 right-3 z-20 bg-white/85 backdrop-blur-sm text-slate-700 text-[11px] font-extrabold px-2.5 py-1 rounded-full border border-white shadow-sm">
-              🐾 <span id="pet-name-label">Critter</span>
-            </div>
-
-            <!-- Pet Speech Bubble -->
-            <div id="pet-speech-bubble" class="relative z-10 bg-white text-slate-700 font-bold text-sm px-4 py-2 rounded-2xl shadow-sm border-2 border-sky-200 text-center max-w-[92%] mt-7">
-              Let's do chores to hatch me!
-              <div class="absolute -bottom-2 left-1/2 -translate-x-1/2 w-3.5 h-3.5 bg-white border-r-2 border-b-2 border-sky-200 rotate-45"></div>
-            </div>
-
-            <!-- Interactive Pet Character Container -->
-            <div id="pet-stage-container" onclick="handlePetTap()" class="relative my-2 cursor-pointer select-none flex items-center justify-center w-48 h-48">
-              <div id="pet-sparkles" class="hidden absolute inset-0 pointer-events-none z-20">
-                <span class="absolute top-2 left-4 text-2xl" style="animation: sparklePop 0.9s ease-out forwards;">✨</span>
-                <span class="absolute top-4 right-4 text-3xl" style="animation: sparklePop 0.9s ease-out 0.15s forwards;">🌟</span>
-                <span class="absolute bottom-6 left-2 text-2xl" style="animation: sparklePop 0.9s ease-out 0.3s forwards;">💖</span>
-                <span class="absolute bottom-4 right-3 text-2xl" style="animation: sparklePop 0.9s ease-out 0.2s forwards;">✨</span>
-              </div>
-
-              <div id="pet-zzz" class="hidden absolute top-0 right-2 pointer-events-none z-20 font-display font-bold text-indigo-500">
-                <span class="absolute top-4 right-2 text-lg anim-zzz-1">Z</span>
-                <span class="absolute top-1 right-0 text-xl anim-zzz-2">z</span>
-                <span class="absolute -top-2 right-3 text-sm anim-zzz-3">z</span>
-              </div>
-
-              <div id="pet-svg-wrapper" class="w-44 h-44 flex items-center justify-center"></div>
-            </div>
-
-            <!-- Tap to Hatch Callout -->
-            <button id="hatch-btn" onclick="handlePetTap()" class="hidden z-20 bg-gradient-to-r from-amber-400 to-orange-500 text-white font-display font-bold text-base px-6 py-2.5 rounded-full shadow-lg border-2 border-white animate-bounce">
-              ✨ Tap Egg to Hatch! ✨
-            </button>
-
-            <div class="w-36 h-4 bg-emerald-300/50 rounded-full blur-[1px] -mt-2"></div>
-          </div>
-
-          <!-- Need Meters -->
-          <div class="bg-white rounded-3xl p-4 shadow-sm border-2 border-slate-100 space-y-3">
-            <div>
-              <div class="flex justify-between items-center text-xs font-extrabold mb-1">
-                <span class="flex items-center gap-1.5 text-rose-600"><span class="text-base">🍎</span> Hunger</span>
-                <span id="stat-hunger-val" class="text-slate-600">80%</span>
-              </div>
-              <div class="w-full h-3 bg-rose-100 rounded-full overflow-hidden">
-                <div id="stat-hunger-bar" class="h-full bg-gradient-to-r from-rose-400 to-red-500 rounded-full transition-all duration-500" style="width: 80%;"></div>
-              </div>
-            </div>
-            <div>
-              <div class="flex justify-between items-center text-xs font-extrabold mb-1">
-                <span class="flex items-center gap-1.5 text-sky-600"><span class="text-base">💧</span> Thirst</span>
-                <span id="stat-thirst-val" class="text-slate-600">80%</span>
-              </div>
-              <div class="w-full h-3 bg-sky-100 rounded-full overflow-hidden">
-                <div id="stat-thirst-bar" class="h-full bg-gradient-to-r from-cyan-400 to-sky-500 rounded-full transition-all duration-500" style="width: 80%;"></div>
-              </div>
-            </div>
-            <div>
-              <div class="flex justify-between items-center text-xs font-extrabold mb-1">
-                <span class="flex items-center gap-1.5 text-amber-600"><span class="text-base">⚡</span> Energy</span>
-                <span id="stat-energy-val" class="text-slate-600">80%</span>
-              </div>
-              <div class="w-full h-3 bg-amber-100 rounded-full overflow-hidden">
-                <div id="stat-energy-bar" class="h-full bg-gradient-to-r from-amber-400 to-yellow-500 rounded-full transition-all duration-500" style="width: 80%;"></div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Pet Care Actions -->
-          <div class="grid grid-cols-2 gap-3">
-            <button onclick="careForPet('feed')" class="bg-rose-50 hover:bg-rose-100 active:scale-95 transition border-2 border-rose-200 rounded-2xl p-3 flex flex-col items-center gap-1 shadow-sm">
-              <span class="text-2xl">🍎</span>
-              <span class="font-display font-bold text-rose-900 text-sm">Feed Snack</span>
-              <span class="text-xs font-extrabold text-rose-600 bg-white px-2.5 py-0.5 rounded-full border border-rose-200">5 ⭐ · +30</span>
-            </button>
-
-            <button onclick="careForPet('water')" class="bg-sky-50 hover:bg-sky-100 active:scale-95 transition border-2 border-sky-200 rounded-2xl p-3 flex flex-col items-center gap-1 shadow-sm">
-              <span class="text-2xl">💧</span>
-              <span class="font-display font-bold text-sky-900 text-sm">Give Water</span>
-              <span class="text-xs font-extrabold text-sky-600 bg-white px-2.5 py-0.5 rounded-full border border-sky-200">5 ⭐ · +30</span>
-            </button>
-
-            <button onclick="careForPet('nap')" class="bg-indigo-50 hover:bg-indigo-100 active:scale-95 transition border-2 border-indigo-200 rounded-2xl p-3 flex flex-col items-center gap-1 shadow-sm">
-              <span class="text-2xl">🌙</span>
-              <span class="font-display font-bold text-indigo-900 text-sm">Cozy Nap</span>
-              <span class="text-xs font-extrabold text-indigo-600 bg-white px-2.5 py-0.5 rounded-full border border-indigo-200">5 ⭐ · +30</span>
-            </button>
-
-            <button onclick="careForPet('treat')" class="bg-gradient-to-br from-amber-100 to-pink-100 hover:from-amber-200 hover:to-pink-200 active:scale-95 transition border-2 border-amber-300 rounded-2xl p-3 flex flex-col items-center gap-1 shadow-sm">
-              <span class="text-2xl">🧁</span>
-              <span class="font-display font-bold text-amber-950 text-sm">Super Treat</span>
-              <span class="text-xs font-extrabold text-amber-700 bg-white px-2.5 py-0.5 rounded-full border border-amber-300">15 ⭐ · +25 All</span>
-            </button>
-          </div>
-        </section>
-
-        <!-- RIGHT COLUMN (Tablet: Chores / Shop Switcher) / TABS 2 & 3 (Phone) -->
-        <div id="right-panel-wrapper" class="md:col-span-7 lg:col-span-7 space-y-4">
-
-          <!-- Tablet Right-Panel Mode Switcher -->
-          <div class="hidden md:grid grid-cols-2 gap-2 bg-slate-100 p-1.5 rounded-2xl">
-            <button onclick="switchRightPanel('chores')" id="rtab-btn-chores" class="py-2.5 px-4 rounded-xl text-sm font-display font-bold transition bg-white text-indigo-700 shadow-sm flex items-center justify-center gap-2">
-              <span>✅</span> Chores
-              <span id="rtab-chores-left-pill" class="bg-amber-100 text-amber-800 text-xs font-extrabold px-2 py-0.5 rounded-full">0 left</span>
-            </button>
-            <button onclick="switchRightPanel('shop')" id="rtab-btn-shop" class="py-2.5 px-4 rounded-xl text-sm font-display font-bold transition text-slate-600 hover:text-slate-900 flex items-center justify-center gap-2">
-              <span>🛍️</span> Shop & Closet
-            </button>
-          </div>
-
-          <!-- CHORES SECTION -->
-          <section id="section-chores" class="hidden md:block space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2 bg-white p-4 rounded-3xl border-2 border-slate-100 shadow-sm">
-              <div>
-                <div class="flex items-center gap-2">
-                  <h2 class="text-2xl font-display font-bold text-slate-800">
-                    <span id="chores-kid-name">Maya</span>'s Chores
-                  </h2>
-                  <span id="chores-left-badge" class="bg-amber-100 text-amber-800 border border-amber-200 text-xs font-extrabold px-2.5 py-0.5 rounded-full">
-                    0 Left
-                  </span>
-                </div>
-                <p class="text-xs font-bold text-slate-500">Tap "Done!" to earn stars for your pet!</p>
-              </div>
-              <div id="approval-mode-pill" class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-700 border border-indigo-200 shrink-0">
-                🔔 Parent Approval ON
-              </div>
-            </div>
-
-            <div id="chores-list" class="space-y-3"></div>
-          </section>
-
-          <!-- SHOP, CLOSET & BARTER SECTION -->
-          <section id="section-shop" class="hidden space-y-4">
-            <!-- Shop Header -->
-            <div class="bg-gradient-to-r from-amber-50 to-pink-50 p-4 rounded-3xl border-2 border-amber-200 shadow-sm flex items-center justify-between gap-3">
-              <div>
-                <h2 class="text-2xl font-display font-bold text-slate-800">🛍️ Shop & Closet</h2>
-                <p class="text-xs font-bold text-slate-600">Dress up your pet or barter stars & items!</p>
-              </div>
-              <div class="bg-white px-3 py-1.5 rounded-2xl border-2 border-amber-200 font-display font-bold text-amber-700 text-sm shadow-sm shrink-0">
-                ⭐ <span id="shop-stars-balance">0</span>
-              </div>
-            </div>
-
-            <!-- Accessory Grid -->
-            <div id="shop-accessories-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
-
-            <!-- Sibling Barter & Gift Station -->
-            <div class="bg-white rounded-3xl p-4 border-2 border-indigo-100 shadow-sm space-y-3">
-              <div class="flex items-center justify-between">
-                <h3 class="font-display font-bold text-lg text-indigo-950 flex items-center gap-1.5">
-                  <span>🤝</span> Sibling Barter & Gift
-                </h3>
-                <span class="text-[11px] font-extrabold text-indigo-600 bg-indigo-50 px-2.5 py-0.5 rounded-full">Share the Fun!</span>
-              </div>
-
-              <div id="barter-sibling-content" class="space-y-3">
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  <div>
-                    <label class="text-xs font-extrabold text-slate-600 block mb-1">Trade / Gift To</label>
-                    <select id="barter-target-kid" class="w-full bg-slate-50 border-2 border-slate-200 rounded-xl px-3 py-2 text-sm font-bold text-slate-700 focus:outline-none focus:border-indigo-400"></select>
-                  </div>
-                  <div>
-                    <label class="text-xs font-extrabold text-slate-600 block mb-1">What to Send</label>
-                    <select id="barter-item-select" class="w-full bg-slate-50 border-2 border-slate-200 rounded-xl px-3 py-2 text-sm font-bold text-slate-700 focus:outline-none focus:border-indigo-400"></select>
-                  </div>
-                </div>
-                <button onclick="executeSiblingBarter()" class="w-full bg-gradient-to-r from-indigo-500 to-purple-500 hover:from-indigo-600 hover:to-purple-600 active:scale-95 transition text-white font-display font-bold py-2.5 rounded-2xl shadow-md">
-                  🎁 Send Gift / Trade!
-                </button>
-              </div>
-            </div>
-          </section>
-
         </div>
-      </div>
+        <button onclick="openFamilySettingsShortcut()" class="sync-status-btn bg-white/10 hover:bg-white/20 transition text-[11px] font-extrabold px-2.5 py-1.5 rounded-full flex items-center gap-1.5 border border-white/15">
+          <span class="sync-dot w-2 h-2 rounded-full bg-amber-300 animate-pulse"></span>
+          <span class="sync-text">Connecting...</span>
+        </button>
+      </header>
 
-      <!-- ==================== PARENT MODE VIEW ==================== -->
-      <section id="view-parent" class="hidden p-4 md:p-6 max-w-4xl mx-auto">
+      <div class="flex-1 overflow-y-auto no-scrollbar p-4 md:p-6 max-w-4xl w-full mx-auto">
 
         <!-- PIN Lock Screen -->
         <div id="parent-lock-screen" class="flex flex-col items-center justify-center py-6 space-y-5">
@@ -432,8 +598,8 @@
             🔒
           </div>
           <div class="text-center">
-            <h2 class="text-2xl font-display font-bold text-slate-800">Parent Mode</h2>
-            <p class="text-xs font-bold text-slate-500 mt-1">Enter your 4-digit PIN to unlock parental controls</p>
+            <h2 class="text-2xl font-display font-bold text-slate-800">Enter Parent PIN</h2>
+            <p class="text-xs font-bold text-slate-500 mt-1">Unlock parental controls & chore approvals</p>
             <p class="text-[11px] font-extrabold text-indigo-500 bg-indigo-50 inline-block px-3 py-1 rounded-full mt-2 border border-indigo-100">
               Demo PIN: <span id="demo-pin-hint">1234</span>
             </p>
@@ -467,17 +633,12 @@
         <div id="parent-dashboard" class="hidden space-y-5">
           <div class="flex items-center justify-between gap-2">
             <div>
-              <h2 class="text-2xl font-display font-bold text-slate-800">Parent Controls</h2>
+              <h2 class="text-2xl font-display font-bold text-slate-800">Parent Dashboard</h2>
               <p class="text-xs font-bold text-slate-500">Live-synced across all family devices</p>
             </div>
-            <div class="flex items-center gap-2">
-              <button onclick="exitParentMode()" class="bg-sky-100 hover:bg-sky-200 active:scale-95 transition text-sky-800 text-xs font-extrabold px-3 py-2 rounded-xl">
-                🐾 Kid View
-              </button>
-              <button onclick="lockParentMode()" class="bg-slate-200 hover:bg-slate-300 active:scale-95 transition text-slate-700 text-xs font-extrabold px-3 py-2 rounded-xl flex items-center gap-1">
-                <span>🔒</span> Lock
-              </button>
-            </div>
+            <button onclick="lockParentMode()" class="bg-slate-200 hover:bg-slate-300 active:scale-95 transition text-slate-700 text-xs font-extrabold px-3.5 py-2 rounded-xl flex items-center gap-1">
+              <span>🔒</span> Lock PIN
+            </button>
           </div>
 
           <!-- Parent Sub-Navigation Pills (4 Tabs) -->
@@ -499,7 +660,6 @@
 
           <!-- SUB-TAB 1: APPROVALS & CHORES -->
           <div id="ptab-approvals" class="space-y-4">
-            <!-- Pending Approvals -->
             <div class="bg-white rounded-3xl p-4 shadow-sm border-2 border-amber-200 space-y-3">
               <div class="flex items-center justify-between">
                 <h3 class="font-display font-bold text-base text-slate-800">🔔 Pending Approvals</h3>
@@ -508,7 +668,6 @@
               <div id="parent-pending-list" class="space-y-2.5"></div>
             </div>
 
-            <!-- Add New Chore -->
             <form onsubmit="addNewChore(event)" class="bg-white rounded-3xl p-4 shadow-sm border-2 border-emerald-100 space-y-3">
               <h3 class="font-display font-bold text-base text-slate-800">➕ Add New Chore</h3>
               <div class="flex gap-2">
@@ -543,7 +702,6 @@
               </button>
             </form>
 
-            <!-- Manage Existing Chores -->
             <div class="bg-white rounded-3xl p-4 shadow-sm border-2 border-slate-200 space-y-2.5">
               <div class="flex items-center justify-between">
                 <h3 class="font-display font-bold text-base text-slate-800">All Family Chores</h3>
@@ -564,22 +722,21 @@
               </div>
               <span class="text-2xl">📊</span>
             </div>
-
             <div id="parent-streaks-list" class="space-y-4"></div>
           </div>
 
-          <!-- SUB-TAB 3: KIDS MANAGEMENT -->
+          <!-- SUB-TAB 3: KIDS MANAGEMENT (With Visual Mystical Egg Picker!) -->
           <div id="ptab-kids" class="hidden space-y-4">
-            <form onsubmit="addNewKid(event)" class="bg-white rounded-3xl p-4 shadow-sm border-2 border-indigo-100 space-y-3">
-              <h3 class="font-display font-bold text-base text-slate-800">➕ Add Kid Profile</h3>
+            <form onsubmit="addNewKid(event)" class="bg-white rounded-3xl p-4 shadow-sm border-2 border-indigo-100 space-y-4">
+              <div>
+                <h3 class="font-display font-bold text-base text-slate-800">➕ Create New Kid Profile</h3>
+                <p class="text-xs font-bold text-slate-500">Choose 1 mystical egg to raise — or let them pick their egg when they log in!</p>
+              </div>
+
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label class="text-xs font-extrabold text-slate-600 block mb-1">Kid's Name</label>
                   <input id="new-kid-name" type="text" required placeholder="e.g. Sam" class="w-full bg-slate-50 border-2 border-slate-200 rounded-xl px-3 py-2 text-sm font-bold text-slate-700 focus:outline-none focus:border-indigo-400" />
-                </div>
-                <div>
-                  <label class="text-xs font-extrabold text-slate-600 block mb-1">Pet's Name</label>
-                  <input id="new-kid-petname" type="text" required placeholder="e.g. Bubbles" class="w-full bg-slate-50 border-2 border-slate-200 rounded-xl px-3 py-2 text-sm font-bold text-slate-700 focus:outline-none focus:border-indigo-400" />
                 </div>
                 <div>
                   <label class="text-xs font-extrabold text-slate-600 block mb-1">Avatar</label>
@@ -603,19 +760,20 @@
                     <option value="amber">🧡 Sunny Orange</option>
                   </select>
                 </div>
-                <div class="sm:col-span-2">
-                  <label class="text-xs font-extrabold text-slate-600 block mb-1">Mythical Pet Species</label>
-                  <select id="new-kid-species" class="w-full bg-slate-50 border-2 border-slate-200 rounded-xl px-3 py-2 text-sm font-bold text-slate-700 focus:outline-none focus:border-indigo-400">
-                    <option value="dragon">🐉 Ember Dragon (Fire & Wings)</option>
-                    <option value="unicorn">🦄 Starlight Unicorn (Golden Horn & Rainbow Mane)</option>
-                    <option value="phoenix">🔥 Sunfire Phoenix (Crimson & Gold Firebird)</option>
-                    <option value="griffin">🦅 Sky Griffin (Winged Lion-Eagle)</option>
-                    <option value="kitsune">🦊 Frost Kitsune (Mystical Multi-Tail Fox)</option>
-                  </select>
+                <div>
+                  <label class="text-xs font-extrabold text-slate-600 block mb-1">First Pet's Name (Optional)</label>
+                  <input id="new-kid-petname" type="text" placeholder="e.g. Bubbles" class="w-full bg-slate-50 border-2 border-slate-200 rounded-xl px-3 py-2 text-sm font-bold text-slate-700 focus:outline-none focus:border-indigo-400" />
                 </div>
               </div>
-              <button type="submit" class="w-full bg-indigo-500 hover:bg-indigo-600 active:scale-95 transition text-white font-display font-bold py-2.5 rounded-xl shadow-sm">
-                Add Kid Profile
+
+              <!-- Visual Mystical Egg Selector -->
+              <div>
+                <label class="text-xs font-extrabold text-slate-600 block mb-2">Choose Starting Mystical Egg</label>
+                <div id="new-kid-egg-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+              </div>
+
+              <button type="submit" class="w-full bg-indigo-500 hover:bg-indigo-600 active:scale-95 transition text-white font-display font-bold py-3 rounded-xl shadow-sm">
+                Create Kid Profile
               </button>
             </form>
 
@@ -685,41 +843,15 @@
           </div>
 
         </div>
-      </section>
-
-    </main>
-
-    <!-- Bottom Navigation Bar (Mobile / Phone Only) -->
-    <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t-2 border-slate-100 px-2 py-2 flex items-center justify-around z-30 shadow-[0_-4px_15px_rgba(0,0,0,0.05)]">
-      <button onclick="switchMobileTab('pet')" id="nav-pet" class="flex flex-col items-center justify-center w-20 py-1.5 rounded-2xl transition active:scale-95 bg-sky-100 text-sky-700">
-        <span class="text-xl leading-none mb-0.5">🐾</span>
-        <span class="text-[11px] font-extrabold">My Pet</span>
-      </button>
-
-      <button onclick="switchMobileTab('chores')" id="nav-chores" class="relative flex flex-col items-center justify-center w-20 py-1.5 rounded-2xl transition active:scale-95 text-slate-500">
-        <span class="text-xl leading-none mb-0.5">✅</span>
-        <span class="text-[11px] font-extrabold">Chores</span>
-        <span id="nav-chores-badge" class="hidden absolute top-0.5 right-3 min-w-[18px] h-[18px] px-1 bg-amber-400 text-amber-950 text-[10px] font-extrabold rounded-full flex items-center justify-center border-2 border-white">0</span>
-      </button>
-
-      <button onclick="switchMobileTab('shop')" id="nav-shop" class="flex flex-col items-center justify-center w-20 py-1.5 rounded-2xl transition active:scale-95 text-slate-500">
-        <span class="text-xl leading-none mb-0.5">🛍️</span>
-        <span class="text-[11px] font-extrabold">Shop</span>
-      </button>
-
-      <button onclick="switchMobileTab('parent')" id="nav-parent" class="relative flex flex-col items-center justify-center w-20 py-1.5 rounded-2xl transition active:scale-95 text-slate-500">
-        <span class="text-xl leading-none mb-0.5">🔒</span>
-        <span class="text-[11px] font-extrabold">Parent</span>
-        <span id="nav-parent-badge" class="hidden absolute top-0.5 right-3 min-w-[18px] h-[18px] px-1 bg-rose-500 text-white text-[10px] font-extrabold rounded-full flex items-center justify-center border-2 border-white">0</span>
-      </button>
-    </nav>
+      </div>
+    </div>
 
   </div>
 
-  <!-- ==================== FIREBASE & APP LOGIC ==================== -->
+  <!-- ==================== APP & SYNC LOGIC ==================== -->
   <script>
     // =========================================================================
-    // CONSTANTS: THEMES, ACCESSORIES, DAYS OF WEEK
+    // CONSTANTS: THEMES, SPECIES, ACCESSORIES, DAYS OF WEEK
     // =========================================================================
     const appId = typeof __app_id !== 'undefined' ? __app_id : 'chorecritter-default';
     let db = null;
@@ -730,6 +862,7 @@
 
     const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
     const TODAY_IDX = (new Date().getDay() + 6) % 7; // Mon=0 ... Sun=6
+    const MATURE_XP = 120; // Stage 3 Legendary threshold
 
     const THEMES = {
       pink:  { header: 'from-pink-500 via-purple-500 to-indigo-500', card: 'from-pink-50 to-purple-50 border-pink-200', bar: 'from-pink-400 to-purple-500' },
@@ -743,6 +876,7 @@
       dragon: {
         id: 'dragon',
         name: 'Ember Dragon',
+        eggName: 'Magma Egg',
         emoji: '🐉',
         tagline: 'Fiery wings, golden horns & tail flame',
         cardBg: 'from-orange-50 to-rose-50 border-orange-200',
@@ -751,6 +885,7 @@
       unicorn: {
         id: 'unicorn',
         name: 'Starlight Unicorn',
+        eggName: 'Crystal Swirl Egg',
         emoji: '🦄',
         tagline: 'Golden spiral horn & rainbow mane',
         cardBg: 'from-fuchsia-50 to-purple-50 border-purple-200',
@@ -759,6 +894,7 @@
       phoenix: {
         id: 'phoenix',
         name: 'Sunfire Phoenix',
+        eggName: 'Ember Feather Egg',
         emoji: '🔥',
         tagline: 'Radiant crest feathers & glowing tail',
         cardBg: 'from-amber-50 to-red-50 border-amber-200',
@@ -767,6 +903,7 @@
       griffin: {
         id: 'griffin',
         name: 'Sky Griffin',
+        eggName: 'Sky Speckled Egg',
         emoji: '🦅',
         tagline: 'Winged lion-eagle with tufted ears',
         cardBg: 'from-sky-50 to-amber-50 border-sky-200',
@@ -775,6 +912,7 @@
       kitsune: {
         id: 'kitsune',
         name: 'Frost Kitsune',
+        eggName: 'Frosted Rune Egg',
         emoji: '🦊',
         tagline: 'Icy mystical fox with multiplying tails',
         cardBg: 'from-cyan-50 to-indigo-50 border-cyan-200',
@@ -794,7 +932,6 @@
       { id: 'cape',   name: 'Star Cape',    emoji: '⭐', price: 30, slot: 'back' }
     ];
 
-    // Seed realistic weekly activity for earlier days of the week
     function createSeededWeeklyLog(pattern) {
       return DAYS.map((day, idx) => {
         if (idx < TODAY_IDX) {
@@ -818,14 +955,30 @@
             name: 'Maya',
             avatar: '🦄',
             theme: 'pink',
-            species: 'unicorn',
-            points: 25,
-            totalPointsEarned: 25,
-            isHatched: true,
-            petName: 'Sparkle',
-            pet: { hunger: 80, thirst: 80, energy: 85 },
-            ownedAccessories: ['bowtie'],
-            equipped: { head: null, face: null, neck: 'bowtie', back: null },
+            points: 30,
+            totalPointsEarned: 230,
+            needsEggSelection: false,
+            currentPet: {
+              id: 'pet_maya_2',
+              species: 'unicorn',
+              name: 'Sparkle',
+              xp: 110, // Just 10 XP away from maturing so you can test adopting a new egg!
+              isHatched: true,
+              hunger: 85,
+              thirst: 80,
+              energy: 85,
+              equipped: { head: null, face: null, neck: 'bowtie', back: null }
+            },
+            evolvedPets: [
+              {
+                id: 'pet_maya_1',
+                species: 'phoenix',
+                name: 'Sunny',
+                evolvedAt: Date.now() - 86400000 * 5,
+                equipped: { head: 'crown', face: null, neck: null, back: null }
+              }
+            ],
+            ownedAccessories: ['bowtie', 'crown'],
             weeklyLog: createSeededWeeklyLog([3, 4, 2, 3, 4, 2, 1])
           },
           {
@@ -833,14 +986,22 @@
             name: 'Leo',
             avatar: '🦖',
             theme: 'blue',
-            species: 'dragon',
             points: 15,
             totalPointsEarned: 15,
-            isHatched: false,
-            petName: 'Ember',
-            pet: { hunger: 85, thirst: 75, energy: 80 },
+            needsEggSelection: false,
+            currentPet: {
+              id: 'pet_leo_1',
+              species: 'dragon',
+              name: 'Ember',
+              xp: 15, // 5 XP away from hatching!
+              isHatched: false,
+              hunger: 85,
+              thirst: 75,
+              energy: 80,
+              equipped: { head: null, face: null, neck: null, back: null }
+            },
+            evolvedPets: [],
             ownedAccessories: [],
-            equipped: { head: null, face: null, neck: null, back: null },
             weeklyLog: createSeededWeeklyLog([2, 3, 3, 2, 3, 1, 1])
           }
         ],
@@ -863,7 +1024,6 @@
       return code;
     }
 
-    // Restore last used Family Code so reopening from Android Home Screen keeps all progress
     function getInitialFamilyCode() {
       if (window.location.hash && window.location.hash.length === 7) {
         return window.location.hash.substring(1).toUpperCase();
@@ -875,26 +1035,68 @@
       return generateFamilyCode();
     }
 
-    // In-Memory App State
+    // =========================================================================
+    // IN-MEMORY APP STATE
+    // =========================================================================
     let familyCode = getInitialFamilyCode();
     let state = createDefaultFamilyData(familyCode);
+
+    // Page Navigation: 'profiles' | 'kid' | 'parent'
+    let currentPage = 'profiles';
     let activeKidId = state.kids[0].id;
-    let mobileTab = 'pet';
-    let desktopRightPanel = 'chores';
-    let desktopInParentMode = false;
+    let kidActiveTab = 'home'; // 'home' (Pet & Chores) | 'shop' | 'tracker'
     let parentSubTab = 'approvals';
     let isParentUnlocked = false;
     let enteredPin = '';
     let lastHandledEventId = null;
     let toastTimeout = null;
 
-    // Normalize kid object to ensure new fields always exist
+    // Egg Picker & Sanctuary Modal State
+    let selectedNewKidEgg = 'let_kid_pick'; // 'let_kid_pick' or species id
+    let eggPickerSelectedSpecies = 'dragon';
+    let eggPickerMode = 'new_egg'; // 'onboarding' | 'new_egg'
+    let sanctuaryPetId = null;
+
+    // Migrate/normalize older saved kid objects seamlessly into the new multi-pet schema
     function normalizeKid(k) {
+      const eqDefault = { head: null, face: null, neck: null, back: null };
+      let currentPet = k.currentPet;
+      if (!currentPet) {
+        currentPet = {
+          id: 'pet_' + (k.id || Date.now()),
+          species: (k.species && SPECIES[k.species]) ? k.species : 'dragon',
+          name: k.petName || 'Critter',
+          xp: typeof k.totalPointsEarned === 'number' ? k.totalPointsEarned : 0,
+          isHatched: !!k.isHatched,
+          hunger: k.pet?.hunger ?? 80,
+          thirst: k.pet?.thirst ?? 80,
+          energy: k.pet?.energy ?? 80,
+          equipped: { ...eqDefault, ...(k.equipped || {}) }
+        };
+      } else {
+        currentPet = {
+          ...currentPet,
+          species: (currentPet.species && SPECIES[currentPet.species]) ? currentPet.species : 'dragon',
+          equipped: { ...eqDefault, ...(currentPet.equipped || {}) }
+        };
+      }
+
+      const evolvedPets = Array.isArray(k.evolvedPets)
+        ? k.evolvedPets.map(ep => ({
+            ...ep,
+            species: (ep.species && SPECIES[ep.species]) ? ep.species : 'dragon',
+            equipped: { ...eqDefault, ...(ep.equipped || {}) }
+          }))
+        : [];
+
       return {
         ...k,
-        species: (k.species && SPECIES[k.species]) ? k.species : 'dragon',
+        points: typeof k.points === 'number' ? k.points : 0,
+        totalPointsEarned: typeof k.totalPointsEarned === 'number' ? k.totalPointsEarned : currentPet.xp,
+        needsEggSelection: !!k.needsEggSelection,
+        currentPet,
+        evolvedPets,
         ownedAccessories: Array.isArray(k.ownedAccessories) ? k.ownedAccessories : [],
-        equipped: { head: null, face: null, neck: null, back: null, ...(k.equipped || {}) },
         weeklyLog: Array.isArray(k.weeklyLog) && k.weeklyLog.length === 7
           ? k.weeklyLog
           : DAYS.map(() => ({ chores: 0, stars: 0 }))
@@ -902,25 +1104,24 @@
     }
 
     // =========================================================================
-    // PET GROWTH & MYTHICAL SPECIES SVG RENDERER (WITH EQUIPPED ACCESSORIES!)
+    // PET GROWTH & MYTHICAL SPECIES SVG RENDERER
     // =========================================================================
-    function getGrowthStageInfo(kid) {
-      const pts = kid.totalPointsEarned || 0;
-      const sp = SPECIES[kid.species] || SPECIES.dragon;
-      if (!kid.isHatched) {
-        return { stage: 0, name: sp.stageNames[0], emoji: '🥚', min: 0, next: 20, readyToHatch: pts >= 20 };
+    function getGrowthStageInfo(pet) {
+      const xp = pet.xp || 0;
+      const sp = SPECIES[pet.species] || SPECIES.dragon;
+      if (!pet.isHatched) {
+        return { stage: 0, name: sp.stageNames[0], emoji: '🥚', min: 0, next: 20, readyToHatch: xp >= 20, isMature: false };
       }
-      if (pts < 60) return { stage: 1, name: sp.stageNames[1], emoji: sp.emoji, min: 20, next: 60, readyToHatch: false };
-      if (pts < 120) return { stage: 2, name: sp.stageNames[2], emoji: sp.emoji, min: 60, next: 120, readyToHatch: false };
-      return { stage: 3, name: sp.stageNames[3], emoji: '🌟', min: 120, next: null, readyToHatch: false };
+      if (xp < 60) return { stage: 1, name: sp.stageNames[1], emoji: sp.emoji, min: 20, next: 60, readyToHatch: false, isMature: false };
+      if (xp < MATURE_XP) return { stage: 2, name: sp.stageNames[2], emoji: sp.emoji, min: 60, next: MATURE_XP, readyToHatch: false, isMature: false };
+      return { stage: 3, name: sp.stageNames[3], emoji: '🌟', min: MATURE_XP, next: null, readyToHatch: false, isMature: true };
     }
 
-    function getPetMood(kid) {
-      if (!kid.isHatched) return (kid.totalPointsEarned || 0) >= 20 ? 'ready' : 'egg';
-      const { hunger, thirst, energy } = kid.pet;
-      if (hunger <= 30) return 'hungry';
-      if (thirst <= 30) return 'thirsty';
-      if (energy <= 30) return 'tired';
+    function getPetMood(pet) {
+      if (!pet.isHatched) return (pet.xp || 0) >= 20 ? 'ready' : 'egg';
+      if (pet.hunger <= 30) return 'hungry';
+      if (pet.thirst <= 30) return 'thirsty';
+      if (pet.energy <= 30) return 'tired';
       return 'happy';
     }
 
@@ -929,7 +1130,6 @@
       let backLayer = '';
       let frontLayer = '';
 
-      // BACK SLOT: Star Cape
       if (eq.back === 'cape') {
         backLayer += `
           <path d="M38 86 L14 142 Q80 152 146 142 L122 86 Z" fill="#6366F1" stroke="#4338CA" stroke-width="3" stroke-linejoin="round"/>
@@ -937,8 +1137,6 @@
           <polygon points="124,120 127,126 134,127 129,131 130,138 124,134 118,138 119,131 114,127 121,126" fill="#FDE047"/>
         `;
       }
-
-      // FACE SLOT: Cool Shades
       if (eq.face === 'shades') {
         frontLayer += `
           <rect x="46" y="70" width="28" height="16" rx="5" fill="#0F172A" stroke="#38BDF8" stroke-width="2.5"/>
@@ -948,8 +1146,6 @@
           <line x1="92" y1="74" x2="100" y2="82" stroke="#FFFFFF" stroke-width="2" opacity="0.5" stroke-linecap="round"/>
         `;
       }
-
-      // NECK SLOT: Fancy Bowtie
       if (eq.neck === 'bowtie') {
         frontLayer += `
           <polygon points="80,104 62,96 62,112" fill="#EC4899" stroke="#BE185D" stroke-width="2.5" stroke-linejoin="round"/>
@@ -957,8 +1153,6 @@
           <circle cx="80" cy="104" r="5" fill="#F472B6" stroke="#BE185D" stroke-width="2"/>
         `;
       }
-
-      // HEAD SLOT: Hats & Crowns
       if (eq.head === 'crown') {
         frontLayer += `
           <polygon points="56,38 62,14 73,28 80,10 87,28 98,14 104,38" fill="#FBBF24" stroke="#B45309" stroke-width="3" stroke-linejoin="round"/>
@@ -996,21 +1190,19 @@
           <circle cx="102" cy="37" r="2.5" fill="#FDE047"/>
         `;
       }
-
       return { backLayer, frontLayer };
     }
 
-    function buildThemedEggSVG(speciesId, mood) {
-      const animClass = mood === 'ready' ? 'anim-egg-ready' : 'anim-egg';
+    function buildThemedEggSVG(speciesId, mood = 'egg', sizeClass = 'w-40 h-40') {
+      const animClass = mood === 'ready' ? 'anim-egg-ready' : (mood === 'static' ? '' : 'anim-egg');
       const readyCrack = mood === 'ready'
         ? `<path d="M56 62 L70 76 L82 64 L96 78 L108 65" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
            <path d="M56 62 L70 76 L82 64 L96 78 L108 65" fill="none" stroke="#1E293B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`
         : '';
 
       if (speciesId === 'dragon') {
-        // Glowing magma-cracked egg
         return `
-          <svg viewBox="0 0 160 160" class="w-40 h-40 ${animClass} drop-shadow-md">
+          <svg viewBox="0 0 160 160" class="${sizeClass} ${animClass} drop-shadow-md">
             <path d="M80 18 C46 18 28 66 28 102 C28 134 50 146 80 146 C110 146 132 134 132 102 C132 66 114 18 80 18 Z" fill="#451A03" stroke="#9A3412" stroke-width="4"/>
             <path d="M46 80 L64 72 L76 92 L98 84 L116 98" fill="none" stroke="#F97316" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
             <path d="M46 80 L64 72 L76 92 L98 84 L116 98" fill="none" stroke="#FDE047" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -1022,11 +1214,9 @@
           </svg>
         `;
       }
-
       if (speciesId === 'unicorn') {
-        // Shimmering crystal-swirl egg
         return `
-          <svg viewBox="0 0 160 160" class="w-40 h-40 ${animClass} drop-shadow-md">
+          <svg viewBox="0 0 160 160" class="${sizeClass} ${animClass} drop-shadow-md">
             <path d="M80 18 C46 18 28 66 28 102 C28 134 50 146 80 146 C110 146 132 134 132 102 C132 66 114 18 80 18 Z" fill="#F5F3FF" stroke="#A855F7" stroke-width="4"/>
             <path d="M36 92 Q80 62 124 88" fill="none" stroke="#F472B6" stroke-width="8" stroke-linecap="round" opacity="0.65"/>
             <path d="M34 108 Q80 80 126 106" fill="none" stroke="#38BDF8" stroke-width="7" stroke-linecap="round" opacity="0.65"/>
@@ -1036,11 +1226,9 @@
           </svg>
         `;
       }
-
       if (speciesId === 'phoenix') {
-        // Warm ember-feathered egg
         return `
-          <svg viewBox="0 0 160 160" class="w-40 h-40 ${animClass} drop-shadow-md">
+          <svg viewBox="0 0 160 160" class="${sizeClass} ${animClass} drop-shadow-md">
             <path d="M80 18 C46 18 28 66 28 102 C28 134 50 146 80 146 C110 146 132 134 132 102 C132 66 114 18 80 18 Z" fill="#FEE2E2" stroke="#DC2626" stroke-width="4"/>
             <path d="M40 114 Q55 76 80 96 Q105 76 120 114 Q80 142 40 114 Z" fill="#F97316" opacity="0.75"/>
             <path d="M54 124 Q80 92 106 124 Q80 140 54 124 Z" fill="#FACC15" opacity="0.85"/>
@@ -1051,11 +1239,9 @@
           </svg>
         `;
       }
-
       if (speciesId === 'griffin') {
-        // Sky-speckled egg
         return `
-          <svg viewBox="0 0 160 160" class="w-40 h-40 ${animClass} drop-shadow-md">
+          <svg viewBox="0 0 160 160" class="${sizeClass} ${animClass} drop-shadow-md">
             <path d="M80 18 C46 18 28 66 28 102 C28 134 50 146 80 146 C110 146 132 134 132 102 C132 66 114 18 80 18 Z" fill="#E0F2FE" stroke="#0284C7" stroke-width="4"/>
             <circle cx="56" cy="58" r="8" fill="#F59E0B" opacity="0.75"/>
             <circle cx="104" cy="52" r="6" fill="#38BDF8" opacity="0.8"/>
@@ -1067,10 +1253,8 @@
           </svg>
         `;
       }
-
-      // Frosted rune egg (kitsune)
       return `
-        <svg viewBox="0 0 160 160" class="w-40 h-40 ${animClass} drop-shadow-md">
+        <svg viewBox="0 0 160 160" class="${sizeClass} ${animClass} drop-shadow-md">
           <path d="M80 18 C46 18 28 66 28 102 C28 134 50 146 80 146 C110 146 132 134 132 102 C132 66 114 18 80 18 Z" fill="#ECFEFF" stroke="#0891B2" stroke-width="4"/>
           <path d="M80 42 L80 82 M60 62 L100 62 M66 48 L94 76 M94 48 L66 76" stroke="#38BDF8" stroke-width="3.5" stroke-linecap="round"/>
           <circle cx="80" cy="62" r="6" fill="#FFFFFF" stroke="#0284C7" stroke-width="2.5"/>
@@ -1082,17 +1266,14 @@
       `;
     }
 
-    function buildPetSVG(stage, mood, theme, equipped, speciesId = 'dragon') {
+    function buildPetSVG(stage, mood, equipped, speciesId = 'dragon', sizeClass = 'w-44 h-44') {
       const sp = SPECIES[speciesId] ? speciesId : 'dragon';
-      if (stage === 0) {
-        return buildThemedEggSVG(sp, mood);
-      }
+      if (stage === 0) return buildThemedEggSVG(sp, mood, sizeClass);
 
-      let animClass = 'anim-happy';
+      let animClass = mood === 'static' ? '' : 'anim-happy';
       if (mood === 'hungry' || mood === 'thirsty') animClass = 'anim-sad';
       if (mood === 'tired') animClass = '';
 
-      // Shared expressive eyes & mouth aligned to (62,78), (98,78), and (80,90)
       let eyes = `
         <circle cx="62" cy="78" r="7" fill="#1E293B"/>
         <circle cx="60" cy="75" r="2.5" fill="#FFFFFF"/>
@@ -1125,13 +1306,9 @@
         ? `<circle cx="80" cy="88" r="66" fill="none" stroke="#FDE047" stroke-width="3" stroke-dasharray="6 6" opacity="0.75"/>`
         : '';
 
-      let speciesBack = '';
-      let speciesBody = '';
-      let speciesTop = '';
-      let speciesFaceAccent = '';
+      let speciesBack = '', speciesBody = '', speciesTop = '', speciesFaceAccent = '';
 
       if (sp === 'dragon') {
-        // EMBER DRAGON: wings grow per stage, tail with flame, horns
         const wingScale = stage === 1 ? 0.65 : (stage === 2 ? 0.9 : 1.15);
         speciesBack = `
           <g transform="translate(80, 92) scale(${wingScale}) translate(-80, -92)">
@@ -1156,7 +1333,6 @@
           <path d="M104 44 Q114 ${hornH} 118 ${hornH + 4} Q106 ${hornH + 14} 96 40 Z" fill="#FDE047" stroke="#B45309" stroke-width="3" stroke-linejoin="round"/>
         `;
       } else if (sp === 'unicorn') {
-        // STARLIGHT UNICORN: lavender/white body, rainbow mane, golden spiral horn, wings at stage 3
         speciesBack = `
           ${stage === 3 ? `
             <path d="M38 88 Q8 60 16 108 Q28 102 38 110 Z" fill="#F5F3FF" stroke="#A855F7" stroke-width="3.5" stroke-linejoin="round"/>
@@ -1186,7 +1362,6 @@
           `;
         }
       } else if (sp === 'phoenix') {
-        // SUNFIRE PHOENIX: crimson/gold firebird, glowing tail plumes, crest feathers, beak
         const wingScale = stage === 1 ? 0.7 : (stage === 2 ? 0.95 : 1.15);
         speciesBack = `
           <path d="M62 128 Q50 152 66 150 Q80 158 94 150 Q110 152 98 128 Z" fill="#FACC15" stroke="#EA580C" stroke-width="3"/>
@@ -1214,7 +1389,6 @@
           `;
         }
       } else if (sp === 'griffin') {
-        // SKY GRIFFIN: golden/sky-blue winged lion-eagle hybrid with tufted ears & feathered wings
         const wingScale = stage === 1 ? 0.7 : (stage === 2 ? 0.95 : 1.15);
         speciesBack = `
           <g transform="translate(80, 92) scale(${wingScale}) translate(-80, -92)">
@@ -1237,7 +1411,6 @@
         `;
         speciesFaceAccent = `<polygon points="75,85 85,85 80,94" fill="#F59E0B" stroke="#92400E" stroke-width="2" stroke-linejoin="round"/>`;
       } else {
-        // FROST KITSUNE: icy-blue/white mystical fox spirit with multiplying tails (1 -> 3 -> 5)
         let tailsSVG = `<path d="M118 116 Q152 104 146 78 Q130 84 118 106 Z" fill="#E0F2FE" stroke="#0284C7" stroke-width="3.5" stroke-linejoin="round"/>`;
         if (stage >= 2) {
           tailsSVG += `
@@ -1268,7 +1441,7 @@
       }
 
       return `
-        <svg viewBox="0 0 160 160" class="w-44 h-44 ${animClass} drop-shadow-md overflow-visible">
+        <svg viewBox="0 0 160 160" class="${sizeClass} ${animClass} drop-shadow-md overflow-visible">
           ${legendaryAura}
           ${backLayer}
           ${speciesBack}
@@ -1283,82 +1456,121 @@
     }
 
     // =========================================================================
-    // RENDERING UI
+    // RENDERING ALL PAGES
     // =========================================================================
     function renderAll() {
-      const kid = getActiveKid();
-      if (!kid) return;
+      // Toggle top-level pages
+      document.getElementById('page-profiles').classList.toggle('hidden', currentPage !== 'profiles');
+      document.getElementById('page-kid').classList.toggle('hidden', currentPage !== 'kid');
+      document.getElementById('page-parent').classList.toggle('hidden', currentPage !== 'parent');
 
-      renderHeader(kid);
-      renderQuickKidBar();
-      renderPetSection(kid);
-      renderChoresSection(kid);
-      renderShopSection(kid);
+      renderProfilesPage();
+
+      const kid = getActiveKid();
+      if (kid) {
+        renderKidHeader(kid);
+        renderPetSection(kid);
+        renderChoresSection(kid);
+        renderShopSection(kid);
+        renderTrackerSection(kid);
+        updateBadges(kid);
+      }
+
       renderParentSection();
-      updateBadges(kid);
-      applyLayoutVisibility();
+      applyKidTabVisibility();
     }
 
-    function renderHeader(kid) {
-      const theme = THEMES[kid.theme] || THEMES.pink;
-      const header = document.getElementById('app-header');
-      header.className = `bg-gradient-to-r ${theme.header} text-white px-4 pt-3 pb-3 shadow-md z-20 shrink-0 transition-colors duration-300`;
+    // PAGE 1: PROFILE SELECTION PAGE
+    function renderProfilesPage() {
+      const grid = document.getElementById('profiles-page-grid');
+      grid.innerHTML = state.kids.map(k => {
+        const theme = THEMES[k.theme] || THEMES.pink;
+        const pet = k.currentPet;
+        const sp = SPECIES[pet.species] || SPECIES.dragon;
+        const stageInfo = getGrowthStageInfo(pet);
+        const leftCount = getChoresLeftCount(k);
+        const evolvedTotal = getAllEvolvedPetsForKid(k).length;
 
-      const stageInfo = getGrowthStageInfo(kid);
-      document.getElementById('header-subtitle').textContent = `${kid.avatar} ${kid.name}'s ${stageInfo.name}`;
+        const petThumb = k.needsEggSelection
+          ? `<div class="text-4xl">🥚❓</div>`
+          : `<div class="w-16 h-16 flex items-center justify-center">${buildPetSVG(stageInfo.stage, 'static', pet.equipped, pet.species, 'w-16 h-16')}</div>`;
+
+        return `
+          <button onclick="enterKidProfile('${k.id}')" class="text-left bg-gradient-to-br ${theme.card} border-2 rounded-[2rem] p-5 shadow-sm hover:shadow-md hover:scale-[1.01] active:scale-95 transition flex items-center gap-4">
+            <div class="w-20 h-20 rounded-3xl bg-white/90 border-2 border-white shadow-inner flex items-center justify-center shrink-0">
+              ${petThumb}
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5">
+                <span class="text-2xl">${k.avatar}</span>
+                <h3 class="font-display font-bold text-2xl text-slate-800 truncate">${escapeHTML(k.name)}</h3>
+              </div>
+              <p class="text-xs font-extrabold text-slate-600 mt-0.5 truncate">
+                ${k.needsEggSelection ? '✨ Tap to pick your mystical egg!' : `${sp.emoji} ${escapeHTML(pet.name)} · ${stageInfo.name}`}
+              </p>
+              <div class="flex flex-wrap items-center gap-1.5 mt-2">
+                <span class="bg-amber-200/90 text-amber-950 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full">⭐ ${k.points}</span>
+                <span class="bg-white/85 text-slate-700 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full">📋 ${leftCount === 0 ? 'All done!' : leftCount + ' left'}</span>
+                ${evolvedTotal > 0 ? `<span class="bg-purple-100 text-purple-800 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full">🏆 ${evolvedTotal}</span>` : ''}
+              </div>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    // PAGE 2: KID HEADER & SECTIONS
+    function renderKidHeader(kid) {
+      const theme = THEMES[kid.theme] || THEMES.pink;
+      const header = document.getElementById('kid-header');
+      header.className = `bg-gradient-to-r ${theme.header} text-white px-4 py-3 shadow-md z-20 shrink-0 transition-colors duration-300`;
+
+      const stageInfo = getGrowthStageInfo(kid.currentPet);
+      document.getElementById('kid-header-avatar').textContent = kid.avatar;
+      document.getElementById('kid-header-name').textContent = kid.name;
+      document.getElementById('kid-header-subtitle').textContent = `${kid.currentPet.name} · ${stageInfo.name}`;
       document.getElementById('points-balance').textContent = kid.points;
 
       const leftCount = getChoresLeftCount(kid);
       document.getElementById('header-chores-left-text').textContent = leftCount === 0 ? 'All done! 🎉' : `${leftCount} left`;
     }
 
-    function renderQuickKidBar() {
-      const bar = document.getElementById('quick-kid-bar');
-      bar.innerHTML = state.kids.map(k => {
-        const isActive = k.id === activeKidId;
-        const activeClass = isActive
-          ? 'bg-white text-slate-900 shadow-md scale-105 border-white'
-          : 'bg-white/20 text-white hover:bg-white/30 border-white/25';
-        return `
-          <button onclick="selectKid('${k.id}')" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-extrabold flex items-center gap-1.5 border transition ${activeClass}">
-            <span>${k.avatar}</span>
-            <span>${escapeHTML(k.name)}</span>
-            <span class="opacity-80">⭐${k.points}</span>
-          </button>
-        `;
-      }).join('');
-    }
-
     function renderPetSection(kid) {
-      const stageInfo = getGrowthStageInfo(kid);
-      const mood = getPetMood(kid);
-      const sp = SPECIES[kid.species] || SPECIES.dragon;
+      const pet = kid.currentPet;
+      const stageInfo = getGrowthStageInfo(pet);
+      const mood = getPetMood(pet);
+      const sp = SPECIES[pet.species] || SPECIES.dragon;
 
       document.getElementById('pet-species-emoji').textContent = sp.emoji;
       document.getElementById('pet-species-label').textContent = sp.name;
-      document.getElementById('pet-name-label').textContent = kid.petName || 'Critter';
+      document.getElementById('pet-name-label').textContent = pet.name || 'Critter';
       document.getElementById('xp-stage-title').innerHTML = `<span>${stageInfo.emoji}</span> Stage ${stageInfo.stage}: ${stageInfo.name}`;
 
       if (stageInfo.next === null) {
-        document.getElementById('xp-progress-text').textContent = `${kid.totalPointsEarned} pts (MAX!)`;
+        document.getElementById('xp-progress-text').textContent = `${pet.xp} XP (MATURED!)`;
         document.getElementById('xp-progress-bar').style.width = '100%';
       } else {
         const span = stageInfo.next - stageInfo.min;
-        const progress = Math.max(0, Math.min(100, ((kid.totalPointsEarned - stageInfo.min) / span) * 100));
-        document.getElementById('xp-progress-text').textContent = `${kid.totalPointsEarned} / ${stageInfo.next} pts`;
+        const progress = Math.max(0, Math.min(100, ((pet.xp - stageInfo.min) / span) * 100));
+        document.getElementById('xp-progress-text').textContent = `${pet.xp} / ${stageInfo.next} XP`;
         document.getElementById('xp-progress-bar').style.width = `${progress}%`;
       }
 
-      document.getElementById('pet-svg-wrapper').innerHTML = buildPetSVG(stageInfo.stage, mood, kid.theme, kid.equipped, kid.species);
+      // Show "Adopt a New Egg" banner once fully matured!
+      document.getElementById('mature-adopt-banner').classList.toggle('hidden', !stageInfo.isMature);
+
+      document.getElementById('pet-svg-wrapper').innerHTML = buildPetSVG(stageInfo.stage, mood, pet.equipped, pet.species);
       document.getElementById('hatch-btn').classList.toggle('hidden', !stageInfo.readyToHatch);
       document.getElementById('pet-zzz').classList.toggle('hidden', mood !== 'tired');
 
       const speechEl = document.getElementById('pet-speech-bubble');
       let speechText = `Yay ${kid.name}! Let's do chores!`;
       if (mood === 'egg') {
-        speechText = `Earn ${Math.max(0, 20 - kid.totalPointsEarned)} more ⭐ to hatch me!`;
+        speechText = `Earn ${Math.max(0, 20 - pet.xp)} more ⭐ to hatch me!`;
       } else if (mood === 'ready') {
         speechText = "I'm ready! Tap me to hatch! 🎉";
+      } else if (stageInfo.isMature) {
+        speechText = "I'm fully grown! Ready to adopt a new egg? 🌟";
       } else if (mood === 'hungry') {
         speechText = "My tummy is rumbling! 🍎";
       } else if (mood === 'thirsty') {
@@ -1370,14 +1582,14 @@
           `Yay ${kid.name}! You're awesome! ⭐`,
           "Check out the Shop for cool hats!",
           "Tap me for a giggle!",
-          "Let's earn more stars!"
+          "Let's earn more stars to grow!"
         ];
-        speechText = lines[(kid.totalPointsEarned || 0) % lines.length];
+        speechText = lines[(pet.xp || 0) % lines.length];
       }
       speechEl.innerHTML = `${speechText}<div class="absolute -bottom-2 left-1/2 -translate-x-1/2 w-3.5 h-3.5 bg-white border-r-2 border-b-2 border-sky-200 rotate-45"></div>`;
 
       ['hunger', 'thirst', 'energy'].forEach(stat => {
-        const val = Math.round(kid.pet[stat]);
+        const val = Math.round(pet[stat]);
         document.getElementById(`stat-${stat}-val`).textContent = `${val}%`;
         document.getElementById(`stat-${stat}-bar`).style.width = `${val}%`;
       });
@@ -1462,17 +1674,18 @@
     function renderShopSection(kid) {
       document.getElementById('shop-stars-balance').textContent = kid.points;
       const grid = document.getElementById('shop-accessories-grid');
+      const eq = kid.currentPet.equipped || {};
 
       grid.innerHTML = ACCESSORIES.map(acc => {
         const isOwned = kid.ownedAccessories.includes(acc.id);
-        const isEquipped = kid.equipped && kid.equipped[acc.slot] === acc.id;
+        const isEquipped = eq[acc.slot] === acc.id;
         const refundVal = Math.max(1, Math.floor(acc.price * 0.6));
 
         let buttonsHTML = '';
         if (isOwned) {
           buttonsHTML = `
             <button onclick="toggleEquipAccessory('${acc.id}')" class="w-full py-1.5 rounded-xl text-xs font-extrabold transition active:scale-95 ${isEquipped ? 'bg-indigo-600 text-white shadow-sm' : 'bg-indigo-100 text-indigo-800 hover:bg-indigo-200'}">
-              ${isEquipped ? '✓ Wearing' : 'Equip'}
+              ${isEquipped ? '✓ On Active Pet' : 'Equip Active'}
             </button>
             <button onclick="barterSellAccessory('${acc.id}')" class="w-full py-1 rounded-xl text-[11px] font-extrabold bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 transition active:scale-95">
               🔄 Trade In (+${refundVal}⭐)
@@ -1503,7 +1716,7 @@
         `;
       }).join('');
 
-      // Populate Sibling Barter Controls
+      // Sibling Barter
       const siblings = state.kids.filter(k => k.id !== kid.id);
       const barterContent = document.getElementById('barter-sibling-content');
       if (siblings.length === 0) {
@@ -1530,6 +1743,80 @@
       }
     }
 
+    // EVOLVED PET TRACKER SECTION
+    function getAllEvolvedPetsForKid(kid) {
+      const list = [...(kid.evolvedPets || [])];
+      if (getGrowthStageInfo(kid.currentPet).isMature) {
+        // Also include the currently active pet if it has already reached Stage 3
+        list.unshift({
+          id: kid.currentPet.id,
+          species: kid.currentPet.species,
+          name: kid.currentPet.name,
+          equipped: kid.currentPet.equipped,
+          isActiveMature: true
+        });
+      }
+      return list;
+    }
+
+    function renderTrackerSection(kid) {
+      const evolvedList = getAllEvolvedPetsForKid(kid);
+      const discoveredSpecies = new Set(evolvedList.map(p => p.species));
+
+      document.getElementById('tracker-species-count').textContent = discoveredSpecies.size;
+
+      // 5-Species Checklist Pills
+      const pillsEl = document.getElementById('tracker-species-pills');
+      pillsEl.innerHTML = Object.values(SPECIES).map(sp => {
+        const hasIt = discoveredSpecies.has(sp.id);
+        return `
+          <span class="text-[11px] font-extrabold px-2.5 py-1 rounded-full border ${
+            hasIt
+              ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
+              : 'bg-white/70 text-slate-400 border-slate-200'
+          }">
+            ${hasIt ? '✓' : '○'} ${sp.emoji} ${sp.name}
+          </span>
+        `;
+      }).join('');
+
+      const grid = document.getElementById('tracker-pets-grid');
+      if (evolvedList.length === 0) {
+        grid.innerHTML = `
+          <div class="sm:col-span-2 bg-white rounded-3xl p-8 border-2 border-dashed border-purple-200 text-center space-y-2">
+            <div class="text-4xl">🥚✨</div>
+            <h3 class="font-display font-bold text-lg text-slate-700">No Fully Matured Pets Yet!</h3>
+            <p class="text-xs font-bold text-slate-500 max-w-sm mx-auto">
+              Keep completing chores to reach <strong>120 XP (Stage 3)</strong>! Once your pet matures, it lives here forever so you can play with and dress it anytime while raising a new egg!
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = evolvedList.map(pet => {
+        const sp = SPECIES[pet.species] || SPECIES.dragon;
+        return `
+          <button onclick="openSanctuaryModal('${pet.id}')" class="text-left bg-gradient-to-br ${sp.cardBg} border-2 rounded-3xl p-4 shadow-sm hover:shadow-md hover:scale-[1.01] active:scale-95 transition flex items-center gap-3.5">
+            <div class="w-20 h-20 rounded-2xl bg-white/85 border border-white shadow-inner flex items-center justify-center shrink-0 overflow-hidden">
+              ${buildPetSVG(3, 'static', pet.equipped, pet.species, 'w-20 h-20')}
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5">
+                <p class="font-display font-bold text-lg text-slate-800 truncate">${escapeHTML(pet.name)}</p>
+                ${pet.isActiveMature ? '<span class="bg-amber-200 text-amber-900 text-[10px] font-extrabold px-2 py-0.5 rounded-full">Active</span>' : ''}
+              </div>
+              <p class="text-xs font-extrabold text-slate-600">${sp.emoji} ${sp.name}</p>
+              <span class="inline-flex items-center gap-1 mt-2 bg-white/90 text-indigo-700 text-[11px] font-extrabold px-2.5 py-1 rounded-full shadow-sm">
+                🎾 Play & Dress Up →
+              </span>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    // PAGE 3: PARENT MODE SECTION
     function getPendingApprovals() {
       const list = [];
       state.kids.forEach(kid => {
@@ -1543,6 +1830,45 @@
       });
       return list;
     }
+
+    function renderNewKidEggGrid() {
+      const grid = document.getElementById('new-kid-egg-grid');
+      if (!grid) return;
+
+      const letKidCard = `
+        <button type="button" onclick="selectNewKidEgg('let_kid_pick')" class="p-2.5 rounded-2xl border-2 text-center flex flex-col items-center justify-center gap-1 transition ${
+          selectedNewKidEgg === 'let_kid_pick'
+            ? 'bg-indigo-50 border-indigo-500 ring-2 ring-indigo-200'
+            : 'bg-slate-50 border-slate-200 hover:bg-slate-100'
+        }">
+          <span class="text-3xl">🎁</span>
+          <span class="font-display font-bold text-xs text-slate-800 leading-tight">Let Kid Pick!</span>
+          <span class="text-[10px] font-bold text-slate-500">Chooses on 1st login</span>
+        </button>
+      `;
+
+      const eggCards = Object.values(SPECIES).map(sp => {
+        const isSel = selectedNewKidEgg === sp.id;
+        return `
+          <button type="button" onclick="selectNewKidEgg('${sp.id}')" class="p-2.5 rounded-2xl border-2 text-center flex flex-col items-center justify-center gap-1 transition ${
+            isSel
+              ? `bg-gradient-to-br ${sp.cardBg} border-indigo-500 ring-2 ring-indigo-200`
+              : 'bg-white border-slate-200 hover:bg-slate-50'
+          }">
+            ${buildThemedEggSVG(sp.id, 'static', 'w-12 h-12')}
+            <span class="font-display font-bold text-xs text-slate-800 leading-tight">${sp.eggName}</span>
+            <span class="text-[10px] font-bold text-slate-500">${sp.emoji} ${sp.name}</span>
+          </button>
+        `;
+      }).join('');
+
+      grid.innerHTML = letKidCard + eggCards;
+    }
+
+    window.selectNewKidEgg = (choice) => {
+      selectedNewKidEgg = choice;
+      renderNewKidEggGrid();
+    };
 
     function renderParentSection() {
       document.getElementById('demo-pin-hint').textContent = state.settings.pin;
@@ -1582,7 +1908,6 @@
         `).join('');
       }
 
-      // Chore Assign Dropdown & List
       const assignSelect = document.getElementById('new-chore-assign');
       const prevVal = assignSelect.value;
       assignSelect.innerHTML = `<option value="all">👥 All Kids</option>` +
@@ -1609,7 +1934,7 @@
         `;
       }).join('');
 
-      // 2. Weekly Chore Streak Chart
+      // 2. Weekly Streaks
       const streaksEl = document.getElementById('parent-streaks-list');
       streaksEl.innerHTML = state.kids.map(k => {
         const log = k.weeklyLog || DAYS.map(() => ({ chores: 0, stars: 0 }));
@@ -1650,24 +1975,26 @@
                 <span>🔥</span> ${streak} Day Streak
               </div>
             </div>
-            <div class="flex items-end justify-between gap-1.5 pt-2">
-              ${barsHTML}
-            </div>
+            <div class="flex items-end justify-between gap-1.5 pt-2">${barsHTML}</div>
           </div>
         `;
       }).join('');
 
-      // 3. Kids List
+      // 3. Kids List + Egg Grid
+      renderNewKidEggGrid();
       const kidsListEl = document.getElementById('parent-kids-list');
       kidsListEl.innerHTML = state.kids.map(k => {
-        const sp = SPECIES[k.species] || SPECIES.dragon;
+        const sp = SPECIES[k.currentPet.species] || SPECIES.dragon;
+        const evolvedCount = getAllEvolvedPetsForKid(k).length;
         return `
         <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-2xl p-3">
           <div class="flex items-center gap-3">
             <span class="text-2xl">${k.avatar}</span>
             <div>
               <p class="font-display font-bold text-slate-800">${escapeHTML(k.name)} <span class="text-xs font-extrabold text-amber-600">(⭐ ${k.points})</span></p>
-              <p class="text-xs font-bold text-slate-500">${sp.emoji} ${sp.name} (${escapeHTML(k.petName || 'Critter')}) · ${getGrowthStageInfo(k).name}</p>
+              <p class="text-xs font-bold text-slate-500">
+                ${k.needsEggSelection ? '🥚 Waiting to pick egg' : `${sp.emoji} ${escapeHTML(k.currentPet.name)} (${getGrowthStageInfo(k.currentPet).name})`} · 🏆 ${evolvedCount} Matured
+              </p>
             </div>
           </div>
           ${state.kids.length > 1 ? `
@@ -1679,7 +2006,7 @@
       `;
       }).join('');
 
-      // 4. Sync & Settings UI
+      // 4. Sync & Settings
       document.getElementById('settings-family-code').textContent = familyCode;
       const toggleBtn = document.getElementById('toggle-approval-btn');
       const toggleKnob = document.getElementById('toggle-approval-knob');
@@ -1691,7 +2018,6 @@
         toggleKnob.className = 'w-6 h-6 rounded-full bg-white shadow-md transform transition-transform duration-200 translate-x-0';
       }
 
-      // Parent sub-tab visibility & active styles
       ['approvals', 'streaks', 'kids', 'settings'].forEach(tab => {
         const panel = document.getElementById(`ptab-${tab}`);
         const btn = document.getElementById(`ptab-btn-${tab}`);
@@ -1705,7 +2031,7 @@
     }
 
     // =========================================================================
-    // CORE HELPERS, BADGES, LAYOUT & FEEDBACK
+    // CORE HELPERS, LAYOUT, BADGES & FEEDBACK
     // =========================================================================
     function getActiveKid() {
       if (!state.kids || state.kids.length === 0) return null;
@@ -1717,10 +2043,7 @@
       return kid;
     }
 
-    function getChoreStatusKey(kidId, choreId) {
-      return `${kidId}__${choreId}`;
-    }
-
+    function getChoreStatusKey(kidId, choreId) { return `${kidId}__${choreId}`; }
     function getChoreStatus(kidId, choreId) {
       const entry = state.choreStatus && state.choreStatus[getChoreStatusKey(kidId, choreId)];
       return entry ? entry.status : 'todo';
@@ -1738,7 +2061,6 @@
       if (!Array.isArray(weeklyLog) || weeklyLog.length !== 7) return 0;
       let streak = 0;
       let idx = TODAY_IDX;
-      // If today has 0 chores so far, count consecutive days ending yesterday
       if ((weeklyLog[idx]?.chores || 0) === 0 && idx > 0) idx--;
       while (idx >= 0 && (weeklyLog[idx]?.chores || 0) > 0) {
         streak++;
@@ -1763,22 +2085,22 @@
     }
 
     function updateSyncPill(label, colorClass) {
-      const textEl = document.getElementById('sync-text');
-      const dotEl = document.getElementById('sync-dot');
-      if (textEl) textEl.textContent = label;
-      if (dotEl) dotEl.className = `w-2 h-2 rounded-full ${colorClass}`;
+      document.querySelectorAll('.sync-text').forEach(el => el.textContent = label);
+      document.querySelectorAll('.sync-dot').forEach(el => el.className = `sync-dot w-2 h-2 rounded-full ${colorClass}`);
     }
 
     function updateBadges(kid) {
       const pendingCount = getPendingApprovals().length;
       const leftCount = getChoresLeftCount(kid);
+      const evolvedCount = getAllEvolvedPetsForKid(kid).length;
 
-      // Mobile nav badges
-      const navParentBadge = document.getElementById('nav-parent-badge');
-      if (navParentBadge) {
-        navParentBadge.textContent = pendingCount;
-        navParentBadge.classList.toggle('hidden', pendingCount === 0);
-      }
+      ['nav-parent-badge', 'desktop-parent-badge', 'profiles-parent-badge'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.textContent = pendingCount;
+          el.classList.toggle('hidden', pendingCount === 0);
+        }
+      });
 
       const navChoresBadge = document.getElementById('nav-chores-badge');
       if (navChoresBadge) {
@@ -1786,68 +2108,54 @@
         navChoresBadge.classList.toggle('hidden', leftCount === 0);
       }
 
-      // Desktop/Tablet parent & chores badges
-      const desktopParentBadge = document.getElementById('desktop-parent-badge');
-      if (desktopParentBadge) {
-        desktopParentBadge.textContent = pendingCount;
-        desktopParentBadge.classList.toggle('hidden', pendingCount === 0);
+      const navEvolvedBadge = document.getElementById('nav-evolved-badge');
+      if (navEvolvedBadge) {
+        navEvolvedBadge.textContent = evolvedCount;
+        navEvolvedBadge.classList.toggle('hidden', evolvedCount === 0);
       }
 
-      const rtabPill = document.getElementById('rtab-chores-left-pill');
-      if (rtabPill) {
-        rtabPill.textContent = leftCount === 0 ? 'All done!' : `${leftCount} left`;
-      }
+      const rtabChores = document.getElementById('rtab-chores-left-pill');
+      if (rtabChores) rtabChores.textContent = leftCount === 0 ? '✓' : leftCount;
+
+      const rtabEvolved = document.getElementById('rtab-evolved-pill');
+      if (rtabEvolved) rtabEvolved.textContent = evolvedCount;
     }
 
-    function applyLayoutVisibility() {
+    function applyKidTabVisibility() {
       const isDesktop = window.innerWidth >= 768;
-      const viewKid = document.getElementById('view-kid');
-      const viewParent = document.getElementById('view-parent');
       const sectionPet = document.getElementById('section-pet');
       const sectionChores = document.getElementById('section-chores');
       const sectionShop = document.getElementById('section-shop');
-      const desktopParentLabel = document.getElementById('desktop-parent-btn-label');
+      const sectionTracker = document.getElementById('section-tracker');
 
+      // On Desktop: Pet is always visible on the left; Right column switches between Chores, Shop, Tracker
+      // On Mobile: 'home' shows Pet + Chores together on one unified page! 'shop' shows Shop; 'tracker' shows My Pets
       if (isDesktop) {
-        viewKid.classList.toggle('hidden', desktopInParentMode);
-        viewParent.classList.toggle('hidden', !desktopInParentMode);
-        if (desktopParentLabel) {
-          desktopParentLabel.textContent = desktopInParentMode ? 'Kid View' : 'Parent Mode';
-        }
         sectionPet.classList.remove('hidden');
-        sectionChores.classList.toggle('hidden', desktopRightPanel !== 'chores');
-        sectionShop.classList.toggle('hidden', desktopRightPanel !== 'shop');
-
-        const rChores = document.getElementById('rtab-btn-chores');
-        const rShop = document.getElementById('rtab-btn-shop');
-        if (rChores && rShop) {
-          rChores.className = desktopRightPanel === 'chores'
-            ? 'py-2.5 px-4 rounded-xl text-sm font-display font-bold transition bg-white text-indigo-700 shadow-sm flex items-center justify-center gap-2'
-            : 'py-2.5 px-4 rounded-xl text-sm font-display font-bold transition text-slate-600 hover:text-slate-900 flex items-center justify-center gap-2';
-          rShop.className = desktopRightPanel === 'shop'
-            ? 'py-2.5 px-4 rounded-xl text-sm font-display font-bold transition bg-white text-indigo-700 shadow-sm flex items-center justify-center gap-2'
-            : 'py-2.5 px-4 rounded-xl text-sm font-display font-bold transition text-slate-600 hover:text-slate-900 flex items-center justify-center gap-2';
-        }
       } else {
-        const showParent = mobileTab === 'parent';
-        viewKid.classList.toggle('hidden', showParent);
-        viewParent.classList.toggle('hidden', !showParent);
-        sectionPet.classList.toggle('hidden', mobileTab !== 'pet');
-        sectionChores.classList.toggle('hidden', mobileTab !== 'chores');
-        sectionShop.classList.toggle('hidden', mobileTab !== 'shop');
-
-        ['pet', 'chores', 'shop', 'parent'].forEach(tab => {
-          const btn = document.getElementById(`nav-${tab}`);
-          if (!btn) return;
-          const isActive = mobileTab === tab;
-          btn.className = `relative flex flex-col items-center justify-center w-20 py-1.5 rounded-2xl transition active:scale-95 ${
-            isActive ? 'bg-sky-100 text-sky-700' : 'text-slate-500'
-          }`;
-        });
+        sectionPet.classList.toggle('hidden', kidActiveTab !== 'home');
       }
+      sectionChores.classList.toggle('hidden', kidActiveTab !== 'home');
+      sectionShop.classList.toggle('hidden', kidActiveTab !== 'shop');
+      sectionTracker.classList.toggle('hidden', kidActiveTab !== 'tracker');
+
+      // Desktop right-panel tab highlights
+      ['home', 'shop', 'tracker'].forEach(tab => {
+        const rBtn = document.getElementById(`rtab-btn-${tab}`);
+        if (rBtn) {
+          rBtn.className = kidActiveTab === tab
+            ? 'py-2.5 px-3 rounded-xl text-sm font-display font-bold transition bg-white text-indigo-700 shadow-sm flex items-center justify-center gap-1.5'
+            : 'py-2.5 px-3 rounded-xl text-sm font-display font-bold transition text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1.5';
+        }
+        const mBtn = document.getElementById(`nav-${tab}`);
+        if (mBtn) {
+          mBtn.className = `relative flex flex-col items-center justify-center w-20 py-1.5 rounded-2xl transition active:scale-95 ${
+            kidActiveTab === tab ? 'bg-sky-100 text-sky-700' : 'text-slate-500'
+          }`;
+        }
+      });
     }
 
-    // Playful Web Audio Chimes
     function playChime(type = 'pop') {
       try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -1869,12 +2177,9 @@
           osc.start(now + idx * 0.08);
           osc.stop(now + idx * 0.08 + 0.24);
         });
-      } catch (e) {
-        // Ignore audio autoplay restrictions
-      }
+      } catch (e) {}
     }
 
-    // Celebratory Confetti Burst
     function launchConfetti() {
       const canvas = document.getElementById('confetti-canvas');
       if (!canvas) return;
@@ -1900,11 +2205,7 @@
         particles.forEach(p => {
           if (p.life <= 0) return;
           alive = true;
-          p.x += p.vx;
-          p.y += p.vy;
-          p.vy += 0.32;
-          p.rot += p.vrot;
-          p.life--;
+          p.x += p.vx; p.y += p.vy; p.vy += 0.32; p.rot += p.vrot; p.life--;
           ctx.save();
           ctx.translate(p.x, p.y);
           ctx.rotate((p.rot * Math.PI) / 180);
@@ -1920,11 +2221,9 @@
     }
 
     // =========================================================================
-    // PERSISTENCE & MULTI-DEVICE FIREBASE SYNC (WITH LOCALSTORAGE FALLBACK)
+    // PERSISTENCE & MULTI-DEVICE SYNC
     // =========================================================================
-    function getLocalStorageKey(code) {
-      return `chorecritter_family_${code}`;
-    }
+    function getLocalStorageKey(code) { return `chorecritter_family_${code}`; }
 
     function loadLocalFamily(code) {
       try {
@@ -1966,10 +2265,7 @@
         window.location.hash = familyCode;
       } catch (e) {}
 
-      if (unsubscribeFamily) {
-        unsubscribeFamily();
-        unsubscribeFamily = null;
-      }
+      if (unsubscribeFamily) { unsubscribeFamily(); unsubscribeFamily = null; }
 
       if (!db || !currentUser || !firestoreApi) {
         const local = loadLocalFamily(familyCode);
@@ -1989,7 +2285,6 @@
           state = local || createDefaultFamilyData(familyCode);
           await firestoreApi.setDoc(ref, state);
         }
-
         unsubscribeFamily = firestoreApi.onSnapshot(ref, (docSnap) => {
           if (docSnap.exists()) {
             const data = docSnap.data();
@@ -2047,7 +2342,6 @@
           currentUser = auth.currentUser;
         }
       } catch (err) {
-        console.warn('Running in offline/local mode:', err);
         db = null;
       }
 
@@ -2055,37 +2349,46 @@
     }
 
     // =========================================================================
-    // NAVIGATION & MODAL HANDLERS
+    // PAGE NAVIGATION HANDLERS
     // =========================================================================
-    window.selectKid = (kidId) => {
+    window.enterKidProfile = (kidId) => {
       activeKidId = kidId;
-      closeProfilePicker();
+      currentPage = 'kid';
+      kidActiveTab = 'home';
       playChime('pop');
       renderAll();
+
+      const kid = getActiveKid();
+      if (kid && kid.needsEggSelection) {
+        openEggPickerModal('onboarding');
+      }
     };
 
-    window.switchMobileTab = (tab) => {
-      mobileTab = tab;
-      applyLayoutVisibility();
+    window.goToProfilesPage = () => {
+      currentPage = 'profiles';
       renderAll();
     };
 
-    window.switchRightPanel = (panel) => {
-      desktopRightPanel = panel;
-      applyLayoutVisibility();
+    window.switchKidTab = (tab) => {
+      kidActiveTab = tab;
+      applyKidTabVisibility();
       renderAll();
     };
 
-    window.toggleParentModeDesktop = () => {
-      desktopInParentMode = !desktopInParentMode;
-      applyLayoutVisibility();
+    window.openParentPage = () => {
+      currentPage = 'parent';
       renderAll();
     };
 
-    window.exitParentMode = () => {
-      desktopInParentMode = false;
-      mobileTab = 'pet';
-      applyLayoutVisibility();
+    window.openAddKidInParent = () => {
+      currentPage = 'parent';
+      parentSubTab = 'kids';
+      renderAll();
+    };
+
+    window.openFamilySettingsShortcut = () => {
+      currentPage = 'parent';
+      parentSubTab = 'settings';
       renderAll();
     };
 
@@ -2094,104 +2397,234 @@
       renderParentSection();
     };
 
-    window.openFamilySettingsShortcut = () => {
-      desktopInParentMode = true;
-      mobileTab = 'parent';
-      parentSubTab = 'settings';
-      applyLayoutVisibility();
-      renderAll();
-    };
-
-    window.openProfilePicker = () => {
-      const grid = document.getElementById('profile-picker-grid');
-      grid.innerHTML = state.kids.map(k => {
-        const theme = THEMES[k.theme] || THEMES.pink;
-        const sp = SPECIES[k.species] || SPECIES.dragon;
-        const isActive = k.id === activeKidId;
-        return `
-          <button onclick="selectKid('${k.id}')" class="bg-gradient-to-br ${theme.card} border-2 ${isActive ? 'ring-4 ring-indigo-400 border-indigo-500' : ''} rounded-3xl p-4 flex flex-col items-center text-center gap-1.5 shadow-sm hover:scale-[1.02] active:scale-95 transition">
-            <div class="w-16 h-16 rounded-2xl bg-white/90 flex items-center justify-center text-4xl shadow-inner">${k.avatar}</div>
-            <p class="font-display font-bold text-lg text-slate-800">${escapeHTML(k.name)}</p>
-            <p class="text-xs font-extrabold text-slate-600">${sp.emoji} ${escapeHTML(k.petName || 'Critter')}</p>
-            <span class="bg-amber-200/90 text-amber-950 text-xs font-extrabold px-2.5 py-0.5 rounded-full">⭐ ${k.points}</span>
-          </button>
-        `;
-      }).join('');
-      document.getElementById('profile-picker-modal').classList.remove('hidden');
-    };
-
-    window.closeProfilePicker = () => {
-      document.getElementById('profile-picker-modal').classList.add('hidden');
-    };
-
-    window.openParentFromPicker = () => {
-      closeProfilePicker();
-      desktopInParentMode = true;
-      mobileTab = 'parent';
-      applyLayoutVisibility();
-      renderAll();
-    };
-
-    // Mythical Species Picker Modal Handlers
-    window.openSpeciesPicker = () => {
+    // =========================================================================
+    // MYSTICAL EGG SELECTION MODAL (New Profile & Post-Maturity Adoption)
+    // =========================================================================
+    function openEggPickerModal(mode) {
       const kid = getActiveKid();
       if (!kid) return;
-      const previewStage = kid.isHatched ? getGrowthStageInfo(kid).stage : 1;
-      const grid = document.getElementById('species-picker-grid');
+      eggPickerMode = mode;
+
+      // Default selection to a species the kid hasn't evolved yet if possible
+      const evolvedSpecies = new Set(getAllEvolvedPetsForKid(kid).map(p => p.species));
+      const unowned = Object.values(SPECIES).find(sp => !evolvedSpecies.has(sp.id));
+      eggPickerSelectedSpecies = unowned ? unowned.id : 'dragon';
+
+      document.getElementById('egg-picker-badge').textContent = mode === 'onboarding' ? '🎉 Welcome!' : '🌟 New Pet Adventure';
+      document.getElementById('egg-picker-title').textContent = mode === 'onboarding'
+        ? `Pick Your First Mystical Egg, ${kid.name}!`
+        : 'Adopt Your Next Mystical Egg!';
+      document.getElementById('egg-picker-subtitle').textContent = mode === 'onboarding'
+        ? 'This egg will be your partner until it grows all the way up!'
+        : `${kid.currentPet.name} will be saved in your Evolved Pet Tracker where you can always play & dress them!`;
+
+      // Hide close button if mandatory onboarding for a new kid
+      document.getElementById('egg-picker-close-btn').classList.toggle('hidden', mode === 'onboarding');
+      document.getElementById('egg-picker-name-input').value = '';
+
+      renderEggPickerGrid();
+      document.getElementById('egg-picker-modal').classList.remove('hidden');
+    }
+
+    window.openEggPickerForNewPet = () => {
+      const kid = getActiveKid();
+      if (!kid || !getGrowthStageInfo(kid.currentPet).isMature) return;
+      openEggPickerModal('new_egg');
+    };
+
+    window.closeEggPicker = () => {
+      document.getElementById('egg-picker-modal').classList.add('hidden');
+    };
+
+    window.selectEggInModal = (speciesId) => {
+      eggPickerSelectedSpecies = speciesId;
+      playChime('pop');
+      renderEggPickerGrid();
+    };
+
+    function renderEggPickerGrid() {
+      const kid = getActiveKid();
+      const evolvedSpecies = new Set(getAllEvolvedPetsForKid(kid).map(p => p.species));
+      const grid = document.getElementById('egg-picker-grid');
 
       grid.innerHTML = Object.values(SPECIES).map(sp => {
-        const isSelected = kid.species === sp.id;
+        const isSelected = eggPickerSelectedSpecies === sp.id;
+        const alreadyEvolved = evolvedSpecies.has(sp.id);
         return `
-          <button onclick="selectPetSpecies('${sp.id}')" class="text-left bg-gradient-to-br ${sp.cardBg} border-2 ${isSelected ? 'ring-4 ring-indigo-400 border-indigo-500' : ''} rounded-3xl p-3.5 flex items-center gap-3 shadow-sm hover:scale-[1.01] active:scale-95 transition">
-            <div class="w-20 h-20 shrink-0 flex items-center justify-center bg-white/75 rounded-2xl border border-white shadow-inner overflow-hidden">
-              <div class="scale-[0.44] origin-center">
-                ${buildPetSVG(previewStage, 'happy', kid.theme, kid.equipped, sp.id)}
-              </div>
+          <button type="button" onclick="selectEggInModal('${sp.id}')" class="text-left bg-gradient-to-br ${sp.cardBg} border-2 ${isSelected ? 'ring-4 ring-indigo-400 border-indigo-500 scale-[1.01]' : ''} rounded-3xl p-3.5 flex items-center gap-3 shadow-sm active:scale-95 transition">
+            <div class="w-16 h-16 shrink-0 flex items-center justify-center bg-white/80 rounded-2xl border border-white shadow-inner">
+              ${buildThemedEggSVG(sp.id, isSelected ? 'egg' : 'static', 'w-14 h-14')}
             </div>
             <div class="min-w-0 flex-1">
               <div class="flex items-center justify-between gap-1">
-                <p class="font-display font-bold text-base text-slate-800 truncate">${sp.emoji} ${sp.name}</p>
-                ${isSelected ? '<span class="bg-indigo-600 text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full shrink-0">Active</span>' : ''}
+                <p class="font-display font-bold text-base text-slate-800 truncate">${sp.eggName}</p>
+                ${alreadyEvolved ? '<span class="bg-emerald-100 text-emerald-700 text-[10px] font-extrabold px-2 py-0.5 rounded-full shrink-0">✓ Evolved</span>' : '<span class="bg-amber-100 text-amber-800 text-[10px] font-extrabold px-2 py-0.5 rounded-full shrink-0">New!</span>'}
               </div>
-              <p class="text-xs font-bold text-slate-600 mt-0.5 leading-snug">${sp.tagline}</p>
+              <p class="text-xs font-extrabold text-indigo-700">${sp.emoji} ${sp.name}</p>
+              <p class="text-[11px] font-bold text-slate-500 mt-0.5 leading-snug">${sp.tagline}</p>
             </div>
           </button>
         `;
       }).join('');
+    }
 
-      document.getElementById('species-picker-modal').classList.remove('hidden');
-    };
-
-    window.closeSpeciesPicker = () => {
-      document.getElementById('species-picker-modal').classList.add('hidden');
-    };
-
-    window.selectPetSpecies = (speciesId) => {
+    window.confirmEggAdoption = () => {
       const kid = getActiveKid();
-      if (!kid || !SPECIES[speciesId]) return;
-      kid.species = speciesId;
-      closeSpeciesPicker();
-      triggerSparkles();
+      if (!kid) return;
+
+      const sp = SPECIES[eggPickerSelectedSpecies] || SPECIES.dragon;
+      const customName = document.getElementById('egg-picker-name-input').value.trim();
+      const petName = customName || sp.name.split(' ')[1] || sp.name;
+
+      // If transitioning from a matured pet, archive it into evolvedPets!
+      if (eggPickerMode === 'new_egg' && getGrowthStageInfo(kid.currentPet).isMature) {
+        const alreadyArchived = kid.evolvedPets.some(p => p.id === kid.currentPet.id);
+        if (!alreadyArchived) {
+          kid.evolvedPets.unshift({
+            id: kid.currentPet.id,
+            species: kid.currentPet.species,
+            name: kid.currentPet.name,
+            evolvedAt: Date.now(),
+            equipped: { ...(kid.currentPet.equipped || { head: null, face: null, neck: null, back: null }) }
+          });
+        }
+      }
+
+      // Create the brand new Stage 0 egg
+      kid.currentPet = {
+        id: 'pet_' + Date.now(),
+        species: sp.id,
+        name: petName,
+        xp: 0,
+        isHatched: false,
+        hunger: 85,
+        thirst: 85,
+        energy: 85,
+        equipped: { head: null, face: null, neck: null, back: null }
+      };
+      kid.needsEggSelection = false;
+
+      closeEggPicker();
+      launchConfetti();
       playChime('success');
-      showToast(`✨ ${kid.petName} is now a ${SPECIES[speciesId].name}!`);
+      showToast(`🥚 Adopted ${petName} the ${sp.eggName}!`);
       persistFamilyState();
     };
 
-    // Pet Actions
+    // =========================================================================
+    // EVOLVED PET SANCTUARY MODAL (VIEW, PLAY & DRESS)
+    // =========================================================================
+    function findSanctuaryPet(kid, petId) {
+      if (!kid) return null;
+      if (kid.currentPet.id === petId && getGrowthStageInfo(kid.currentPet).isMature) {
+        return kid.currentPet;
+      }
+      return (kid.evolvedPets || []).find(p => p.id === petId) || null;
+    }
+
+    window.openSanctuaryModal = (petId) => {
+      sanctuaryPetId = petId;
+      renderSanctuaryModal();
+      document.getElementById('sanctuary-modal').classList.remove('hidden');
+      playChime('pop');
+    };
+
+    window.closeSanctuaryModal = () => {
+      sanctuaryPetId = null;
+      document.getElementById('sanctuary-modal').classList.add('hidden');
+    };
+
+    function renderSanctuaryModal() {
+      const kid = getActiveKid();
+      const pet = findSanctuaryPet(kid, sanctuaryPetId);
+      if (!kid || !pet) return;
+
+      const sp = SPECIES[pet.species] || SPECIES.dragon;
+      document.getElementById('sanctuary-pet-title').textContent = pet.name;
+      document.getElementById('sanctuary-pet-species').textContent = `${sp.emoji} Legendary ${sp.name}`;
+      document.getElementById('sanctuary-svg-wrapper').innerHTML = buildPetSVG(3, 'happy', pet.equipped, pet.species, 'w-44 h-44');
+
+      // Render Wardrobe using Kid's Owned Accessories
+      const wardrobe = document.getElementById('sanctuary-wardrobe-grid');
+      if (!kid.ownedAccessories || kid.ownedAccessories.length === 0) {
+        wardrobe.innerHTML = `<p class="col-span-full text-xs font-bold text-slate-400 text-center py-3">Buy hats, shades & capes in the Shop to dress up ${escapeHTML(pet.name)}!</p>`;
+      } else {
+        const eq = pet.equipped || {};
+        wardrobe.innerHTML = kid.ownedAccessories.map(accId => {
+          const acc = ACCESSORIES.find(a => a.id === accId);
+          if (!acc) return '';
+          const isWearing = eq[acc.slot] === acc.id;
+          return `
+            <button onclick="toggleSanctuaryAccessory('${acc.id}')" class="p-2.5 rounded-2xl border-2 flex items-center gap-2 transition active:scale-95 ${
+              isWearing ? 'bg-indigo-600 text-white border-indigo-700 shadow-sm' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-indigo-50'
+            }">
+              <span class="text-xl">${acc.emoji}</span>
+              <span class="text-xs font-extrabold truncate">${acc.name}</span>
+            </button>
+          `;
+        }).join('');
+      }
+    }
+
+    window.playWithSanctuaryPet = (action) => {
+      const kid = getActiveKid();
+      const pet = findSanctuaryPet(kid, sanctuaryPetId);
+      if (!pet) return;
+
+      const spEl = document.getElementById('sanctuary-sparkles');
+      spEl.classList.remove('hidden');
+      setTimeout(() => spEl.classList.add('hidden'), 950);
+
+      const speech = document.getElementById('sanctuary-speech');
+      let msg = `Hehe! ${pet.name} loves hanging out with you! ✨`;
+      if (action === 'cuddle') {
+        msg = `💖 ${pet.name} purrs happily and gives you a big hug!`;
+        playChime('pop');
+      } else if (action === 'fetch') {
+        msg = `🎾 Woohoo! ${pet.name} zoomed after the ball and brought it back!`;
+        playChime('success');
+      } else if (action === 'magic') {
+        msg = `✨ Ta-da! ${pet.name} casts a dazzling shower of rainbow stars!`;
+        launchConfetti();
+        playChime('success');
+      } else {
+        playChime('pop');
+      }
+      speech.innerHTML = `${msg}<div class="absolute -bottom-2 left-1/2 -translate-x-1/2 w-3.5 h-3.5 bg-white border-r-2 border-b-2 border-amber-200 rotate-45"></div>`;
+    };
+
+    window.toggleSanctuaryAccessory = (accId) => {
+      const kid = getActiveKid();
+      const pet = findSanctuaryPet(kid, sanctuaryPetId);
+      const acc = ACCESSORIES.find(a => a.id === accId);
+      if (!kid || !pet || !acc) return;
+
+      if (!pet.equipped) pet.equipped = { head: null, face: null, neck: null, back: null };
+      pet.equipped[acc.slot] = pet.equipped[acc.slot] === accId ? null : accId;
+      playChime('pop');
+      renderSanctuaryModal();
+      persistFamilyState();
+    };
+
+    // =========================================================================
+    // ACTIVE PET ACTIONS, SHOP & CHORES
+    // =========================================================================
     window.handlePetTap = () => {
       const kid = getActiveKid();
       if (!kid) return;
-      const stageInfo = getGrowthStageInfo(kid);
+      const pet = kid.currentPet;
+      const stageInfo = getGrowthStageInfo(pet);
+
       if (stageInfo.readyToHatch) {
-        kid.isHatched = true;
+        pet.isHatched = true;
         triggerSparkles();
         launchConfetti();
         playChime('success');
-        showToast(`🎉 Yay! ${kid.name}'s ${kid.petName} hatched!`);
+        showToast(`🎉 Yay! ${kid.name}'s ${pet.name} hatched!`);
         persistFamilyState();
-      } else if (!kid.isHatched) {
+      } else if (!pet.isHatched) {
         playChime('pop');
-        showToast(`Need ${Math.max(0, 20 - kid.totalPointsEarned)} more ⭐ to hatch!`);
+        showToast(`Need ${Math.max(0, 20 - pet.xp)} more ⭐ to hatch!`);
       } else {
         playChime('pop');
         triggerSparkles();
@@ -2201,8 +2634,9 @@
     window.careForPet = (action) => {
       const kid = getActiveKid();
       if (!kid) return;
-      if (!kid.isHatched) {
-        showToast('🥚 Hatch your egg first by earning 20 total stars!');
+      const pet = kid.currentPet;
+      if (!pet.isHatched) {
+        showToast('🥚 Hatch your egg first by earning 20 XP from chores!');
         return;
       }
       const costs = { feed: 5, water: 5, nap: 5, treat: 15 };
@@ -2213,21 +2647,21 @@
       }
       kid.points -= cost;
       if (action === 'feed') {
-        kid.pet.hunger = Math.min(100, kid.pet.hunger + 30);
+        pet.hunger = Math.min(100, pet.hunger + 30);
         showToast('🍎 Yum! Hunger +30%');
         playChime('pop');
       } else if (action === 'water') {
-        kid.pet.thirst = Math.min(100, kid.pet.thirst + 30);
+        pet.thirst = Math.min(100, pet.thirst + 30);
         showToast('💧 Refreshing! Thirst +30%');
         playChime('pop');
       } else if (action === 'nap') {
-        kid.pet.energy = Math.min(100, kid.pet.energy + 30);
+        pet.energy = Math.min(100, pet.energy + 30);
         showToast('🌙 Cozy nap! Energy +30%');
         playChime('pop');
       } else if (action === 'treat') {
-        kid.pet.hunger = Math.min(100, kid.pet.hunger + 25);
-        kid.pet.thirst = Math.min(100, kid.pet.thirst + 25);
-        kid.pet.energy = Math.min(100, kid.pet.energy + 25);
+        pet.hunger = Math.min(100, pet.hunger + 25);
+        pet.thirst = Math.min(100, pet.thirst + 25);
+        pet.energy = Math.min(100, pet.energy + 25);
         triggerSparkles();
         launchConfetti();
         playChime('success');
@@ -2239,11 +2673,12 @@
     window.simulateTimePassing = () => {
       const kid = getActiveKid();
       if (!kid) return;
-      kid.pet.hunger = Math.max(0, kid.pet.hunger - 25);
-      kid.pet.thirst = Math.max(0, kid.pet.thirst - 30);
-      kid.pet.energy = Math.max(0, kid.pet.energy - 20);
+      const pet = kid.currentPet;
+      pet.hunger = Math.max(0, pet.hunger - 25);
+      pet.thirst = Math.max(0, pet.thirst - 30);
+      pet.energy = Math.max(0, pet.energy - 20);
       playChime('pop');
-      showToast(`⏩ 4 hours passed for ${kid.petName}!`);
+      showToast(`⏩ 4 hours passed for ${pet.name}!`);
       persistFamilyState();
     };
 
@@ -2253,19 +2688,18 @@
       setTimeout(() => el.classList.add('hidden'), 950);
     }
 
-    // Shop, Closet & Barter Handlers
+    // Shop, Closet & Barter
     window.buyAccessory = (accId) => {
       const kid = getActiveKid();
       const acc = ACCESSORIES.find(a => a.id === accId);
-      if (!kid || !acc) return;
-      if (kid.ownedAccessories.includes(accId)) return;
+      if (!kid || !acc || kid.ownedAccessories.includes(accId)) return;
       if (kid.points < acc.price) {
         showToast(`Need ${acc.price} ⭐ to buy ${acc.name}!`);
         return;
       }
       kid.points -= acc.price;
       kid.ownedAccessories.push(accId);
-      kid.equipped[acc.slot] = accId;
+      kid.currentPet.equipped[acc.slot] = accId;
       launchConfetti();
       playChime('success');
       showToast(`${acc.emoji} Bought & equipped ${acc.name}!`);
@@ -2276,11 +2710,12 @@
       const kid = getActiveKid();
       const acc = ACCESSORIES.find(a => a.id === accId);
       if (!kid || !acc || !kid.ownedAccessories.includes(accId)) return;
-      if (kid.equipped[acc.slot] === accId) {
-        kid.equipped[acc.slot] = null;
+      const eq = kid.currentPet.equipped;
+      if (eq[acc.slot] === accId) {
+        eq[acc.slot] = null;
         showToast(`Took off ${acc.name}.`);
       } else {
-        kid.equipped[acc.slot] = accId;
+        eq[acc.slot] = accId;
         showToast(`${acc.emoji} Equipped ${acc.name}!`);
       }
       playChime('pop');
@@ -2293,7 +2728,10 @@
       if (!kid || !acc || !kid.ownedAccessories.includes(accId)) return;
       const refund = Math.max(1, Math.floor(acc.price * 0.6));
       kid.ownedAccessories = kid.ownedAccessories.filter(id => id !== accId);
-      if (kid.equipped[acc.slot] === accId) kid.equipped[acc.slot] = null;
+      if (kid.currentPet.equipped[acc.slot] === accId) kid.currentPet.equipped[acc.slot] = null;
+      (kid.evolvedPets || []).forEach(ep => {
+        if (ep.equipped && ep.equipped[acc.slot] === accId) ep.equipped[acc.slot] = null;
+      });
       kid.points += refund;
       playChime('pop');
       showToast(`🔄 Traded in ${acc.name} for +${refund} ⭐!`);
@@ -2328,7 +2766,10 @@
           return;
         }
         kid.ownedAccessories = kid.ownedAccessories.filter(id => id !== accId);
-        if (kid.equipped[acc.slot] === accId) kid.equipped[acc.slot] = null;
+        if (kid.currentPet.equipped[acc.slot] === accId) kid.currentPet.equipped[acc.slot] = null;
+        (kid.evolvedPets || []).forEach(ep => {
+          if (ep.equipped && ep.equipped[acc.slot] === accId) ep.equipped[acc.slot] = null;
+        });
         targetKid.ownedAccessories.push(accId);
         launchConfetti();
         playChime('success');
@@ -2337,7 +2778,7 @@
       }
     };
 
-    // Chores & Real-Time Android Push Notification
+    // Chores & Push Notifications
     window.markChoreDone = (choreId) => {
       const kid = getActiveKid();
       const chore = state.chores.find(c => c.id === choreId);
@@ -2372,21 +2813,29 @@
       const chore = state.chores.find(c => c.id === choreId);
       if (!kid || !chore) return;
 
+      const wasMature = getGrowthStageInfo(kid.currentPet).isMature;
+
       const key = getChoreStatusKey(kid.id, chore.id);
       state.choreStatus[key] = { status: 'done', updatedAt: Date.now() };
       kid.points += chore.points;
       kid.totalPointsEarned += chore.points;
+      kid.currentPet.xp += chore.points;
 
-      // Update today's entry in the 7-day weekly streak log
       if (!Array.isArray(kid.weeklyLog) || kid.weeklyLog.length !== 7) {
         kid.weeklyLog = DAYS.map(() => ({ chores: 0, stars: 0 }));
       }
       kid.weeklyLog[TODAY_IDX].chores += 1;
       kid.weeklyLog[TODAY_IDX].stars += chore.points;
 
+      const isNowMature = getGrowthStageInfo(kid.currentPet).isMature;
+
       launchConfetti();
       playChime('success');
-      showToast(`⭐ ${kid.name} earned +${chore.points} stars!`);
+      if (!wasMature && isNowMature) {
+        showToast(`🌟 ${kid.currentPet.name} FULLY MATURED! You can now adopt a new egg!`);
+      } else {
+        showToast(`⭐ ${kid.name} earned +${chore.points} stars!`);
+      }
       persistFamilyState();
     }
 
@@ -2427,10 +2876,7 @@
         </div>
       `;
       container.prepend(el);
-      setTimeout(() => {
-        const node = document.getElementById(notifId);
-        if (node) node.remove();
-      }, 15000);
+      setTimeout(() => { document.getElementById(notifId)?.remove(); }, 15000);
     }
 
     window.approveChore = (kidId, choreId, notifId = null) => {
@@ -2441,8 +2887,7 @@
 
     window.denyChore = (kidId, choreId, notifId = null) => {
       if (notifId) document.getElementById(notifId)?.remove();
-      const key = getChoreStatusKey(kidId, choreId);
-      state.choreStatus[key] = { status: 'todo', updatedAt: Date.now() };
+      state.choreStatus[getChoreStatusKey(kidId, choreId)] = { status: 'todo', updatedAt: Date.now() };
       showToast('Chore reset to To-Do.');
       persistFamilyState();
     };
@@ -2483,30 +2928,43 @@
     window.addNewKid = (e) => {
       e.preventDefault();
       const name = document.getElementById('new-kid-name').value.trim();
-      const petName = document.getElementById('new-kid-petname').value.trim();
+      const petNameInput = document.getElementById('new-kid-petname').value.trim();
       const avatar = document.getElementById('new-kid-avatar').value;
       const theme = document.getElementById('new-kid-theme').value;
-      const species = document.getElementById('new-kid-species').value || 'dragon';
       if (!name) return;
+
+      const letKidPick = selectedNewKidEgg === 'let_kid_pick';
+      const chosenSpecies = letKidPick ? 'dragon' : selectedNewKidEgg;
+      const sp = SPECIES[chosenSpecies] || SPECIES.dragon;
 
       state.kids.push(normalizeKid({
         id: 'kid_' + Date.now(),
         name,
         avatar,
         theme,
-        species,
         points: 10,
-        totalPointsEarned: 10,
-        isHatched: false,
-        petName: petName || 'Critter',
-        pet: { hunger: 80, thirst: 80, energy: 80 },
+        totalPointsEarned: 0,
+        needsEggSelection: letKidPick,
+        currentPet: {
+          id: 'pet_' + Date.now(),
+          species: sp.id,
+          name: petNameInput || sp.name.split(' ')[1] || 'Critter',
+          xp: 0,
+          isHatched: false,
+          hunger: 85,
+          thirst: 85,
+          energy: 85,
+          equipped: { head: null, face: null, neck: null, back: null }
+        },
+        evolvedPets: [],
         ownedAccessories: [],
-        equipped: { head: null, face: null, neck: null, back: null },
         weeklyLog: DAYS.map(() => ({ chores: 0, stars: 0 }))
       }));
+
       document.getElementById('new-kid-name').value = '';
       document.getElementById('new-kid-petname').value = '';
-      showToast(`🎉 Added ${name}'s ${SPECIES[species].name} profile!`);
+      selectedNewKidEgg = 'let_kid_pick';
+      showToast(letKidPick ? `🎉 Added ${name}! They'll pick their egg on first login.` : `🎉 Added ${name} with a ${sp.eggName}!`);
       persistFamilyState();
     };
 
@@ -2526,13 +2984,7 @@
       const points = Math.max(1, parseInt(document.getElementById('new-chore-points').value, 10) || 10);
       if (!title) return;
 
-      state.chores.push({
-        id: 'c_' + Date.now(),
-        title,
-        emoji,
-        points,
-        assignedTo
-      });
+      state.chores.push({ id: 'c_' + Date.now(), title, emoji, points, assignedTo });
       document.getElementById('new-chore-title').value = '';
       document.getElementById('new-chore-points').value = '10';
       showToast(`✅ Added "${title}"!`);
@@ -2596,7 +3048,7 @@
       await connectToFamilyRoom(code);
     };
 
-    window.addEventListener('resize', applyLayoutVisibility);
+    window.addEventListener('resize', applyKidTabVisibility);
 
     function bootApp() {
       renderAll();
