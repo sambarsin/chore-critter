@@ -89,27 +89,31 @@
   <!-- Confetti Canvas Overlay -->
   <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
 
-  <!-- Toast Notification -->
-  <div id="toast-msg" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-slate-900/95 text-white font-display font-bold text-xs sm:text-sm px-5 py-3 rounded-2xl shadow-2xl border border-white/15 text-center max-w-[92vw] animate-pop"></div>
+  <!-- Toast Notification (Flex-centered so animate-pop never shifts it off-screen) -->
+  <div id="toast-msg" class="hidden fixed inset-x-0 bottom-5 z-50 flex justify-center px-4 pointer-events-none">
+    <div id="toast-msg-inner" class="bg-slate-900/95 text-white font-display font-bold text-xs sm:text-sm px-5 py-3 rounded-2xl shadow-2xl border border-white/15 text-center max-w-md animate-pop"></div>
+  </div>
 
-  <!-- Simulated Parent Phone Approval Notification Banner (Only shown on Parent Phone devices) -->
-  <div id="android-notif" class="hidden fixed top-3 left-1/2 -translate-x-1/2 z-50 w-[94%] max-w-md bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl border-2 border-violet-300 p-3.5 animate-pop">
-    <div class="flex items-start gap-3">
-      <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-violet-500 to-fuchsia-500 flex items-center justify-center text-white text-xl shadow shrink-0">🔔</div>
-      <div class="min-w-0 flex-1">
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-[10px] font-extrabold uppercase tracking-wider text-violet-600">Parent Phone · Approval Needed</span>
-          <button onclick="dismissNotification()" class="text-slate-400 hover:text-slate-600 text-xs font-extrabold px-1">✕</button>
-        </div>
-        <p id="notif-title" class="font-display font-bold text-sm text-slate-800 leading-tight mt-0.5"></p>
-        <p id="notif-body" class="text-xs font-bold text-slate-500 mt-0.5"></p>
-        <div class="flex gap-2 mt-2.5">
-          <button onclick="approveFromNotification()" class="flex-1 bg-emerald-500 hover:bg-emerald-600 active:scale-95 text-white font-extrabold text-xs py-2 rounded-xl shadow-sm transition">
-            ✅ Approve Stars
-          </button>
-          <button onclick="dismissNotification()" class="px-3 bg-slate-100 hover:bg-slate-200 text-slate-600 font-extrabold text-xs py-2 rounded-xl transition">
-            Later
-          </button>
+  <!-- Centered Parent Phone Approval Popup Modal (Only shown on Parent Phone devices) -->
+  <div id="android-notif" class="hidden fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl border-2 border-violet-300 p-4 animate-pop">
+      <div class="flex items-start gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-violet-500 to-fuchsia-500 flex items-center justify-center text-white text-xl shadow shrink-0">🔔</div>
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-violet-600">Parent Phone · Approval Needed</span>
+            <button onclick="dismissNotification()" class="text-slate-400 hover:text-slate-600 text-xs font-extrabold px-1.5 py-0.5">✕</button>
+          </div>
+          <p id="notif-title" class="font-display font-bold text-base text-slate-800 leading-tight mt-0.5"></p>
+          <p id="notif-body" class="text-xs font-bold text-slate-500 mt-0.5"></p>
+          <div class="flex gap-2 mt-3">
+            <button onclick="approveFromNotification()" class="flex-1 bg-emerald-500 hover:bg-emerald-600 active:scale-95 text-white font-extrabold text-xs py-2.5 rounded-xl shadow-sm transition">
+              ✅ Approve Stars
+            </button>
+            <button onclick="dismissNotification()" class="px-3.5 bg-slate-100 hover:bg-slate-200 text-slate-600 font-extrabold text-xs py-2.5 rounded-xl transition">
+              Later
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -1156,8 +1160,9 @@
     let toastTimeoutId = null;
     function showToast(msg) {
       const el = document.getElementById('toast-msg');
-      if (!el) return;
-      el.textContent = msg;
+      const inner = document.getElementById('toast-msg-inner');
+      if (!el || !inner) return;
+      inner.textContent = msg;
       el.classList.remove('hidden');
       if (toastTimeoutId) clearTimeout(toastTimeoutId);
       toastTimeoutId = setTimeout(() => {
