@@ -213,7 +213,7 @@
           </div>
 
           <!-- Multi-Animation Switcher Bar (auto-appears when a .glb has multiple animations) -->
-          <div id="glb-anim-bar" class="hidden flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+          <div id="glb-anim-bar" class="hidden flex flex-wrap items-center gap-1.5 pb-0.5"></div>
 
           <!-- Currently Wearing Strip (Top-to-Bottom Outfit Summary) -->
           <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200/80">
@@ -267,10 +267,18 @@
           </div>
 
           <!-- Category Filter Pills -->
-          <div id="shop-category-pills" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
+          <div id="shop-category-pills" class="flex flex-wrap gap-1.5 pb-1"></div>
 
           <!-- Shop Items Grid -->
           <div id="shop-items-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+
+          <!-- Unlockable 3D Moves Section (shown in All view when .glb has extra animations) -->
+          <div id="shop-moves-section" class="hidden pt-3 border-t-2 border-slate-100 space-y-2.5">
+            <h4 class="font-display font-bold text-base text-slate-800 flex items-center gap-1.5">
+              <span>🎬</span><span>3D Moves &amp; Animations</span>
+            </h4>
+            <div id="shop-moves-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+          </div>
 
           <!-- Real-Life Parent Rewards Section -->
           <div id="shop-rewards-section" class="pt-3 border-t-2 border-slate-100 space-y-2.5">
@@ -294,7 +302,7 @@
           </div>
 
           <!-- Closet Category Filter Pills -->
-          <div id="closet-category-pills" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
+          <div id="closet-category-pills" class="flex flex-wrap gap-1.5 pb-1"></div>
 
           <!-- Owned Items Grid -->
           <div id="closet-items-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
@@ -324,7 +332,7 @@
 
     <main class="max-w-5xl mx-auto px-4 pt-5 space-y-5">
       <!-- Parent Sub-Navigation -->
-      <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+      <div class="flex flex-wrap gap-2 pb-1">
         <button id="ptab-approvals" onclick="switchParentTab('approvals')" class="px-4 py-2.5 rounded-2xl font-display font-bold text-xs sm:text-sm whitespace-nowrap transition">
           ✅ Approvals <span id="pending-count-badge" class="hidden ml-1 bg-rose-500 text-white text-[10px] px-1.5 py-0.5 rounded-full">0</span>
         </button>
@@ -1084,6 +1092,7 @@
 
         this.animParts = { head: null, leftArm: null, rightArm: null };
         this.avatarRoot = new THREE.Group();
+        this.scene.add(this.avatarRoot);
 
         if (loaded && loaded.gltf) {
           this.usingGlb = true;
@@ -1125,35 +1134,38 @@
             const idleIdx = this.clipNames.findIndex(n => /idle|stand|breath/i.test(n));
             this.idleActionIndex = idleIdx >= 0 ? idleIdx : 0;
             this.playAnimationByIndex(this.idleActionIndex);
+            // Evaluate pose immediately so bone world transforms are exact before attaching accessories
+            this.mixer.update(0);
           } else {
             renderGlbAnimationControls([], -1, 0);
           }
 
-          // Lock 3D accessories directly onto Mixamo skeleton bones (with bounding-box fallback)
+          this.avatarRoot.rotation.set(0, 0, 0);
+          this.avatarRoot.updateMatrixWorld(true);
+
+          // Lock 3D accessories directly onto Mixamo skeleton bones using world-space attach()
           const finalBox = new THREE.Box3().setFromObject(model);
-          const h = finalBox.max.y - finalBox.min.y;
+          const h = Math.max(finalBox.max.y - finalBox.min.y, 0.5);
           const fallbackAnchors = {
             headTop: [0, finalBox.max.y - h * 0.03, finalBox.max.z * 0.08],
-            eyes: [0, finalBox.max.y - h * 0.13, finalBox.max.z * 0.58],
-            neck: [0, finalBox.max.y - h * 0.25, finalBox.max.z * 0.35],
-            back: [0, finalBox.max.y - h * 0.42, finalBox.min.z * 0.65],
-            hand: [finalBox.max.x * 0.85, finalBox.max.y - h * 0.52, finalBox.max.z * 0.35]
+            eyes: [0, finalBox.max.y - h * 0.13, finalBox.max.z * 0.55],
+            neck: [0, finalBox.max.y - h * 0.24, finalBox.max.z * 0.3],
+            back: [0, finalBox.max.y - h * 0.4, finalBox.min.z * 0.65],
+            hand: [finalBox.max.x * 0.8, finalBox.max.y - h * 0.52, finalBox.max.z * 0.3]
           };
           const bones = this.findMixamoBones(model);
-          this.attach3DAccessories(this.avatarRoot, kid.equipped, fallbackAnchors, bones);
+          this.attach3DAccessories(this.avatarRoot, kid.equipped, fallbackAnchors, bones, finalBox);
         } else {
           this.usingGlb = false;
           renderGlbAnimationControls([], -1, 0);
           const built = this.buildStylizedHumanoid(kid);
           this.avatarRoot.add(built.group);
           this.animParts = built.parts;
-          this.attach3DAccessories(this.avatarRoot, kid.equipped, built.anchors, null);
+          this.attach3DAccessories(this.avatarRoot, kid.equipped, built.anchors, null, null);
         }
 
         // Attach glowing 3D Runway Aura if equipped
         this.attach3DAura(kid.equipped?.aura);
-
-        this.scene.add(this.avatarRoot);
 
         // Refresh shop panel if currently viewing Moves tab so loaded clips appear
         if (activeKidTab === 'shop') {
@@ -1199,31 +1211,54 @@
       }
 
       findMixamoBones(model) {
-        const bones = { head: null, neck: null, spine: null, rightHand: null };
+        const bones = { head: null, headTop: null, neck: null, spine: null, rightHand: null };
         if (!model) return bones;
 
+        const allBones = [];
         model.traverse(obj => {
-          if (!obj.isBone && obj.type !== 'Bone') return;
-          const n = (obj.name || '').toLowerCase();
-          if (!bones.head && /(^|[:_])head$/.test(n)) {
-            bones.head = obj;
-          } else if (!bones.neck && /neck/.test(n)) {
-            bones.neck = obj;
-          } else if (!bones.spine && /spine2|upperchest|chest/.test(n)) {
-            bones.spine = obj;
-          } else if (!bones.rightHand && /(righthand|hand_r|r_hand)$/.test(n)) {
-            bones.rightHand = obj;
-          }
+          if (obj.isBone || obj.type === 'Bone') allBones.push(obj);
         });
 
-        // Broader fallback match if exact suffixes differed
-        if (!bones.spine) {
-          model.traverse(obj => {
-            if ((obj.isBone || obj.type === 'Bone') && !bones.spine && /spine/.test((obj.name || '').toLowerCase())) {
-              bones.spine = obj;
-            }
-          });
-        }
+        const pick = (patterns) => {
+          for (const re of patterns) {
+            const found = allBones.find(b => re.test((b.name || '').toLowerCase()));
+            if (found) return found;
+          }
+          return null;
+        };
+
+        // Match standard Mixamo, Meshy, Blender & humanoid bone names (e.g. mixamorigHead, mixamorig:Head, Head)
+        bones.head = pick([
+          /head$/i,
+          /mixamorig.*head$/i,
+          /(^|[:_\-.])head(?!.*(top|end|nub|jaw|eye))/i
+        ]);
+        bones.headTop = pick([
+          /headtop/i,
+          /head_end/i
+        ]);
+        bones.neck = pick([
+          /neck$/i,
+          /mixamorig.*neck/i,
+          /(^|[:_\-.])neck/i
+        ]);
+        bones.spine = pick([
+          /spine2$/i,
+          /upperchest$/i,
+          /chest$/i,
+          /spine1$/i,
+          /spine$/i,
+          /spine/i
+        ]);
+        bones.rightHand = pick([
+          /righthand$/i,
+          /hand_r$/i,
+          /r_hand$/i,
+          /right_hand$/i,
+          /hand\.r$/i,
+          /righthand(?!.*(thumb|index|middle|ring|pinky|finger|end))/i
+        ]);
+
         return bones;
       }
 
@@ -1477,29 +1512,47 @@
               upper.rotation.z = side * 0.32;
               const lower = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 12), accMat);
               lower.scale.set(1.2, 0.8, 0.1);
-              lower.position.set(side * 0.26, -0.1, -0.06);
+              lower.position.set(side * 0.24, -0.1, -0.06);
+              lower.rotation.z = side * -0.22;
               g.add(upper, lower);
             });
           } else if (item.style === 'cape') {
-            const cape = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.72, 0.04), mainMat);
-            cape.position.set(0, -0.22, -0.08);
-            cape.rotation.x = 0.16;
-            g.add(cape);
+            const cape = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.68, 0.03), mainMat);
+            cape.position.set(0, -0.16, -0.06);
+            cape.rotation.x = 0.14;
+            const clasp = new THREE.Mesh(new THREE.SphereGeometry(0.05, 10, 10), accMat);
+            clasp.position.set(0, 0.16, -0.02);
+            g.add(cape, clasp);
           } else if (item.style === 'guitar') {
             const body = new THREE.Mesh(new THREE.SphereGeometry(0.18, 14, 12), mainMat);
-            body.scale.set(1, 1.3, 0.35);
-            const neck = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.46, 0.04), accMat);
-            neck.position.y = 0.34;
+            body.scale.set(1, 1.25, 0.25);
+            const neck = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.48, 0.04), accMat);
+            neck.position.set(0, 0.32, 0);
             g.add(body, neck);
-            g.rotation.z = -0.55;
+            g.rotation.z = -0.45;
           }
         }
         return g;
       }
 
-      attach3DAccessories(root, equipped, fallbackAnchors, bones) {
+      attach3DAccessories(root, equipped, fallbackAnchors, bones, modelBox) {
         if (!equipped) return;
         const slots = ['head', 'face', 'neck', 'hand', 'back'];
+        const h = modelBox ? Math.max(modelBox.max.y - modelBox.min.y, 0.5) : 2.25;
+
+        // Pre-compute world-space bone positions (avatarRoot is upright at rotY = 0)
+        const getBoneWorldPos = (bone) => {
+          if (!bone) return null;
+          bone.updateWorldMatrix(true, false);
+          return bone.getWorldPosition(new THREE.Vector3());
+        };
+
+        const headPos = getBoneWorldPos(bones?.head);
+        const headTopPos = getBoneWorldPos(bones?.headTop);
+        const neckPos = getBoneWorldPos(bones?.neck);
+        const spinePos = getBoneWorldPos(bones?.spine);
+        const handPos = getBoneWorldPos(bones?.rightHand);
+        const topOfHeadY = headTopPos ? headTopPos.y : (modelBox ? modelBox.max.y : (headPos ? headPos.y + h * 0.14 : 1.1));
 
         slots.forEach(slot => {
           const itemId = equipped[slot];
@@ -1509,48 +1562,53 @@
 
           const meshGroup = this.buildAccessoryMesh(item);
 
-          // Try locking directly onto Mixamo skeleton bone when a .glb is loaded
+          // Determine target bone, world-space position, and world-space scale
           let targetBone = null;
-          let worldScale = 0.62;
-          let worldOffset = [0, 0, 0];
+          let worldPos = null;
+          let worldScale = 1.0;
 
-          if (bones) {
-            if (slot === 'head' && bones.head) {
+          if (bones && this.usingGlb) {
+            if (slot === 'head' && bones.head && headPos) {
               targetBone = bones.head;
-              worldScale = 0.56;
-              worldOffset = [0, 0.14, 0.01];
-            } else if (slot === 'face' && bones.head) {
+              worldScale = h * 0.25;
+              worldPos = new THREE.Vector3(headPos.x, topOfHeadY - h * 0.035, headPos.z + h * 0.01);
+            } else if (slot === 'face' && bones.head && headPos) {
               targetBone = bones.head;
-              worldScale = 0.52;
-              worldOffset = [0, 0.05, 0.12];
-            } else if (slot === 'neck' && bones.neck) {
-              targetBone = bones.neck;
-              worldScale = 0.6;
-              worldOffset = [0, -0.02, 0.03];
-            } else if (slot === 'back' && bones.spine) {
+              worldScale = h * 0.22;
+              const eyeY = headPos.y + Math.max(topOfHeadY - headPos.y, h * 0.1) * 0.44;
+              worldPos = new THREE.Vector3(headPos.x, eyeY, headPos.z + h * 0.078);
+            } else if (slot === 'neck' && (bones.neck || bones.spine) && (neckPos || spinePos)) {
+              targetBone = bones.neck || bones.spine;
+              const base = neckPos || spinePos;
+              worldScale = h * 0.24;
+              worldPos = new THREE.Vector3(base.x, base.y - h * 0.01, base.z + h * 0.015);
+            } else if (slot === 'back' && bones.spine && spinePos) {
               targetBone = bones.spine;
-              worldScale = 0.78;
-              worldOffset = [0, 0.04, -0.15];
-            } else if (slot === 'hand' && bones.rightHand) {
+              worldScale = h * 0.34;
+              worldPos = new THREE.Vector3(spinePos.x, spinePos.y + h * 0.02, spinePos.z - h * 0.095);
+            } else if (slot === 'hand' && bones.rightHand && handPos) {
               targetBone = bones.rightHand;
-              worldScale = 0.65;
-              worldOffset = [0, 0.05, 0.02];
+              worldScale = h * 0.28;
+              worldPos = new THREE.Vector3(handPos.x, handPos.y, handPos.z + h * 0.02);
             }
           }
 
-          if (targetBone) {
-            const bScale = new THREE.Vector3();
-            targetBone.getWorldScale(bScale);
-            const inv = 1 / Math.max(bScale.y, 0.0001);
-            meshGroup.scale.setScalar(worldScale * inv);
-            meshGroup.position.set(worldOffset[0] * inv, worldOffset[1] * inv, worldOffset[2] * inv);
-            targetBone.add(meshGroup);
+          if (targetBone && worldPos) {
+            // Place upright in world space first, then attach() to the bone so Three.js
+            // automatically cancels out Mixamo's 0.01 armature scale and bone rotations!
+            meshGroup.position.copy(worldPos);
+            meshGroup.rotation.set(0, 0, 0);
+            meshGroup.scale.setScalar(worldScale);
+            this.scene.add(meshGroup);
+            meshGroup.updateMatrixWorld(true);
+            targetBone.updateWorldMatrix(true, false);
+            targetBone.attach(meshGroup);
             this.attachedBoneItems.push(meshGroup);
           } else if (fallbackAnchors) {
             const anchorKey = slot === 'head' ? 'headTop' : slot === 'face' ? 'eyes' : slot;
             const pos = fallbackAnchors[anchorKey] || [0, 0, 0];
             meshGroup.position.set(pos[0], pos[1], pos[2]);
-            if (this.usingGlb) meshGroup.scale.setScalar(0.65);
+            if (this.usingGlb) meshGroup.scale.setScalar(h * 0.25);
             root.add(meshGroup);
           }
         });
@@ -1885,26 +1943,58 @@
       const el = document.getElementById(containerId);
       if (!el) return;
       el.innerHTML = WARDROBE_CATEGORIES.map(cat => `
-        <button onclick="${fnName}('${cat.id}')" class="px-3 py-1.5 rounded-xl font-extrabold text-xs whitespace-nowrap border transition ${activeCat === cat.id ? 'bg-violet-600 text-white border-violet-600 shadow-sm' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-violet-50'}">
+        <button onclick="${fnName}('${cat.id}')" class="px-3 py-1.5 rounded-xl font-extrabold text-xs border transition ${activeCat === cat.id ? 'bg-violet-600 text-white border-violet-600 shadow-sm' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-violet-50'}">
           ${cat.emoji} ${cat.label}
         </button>
       `).join('');
+    }
+
+    function buildUnlockableMovesHtml(kid) {
+      const clips = mainAvatarStage.clipNames || [];
+      const idleIdx = mainAvatarStage.idleActionIndex;
+      const unlockableClips = clips
+        .map((name, idx) => ({ name, idx }))
+        .filter(c => c.idx !== idleIdx);
+
+      if (unlockableClips.length === 0) return '';
+
+      return unlockableClips.map(({ name, idx }) => {
+        const unlocked = isAnimationUnlocked(kid, name, idx, idleIdx);
+        const isPlaying = mainAvatarStage.activeActionIndex === idx;
+        const canAfford = kid.stars >= ANIMATION_UNLOCK_COST;
+        return `
+          <div class="rounded-2xl p-3 border-2 flex flex-col justify-between gap-2.5 transition ${isPlaying ? 'bg-emerald-50/70 border-emerald-300' : unlocked ? 'bg-violet-50/40 border-violet-200' : 'bg-white border-slate-200'}">
+            <div class="text-center">
+              <div class="text-3xl mb-1">${unlocked ? '💃' : '🔒'}</div>
+              <p class="font-display font-bold text-xs sm:text-sm text-slate-800 leading-tight">${name}</p>
+              <span class="inline-block mt-1 text-[10px] font-extrabold uppercase tracking-wide text-slate-400">3D Move</span>
+            </div>
+            ${unlocked ? `
+              <button onclick="selectGlbAnimation(${idx})" class="w-full py-2 rounded-xl font-extrabold text-xs transition active:scale-95 ${isPlaying ? 'bg-emerald-500 text-white shadow-sm' : 'bg-violet-100 hover:bg-violet-200 text-violet-800'}">
+                ${isPlaying ? '▶ Playing' : '🎬 Play Move'}
+              </button>
+            ` : `
+              <button onclick="unlockGlbAnimation(${idx})" class="w-full py-2 rounded-xl font-extrabold text-xs transition active:scale-95 ${canAfford ? 'bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-500 hover:to-orange-600 text-white shadow-sm' : 'bg-slate-200 text-slate-500 cursor-not-allowed'}">
+                Unlock · ⭐ ${ANIMATION_UNLOCK_COST}
+              </button>
+            `}
+          </div>
+        `;
+      }).join('');
     }
 
     function renderShopPanel(kid) {
       renderCategoryPills('shop-category-pills', activeShopCategory, 'selectShopCategory');
 
       const grid = document.getElementById('shop-items-grid');
+      const movesSection = document.getElementById('shop-moves-section');
+      const movesGrid = document.getElementById('shop-moves-grid');
+      const movesCardsHtml = buildUnlockableMovesHtml(kid);
 
       // Special "Moves" Category for Unlockable 3D .GLB Animations
       if (activeShopCategory === 'moves') {
-        const clips = mainAvatarStage.clipNames || [];
-        const idleIdx = mainAvatarStage.idleActionIndex;
-        const unlockableClips = clips
-          .map((name, idx) => ({ name, idx }))
-          .filter(c => c.idx !== idleIdx);
-
-        if (unlockableClips.length === 0) {
+        movesSection.classList.add('hidden');
+        if (!movesCardsHtml) {
           grid.innerHTML = `
             <div class="col-span-full text-center py-8 px-4 bg-violet-50/60 rounded-2xl border-2 border-dashed border-violet-200">
               <p class="text-2xl mb-1">🎬</p>
@@ -1913,29 +2003,7 @@
             </div>
           `;
         } else {
-          grid.innerHTML = unlockableClips.map(({ name, idx }) => {
-            const unlocked = isAnimationUnlocked(kid, name, idx, idleIdx);
-            const isPlaying = mainAvatarStage.activeActionIndex === idx;
-            const canAfford = kid.stars >= ANIMATION_UNLOCK_COST;
-            return `
-              <div class="rounded-2xl p-3 border-2 flex flex-col justify-between gap-2.5 transition ${isPlaying ? 'bg-emerald-50/70 border-emerald-300' : unlocked ? 'bg-violet-50/40 border-violet-200' : 'bg-white border-slate-200'}">
-                <div class="text-center">
-                  <div class="text-3xl mb-1">${unlocked ? '💃' : '🔒'}</div>
-                  <p class="font-display font-bold text-xs sm:text-sm text-slate-800 leading-tight">${name}</p>
-                  <span class="inline-block mt-1 text-[10px] font-extrabold uppercase tracking-wide text-slate-400">3D Move</span>
-                </div>
-                ${unlocked ? `
-                  <button onclick="selectGlbAnimation(${idx})" class="w-full py-2 rounded-xl font-extrabold text-xs transition active:scale-95 ${isPlaying ? 'bg-emerald-500 text-white shadow-sm' : 'bg-violet-100 hover:bg-violet-200 text-violet-800'}">
-                    ${isPlaying ? '▶ Playing' : '🎬 Play Move'}
-                  </button>
-                ` : `
-                  <button onclick="unlockGlbAnimation(${idx})" class="w-full py-2 rounded-xl font-extrabold text-xs transition active:scale-95 ${canAfford ? 'bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-500 hover:to-orange-600 text-white shadow-sm' : 'bg-slate-200 text-slate-500 cursor-not-allowed'}">
-                    Unlock · ⭐ ${ANIMATION_UNLOCK_COST}
-                  </button>
-                `}
-              </div>
-            `;
-          }).join('');
+          grid.innerHTML = movesCardsHtml;
         }
         document.getElementById('shop-rewards-section').classList.add('hidden');
         return;
@@ -1977,6 +2045,14 @@
         `;
       }).join('');
 
+      // Show Unlockable 3D Moves in the "All" view whenever the .glb has animations
+      if (activeShopCategory === 'all' && movesCardsHtml) {
+        movesSection.classList.remove('hidden');
+        movesGrid.innerHTML = movesCardsHtml;
+      } else {
+        movesSection.classList.add('hidden');
+      }
+
       // Real-Life Rewards
       const rewardsSection = document.getElementById('shop-rewards-section');
       rewardsSection.classList.toggle('hidden', activeShopCategory !== 'all');
@@ -2003,12 +2079,49 @@
     function renderClosetPanel(kid) {
       renderCategoryPills('closet-category-pills', activeClosetCategory, 'selectClosetCategory');
 
+      const grid = document.getElementById('closet-items-grid');
+
+      // Show unlocked 3D Moves when viewing the Moves category in My Closet
+      if (activeClosetCategory === 'moves') {
+        const clips = mainAvatarStage.clipNames || [];
+        const idleIdx = mainAvatarStage.idleActionIndex;
+        const ownedMoves = clips
+          .map((name, idx) => ({ name, idx }))
+          .filter(({ name, idx }) => isAnimationUnlocked(kid, name, idx, idleIdx));
+
+        if (ownedMoves.length === 0) {
+          grid.innerHTML = `
+            <div class="col-span-full text-center py-10 bg-slate-50 rounded-2xl border-2 border-dashed border-slate-200">
+              <p class="text-2xl mb-1">🎬</p>
+              <p class="font-display font-bold text-sm text-slate-600">No 3D moves unlocked yet!</p>
+              <button onclick="activeShopCategory='moves'; switchKidTab('shop')" class="mt-2 bg-violet-600 text-white font-extrabold text-xs px-4 py-2 rounded-xl">
+                Browse Moves in Boutique
+              </button>
+            </div>
+          `;
+          return;
+        }
+
+        grid.innerHTML = ownedMoves.map(({ name, idx }) => {
+          const isPlaying = mainAvatarStage.activeActionIndex === idx;
+          return `
+            <button onclick="selectGlbAnimation(${idx})" class="rounded-2xl p-3.5 border-2 text-center transition active:scale-95 ${isPlaying ? 'bg-emerald-50 border-emerald-400 shadow-md' : 'bg-white hover:bg-violet-50/40 border-slate-200'}">
+              <div class="text-3xl mb-1">${idx === idleIdx ? '🧍' : '💃'}</div>
+              <p class="font-display font-bold text-xs sm:text-sm text-slate-800 leading-tight">${name}</p>
+              <span class="inline-block mt-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${isPlaying ? 'bg-emerald-500 text-white' : 'bg-slate-100 text-slate-500'}">
+                ${isPlaying ? '▶ Playing' : 'Tap to Play'}
+              </span>
+            </button>
+          `;
+        }).join('');
+        return;
+      }
+
       const ownedItems = kid.ownedWardrobe
         .map(id => WARDROBE_BY_ID[id])
         .filter(Boolean)
         .filter(i => activeClosetCategory === 'all' || i.slot === activeClosetCategory);
 
-      const grid = document.getElementById('closet-items-grid');
       if (ownedItems.length === 0) {
         grid.innerHTML = `
           <div class="col-span-full text-center py-10 bg-slate-50 rounded-2xl border-2 border-dashed border-slate-200">
@@ -2138,13 +2251,13 @@
         const unlocked = isAnimationUnlocked(kid, name, i, idleIdx);
         if (unlocked) {
           return `
-            <button onclick="selectGlbAnimation(${i})" class="px-3 py-1.5 rounded-xl text-[11px] font-extrabold whitespace-nowrap border transition ${i === activeIdx ? 'bg-violet-600 text-white border-violet-600 shadow-sm' : 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-violet-50'}">
+            <button onclick="selectGlbAnimation(${i})" class="px-3 py-1.5 rounded-xl text-[11px] font-extrabold border transition ${i === activeIdx ? 'bg-violet-600 text-white border-violet-600 shadow-sm' : 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-violet-50'}">
               🎬 ${name}${i === idleIdx ? ' (Default)' : ''}
             </button>
           `;
         }
         return `
-          <button onclick="unlockGlbAnimation(${i})" class="px-3 py-1.5 rounded-xl text-[11px] font-extrabold whitespace-nowrap border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 transition">
+          <button onclick="unlockGlbAnimation(${i})" class="px-3 py-1.5 rounded-xl text-[11px] font-extrabold border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 transition">
             🔒 ${name} · ${ANIMATION_UNLOCK_COST} ⭐
           </button>
         `;
