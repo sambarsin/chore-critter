@@ -1166,7 +1166,10 @@
               this.clipNames.push(cleanName);
               return this.mixer.clipAction(clip);
             });
-            const idleIdx = this.clipNames.findIndex(n => /idle|stand|breath/i.test(n));
+            let idleIdx = this.clipNames.findIndex(n => /\bidle\s*0*4\b/i.test(n));
+            if (idleIdx < 0) {
+              idleIdx = this.clipNames.findIndex(n => /idle|stand|breath/i.test(n));
+            }
             this.idleActionIndex = idleIdx >= 0 ? idleIdx : 0;
             this.playAnimationByIndex(this.idleActionIndex);
             // Evaluate pose immediately so bone world transforms are exact before attaching accessories
