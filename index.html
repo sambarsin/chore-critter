@@ -1211,7 +1211,7 @@
       }
 
       findMixamoBones(model) {
-        const bones = { head: null, headTop: null, neck: null, spine: null, rightHand: null };
+        const bones = { head: null, headTop: null, neck: null, spine: null, rightHand: null, rightHandFinger: null };
         if (!model) return bones;
 
         const allBones = [];
@@ -1257,6 +1257,13 @@
           /right_hand$/i,
           /hand\.r$/i,
           /righthand(?!.*(thumb|index|middle|ring|pinky|finger|end))/i
+        ]);
+        bones.rightHandFinger = pick([
+          /righthandmiddle1/i,
+          /righthandindex1/i,
+          /middle1.*r$/i,
+          /index1.*r$/i,
+          /righthand.*(middle|index)/i
         ]);
 
         return bones;
@@ -1453,49 +1460,107 @@
           }
         } else if (item.slot === 'neck') {
           if (item.style === 'scarf') {
-            const wrap = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.055, 10, 24), mainMat);
+            const wrap = new THREE.Mesh(new THREE.TorusGeometry(0.19, 0.065, 12, 28), mainMat);
             wrap.rotation.x = Math.PI / 2;
-            const tail = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.28, 0.045), accMat);
-            tail.position.set(0.08, -0.14, 0.15);
+            const tail = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.34, 0.055), accMat);
+            tail.position.set(0.08, -0.18, 0.19);
+            tail.rotation.x = -0.12;
             g.add(wrap, tail);
           } else if (item.style === 'bowtie') {
-            const knot = new THREE.Mesh(new THREE.SphereGeometry(0.035, 10, 10), accMat);
-            knot.position.z = 0.12;
-            [-0.075, 0.075].forEach(x => {
-              const wing = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.1, 4), mainMat);
+            const knot = new THREE.Mesh(new THREE.SphereGeometry(0.042, 12, 12), accMat);
+            knot.position.set(0, -0.02, 0.19);
+            [-0.085, 0.085].forEach(x => {
+              const wing = new THREE.Mesh(new THREE.ConeGeometry(0.065, 0.12, 4), mainMat);
               wing.rotation.z = x < 0 ? -Math.PI / 2 : Math.PI / 2;
-              wing.position.set(x, 0, 0.12);
+              wing.position.set(x, -0.02, 0.19);
               g.add(wing);
             });
             g.add(knot);
+          } else if (item.style === 'pearls' || item.style === 'rainbow') {
+            const beadCount = 16;
+            const rainbowColors = [0xef4444, 0xf97316, 0xfacc15, 0x22c55e, 0x3b82f6, 0xa855f7, 0xec4899];
+            for (let i = 0; i < beadCount; i++) {
+              const ang = (i / beadCount) * Math.PI * 2;
+              const beadMat = item.style === 'rainbow'
+                ? new THREE.MeshStandardMaterial({ color: rainbowColors[i % rainbowColors.length], roughness: 0.25, metalness: 0.2 })
+                : new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xe2e8f0, emissiveIntensity: 0.2, roughness: 0.15, metalness: 0.35 });
+              const bead = new THREE.Mesh(new THREE.SphereGeometry(0.032, 12, 12), beadMat);
+              const r = 0.19;
+              bead.position.set(Math.sin(ang) * r, -Math.cos(ang) * 0.055, Math.cos(ang) * r);
+              g.add(bead);
+            }
           } else {
-            const chain = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.02, 8, 24), mainMat);
-            chain.rotation.x = Math.PI / 2;
-            const charm = new THREE.Mesh(new THREE.OctahedronGeometry(0.055), accMat);
-            charm.position.set(0, -0.05, 0.16);
+            const chain = new THREE.Mesh(new THREE.TorusGeometry(0.185, 0.022, 10, 28), mainMat);
+            chain.rotation.x = Math.PI / 2 + 0.32;
+            const charm = new THREE.Mesh(
+              new THREE.OctahedronGeometry(0.072),
+              new THREE.MeshStandardMaterial({ color: item.accent, emissive: item.accent, emissiveIntensity: 0.35, roughness: 0.2, metalness: 0.4 })
+            );
+            charm.position.set(0, -0.1, 0.205);
             g.add(chain, charm);
           }
         } else if (item.slot === 'hand') {
-          if (item.style === 'wand' || item.style === 'sword') {
-            const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.55, 10), mainMat);
-            stick.position.y = 0.22;
-            const tip = new THREE.Mesh(
-              new THREE.OctahedronGeometry(item.style === 'sword' ? 0.09 : 0.075),
-              new THREE.MeshStandardMaterial({ color: item.accent, emissive: item.accent, emissiveIntensity: 0.6 })
+          if (item.style === 'wand') {
+            const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.022, 0.46, 12), mainMat);
+            stick.position.y = 0.16;
+            const pommel = new THREE.Mesh(new THREE.SphereGeometry(0.028, 10, 10), accMat);
+            pommel.position.y = -0.08;
+            const tipMat = new THREE.MeshStandardMaterial({ color: item.accent, emissive: item.accent, emissiveIntensity: 0.65, roughness: 0.2 });
+            const tip = new THREE.Mesh(new THREE.OctahedronGeometry(0.082), tipMat);
+            tip.position.y = 0.43;
+            const halo = new THREE.Mesh(new THREE.TorusGeometry(0.095, 0.012, 8, 20), tipMat);
+            halo.position.y = 0.43;
+            g.add(stick, pommel, tip, halo);
+          } else if (item.style === 'sword') {
+            const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.024, 0.18, 10), new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.5 }));
+            grip.position.y = 0.01;
+            const guard = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.032, 0.045), accMat);
+            guard.position.y = 0.11;
+            const blade = new THREE.Mesh(
+              new THREE.CylinderGeometry(0.012, 0.036, 0.48, 6),
+              new THREE.MeshStandardMaterial({ color: item.color, emissive: item.accent, emissiveIntensity: 0.65, roughness: 0.15 })
             );
-            tip.position.y = 0.52;
-            g.add(stick, tip);
+            blade.position.y = 0.36;
+            g.add(grip, guard, blade);
           } else if (item.style === 'mic') {
-            const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.02, 0.22, 10), mainMat);
-            handle.position.y = 0.08;
-            const head = new THREE.Mesh(new THREE.SphereGeometry(0.06, 12, 12), accMat);
-            head.position.y = 0.22;
-            g.add(handle, head);
+            const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.019, 0.22, 12), mainMat);
+            handle.position.y = 0.03;
+            const ring = new THREE.Mesh(new THREE.TorusGeometry(0.032, 0.008, 8, 18), accMat);
+            ring.rotation.x = Math.PI / 2;
+            ring.position.y = 0.13;
+            const head = new THREE.Mesh(
+              new THREE.SphereGeometry(0.058, 14, 14),
+              new THREE.MeshStandardMaterial({ color: item.accent, emissive: item.accent, emissiveIntensity: 0.25, roughness: 0.25, metalness: 0.55 })
+            );
+            head.position.y = 0.18;
+            g.add(handle, ring, head);
+          } else if (item.style === 'bouquet') {
+            const wrap = new THREE.Mesh(
+              new THREE.ConeGeometry(0.11, 0.26, 16),
+              new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.7 })
+            );
+            wrap.rotation.x = Math.PI;
+            wrap.position.y = 0.08;
+            const ribbon = new THREE.Mesh(new THREE.TorusGeometry(0.045, 0.014, 8, 16), accMat);
+            ribbon.rotation.x = Math.PI / 2;
+            ribbon.position.y = 0.01;
+            g.add(wrap, ribbon);
+            const flowerColors = [0xf43f5e, 0xfbbf24, 0xec4899, 0xa855f7, 0xfb7185];
+            const offsets = [[0, 0.23, 0], [0.06, 0.21, 0.04], [-0.06, 0.21, 0.04], [0.04, 0.21, -0.05], [-0.04, 0.21, -0.05]];
+            offsets.forEach(([fx, fy, fz], i) => {
+              const fl = new THREE.Mesh(new THREE.DodecahedronGeometry(0.045), new THREE.MeshStandardMaterial({ color: flowerColors[i], roughness: 0.4 }));
+              fl.position.set(fx, fy, fz);
+              g.add(fl);
+            });
           } else {
-            const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.02, 0.18, 10), mainMat);
-            const puff = new THREE.Mesh(new THREE.DodecahedronGeometry(0.12), accMat);
-            puff.position.y = 0.14;
-            g.add(stem, puff);
+            const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.12, 10), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5 }));
+            g.add(handle);
+            const puffOffsets = [[0, 0.1, 0], [0.06, 0.12, 0.04], [-0.06, 0.12, 0.04], [0.05, 0.08, -0.05], [-0.05, 0.08, -0.05], [0, 0.15, -0.02]];
+            puffOffsets.forEach(([px, py, pz], i) => {
+              const puff = new THREE.Mesh(new THREE.DodecahedronGeometry(0.068), i % 2 === 0 ? mainMat : accMat);
+              puff.position.set(px, py, pz);
+              g.add(puff);
+            });
           }
         } else if (item.slot === 'back') {
           if (item.style === 'backpack') {
@@ -1552,6 +1617,7 @@
         const neckPos = getBoneWorldPos(bones?.neck);
         const spinePos = getBoneWorldPos(bones?.spine);
         const handPos = getBoneWorldPos(bones?.rightHand);
+        const fingerPos = getBoneWorldPos(bones?.rightHandFinger);
         const topOfHeadY = headTopPos ? headTopPos.y : (modelBox ? modelBox.max.y : (headPos ? headPos.y + h * 0.14 : 1.1));
 
         slots.forEach(slot => {
@@ -1562,9 +1628,10 @@
 
           const meshGroup = this.buildAccessoryMesh(item);
 
-          // Determine target bone, world-space position, and world-space scale
+          // Determine target bone, world-space position, rotation, and scale
           let targetBone = null;
           let worldPos = null;
+          let worldRot = new THREE.Euler(0, 0, 0);
           let worldScale = 1.0;
 
           if (bones && this.usingGlb) {
@@ -1580,16 +1647,29 @@
             } else if (slot === 'neck' && (bones.neck || bones.spine) && (neckPos || spinePos)) {
               targetBone = bones.neck || bones.spine;
               const base = neckPos || spinePos;
-              worldScale = h * 0.24;
-              worldPos = new THREE.Vector3(base.x, base.y - h * 0.01, base.z + h * 0.015);
+              worldScale = h * 0.42;
+              worldPos = new THREE.Vector3(base.x, base.y - h * 0.035, base.z + h * 0.035);
             } else if (slot === 'back' && bones.spine && spinePos) {
               targetBone = bones.spine;
               worldScale = h * 0.34;
               worldPos = new THREE.Vector3(spinePos.x, spinePos.y + h * 0.02, spinePos.z - h * 0.095);
             } else if (slot === 'hand' && bones.rightHand && handPos) {
               targetBone = bones.rightHand;
-              worldScale = h * 0.28;
-              worldPos = new THREE.Vector3(handPos.x, handPos.y, handPos.z + h * 0.02);
+              worldScale = h * 0.26;
+              if (fingerPos) {
+                // Place grip right inside the palm/finger crease instead of the wrist
+                const fingerVec = new THREE.Vector3().subVectors(fingerPos, handPos);
+                worldPos = handPos.clone().addScaledVector(fingerVec, 0.9);
+                worldPos.z += h * 0.012;
+              } else {
+                worldPos = new THREE.Vector3(handPos.x, handPos.y - h * 0.035, handPos.z + h * 0.025);
+              }
+              // Angle prop naturally forward & slightly outward from the hand so it doesn't clip through the forearm
+              if (item.style === 'pompom') {
+                worldRot.set(1.35, 0, 0.15);
+              } else {
+                worldRot.set(1.12, 0.12, 0.18);
+              }
             }
           }
 
@@ -1597,7 +1677,7 @@
             // Place upright in world space first, then attach() to the bone so Three.js
             // automatically cancels out Mixamo's 0.01 armature scale and bone rotations!
             meshGroup.position.copy(worldPos);
-            meshGroup.rotation.set(0, 0, 0);
+            meshGroup.rotation.copy(worldRot);
             meshGroup.scale.setScalar(worldScale);
             this.scene.add(meshGroup);
             meshGroup.updateMatrixWorld(true);
