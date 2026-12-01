@@ -8,6 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="ChoreCritter" />
+  <link rel="manifest" href="./manifest.json" />
   <title>ChoreCritter — 3D Avatar &amp; Wardrobe</title>
 
   <!-- Tailwind CSS -->
@@ -22,11 +23,12 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 
-  <!-- Firebase v11.6.1 SDK for Real-Time Cloud Sync across Tablet & Phone -->
+  <!-- Firebase v11.6.1 SDK for Real-Time Cloud Sync & Native Push Notifications -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { getMessaging, getToken, onMessage } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-messaging.js";
 
     window.FirebaseSDK = {
       initializeApp,
@@ -37,7 +39,10 @@
       doc,
       getDoc,
       setDoc,
-      onSnapshot
+      onSnapshot,
+      getMessaging,
+      getToken,
+      onMessage
     };
     window.dispatchEvent(new Event('firebase-sdk-ready'));
   </script>
@@ -271,7 +276,7 @@
           <!-- Multi-Animation Switcher Bar (auto-appears when a .glb has multiple animations) -->
           <div id="glb-anim-bar" class="hidden flex flex-wrap items-center gap-1.5 pb-0.5"></div>
 
-          <!-- Currently Wearing Strip (Top-to-Bottom Outfit Summary) -->
+          <!-- Currently Wearing Strip -->
           <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200/80">
             <div class="flex items-center justify-between mb-2">
               <span class="text-xs font-extrabold text-slate-700">✨ Currently Wearing</span>
@@ -313,7 +318,7 @@
           <div id="kid-chores-list" class="space-y-2.5"></div>
         </div>
 
-        <!-- PANEL 2: BOUTIQUE SHOP (BONE-LOCKED ACCESSORIES, PROPS, AURAS & MOVES) -->
+        <!-- PANEL 2: BOUTIQUE SHOP -->
         <div id="kid-panel-shop" class="hidden bg-white rounded-[2rem] p-4 sm:p-5 shadow-lg border-2 border-fuchsia-100 space-y-4">
           <div class="flex items-center justify-between gap-2">
             <div>
@@ -328,7 +333,7 @@
           <!-- Shop Items Grid -->
           <div id="shop-items-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
 
-          <!-- Unlockable 3D Moves Section (shown in All view when .glb has extra animations) -->
+          <!-- Unlockable 3D Moves Section -->
           <div id="shop-moves-section" class="hidden pt-3 border-t-2 border-slate-100 space-y-2.5">
             <h4 class="font-display font-bold text-base text-slate-800 flex items-center gap-1.5">
               <span>🎬</span><span>3D Moves &amp; Animations</span>
@@ -345,7 +350,7 @@
           </div>
         </div>
 
-        <!-- PANEL 3: MY CLOSET (DRESS-UP WARDROBE) -->
+        <!-- PANEL 3: MY CLOSET -->
         <div id="kid-panel-closet" class="hidden bg-white rounded-[2rem] p-4 sm:p-5 shadow-lg border-2 border-sky-100 space-y-4">
           <div class="flex items-center justify-between gap-2">
             <div>
@@ -522,7 +527,7 @@
 
       <!-- SUBTAB 5: DEVICE ROLE, CLOUD SYNC & PHONE PUSH ALERTS -->
       <div id="ppanel-sync" class="hidden space-y-4">
-        <!-- 1. Device Role Selector (Crucial for separating Kid Tablet vs Parent Phone) -->
+        <!-- 1. Device Role Selector -->
         <div class="bg-white rounded-3xl p-5 shadow-md border-2 border-violet-200 space-y-3">
           <div class="flex items-start justify-between gap-2">
             <div>
@@ -563,12 +568,9 @@
             </button>
           </div>
 
-          <!-- GitHub Pages Firebase Config Setup (shown when hosted outside Canvas) -->
+          <!-- Custom Firebase Config Setup (hidden when default config is active) -->
           <div id="github-firebase-setup" class="hidden bg-slate-50 rounded-2xl p-4 border border-slate-200 space-y-2.5">
-            <p class="font-display font-bold text-sm text-slate-800">🔗 Connect Free Firebase for GitHub Pages</p>
-            <p class="text-xs font-bold text-slate-600 leading-relaxed">
-              To sync between your GitHub site (<code class="bg-white px-1 rounded">sambarsin.github.io</code>) on your tablet and phone: create a free project at <strong>console.firebase.google.com</strong> → enable <strong>Anonymous Auth</strong> &amp; <strong>Firestore Database</strong> → add a Web App and paste your <code class="bg-white px-1 rounded">firebaseConfig</code> JSON below (once on each device):
-            </p>
+            <p class="font-display font-bold text-sm text-slate-800">🔗 Custom Firebase Config</p>
             <textarea id="custom-firebase-config-input" rows="4" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}' class="w-full bg-white border border-slate-300 rounded-xl p-2.5 text-xs font-mono focus:outline-none focus:border-violet-400"></textarea>
             <div class="flex flex-wrap gap-2">
               <button onclick="saveCustomFirebaseConfig()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs px-4 py-2 rounded-xl">Save Firebase Config</button>
@@ -577,18 +579,57 @@
           </div>
         </div>
 
-        <!-- 3. Optional ntfy.sh Push Notifications for Phone -->
+        <!-- 3. Native ChoreCritter PWA Push Notifications (No ntfy app needed) -->
+        <div class="bg-white rounded-3xl p-5 shadow-md border-2 border-emerald-200 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="font-display font-bold text-lg text-slate-800">🔔 Native ChoreCritter Lock-Screen Push</h3>
+              <p class="text-xs font-bold text-slate-500 mt-0.5">
+                Buzzes your phone directly from the installed <strong>ChoreCritter</strong> app icon—even when the app is closed!
+              </p>
+            </div>
+            <span id="native-push-status-badge" class="bg-slate-100 text-slate-600 font-extrabold text-xs px-3 py-1 rounded-full">0 phones linked</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-extrabold text-slate-600 mb-1">1. Firebase Web Push VAPID Key</label>
+              <input id="fcm-vapid-input" type="text" placeholder="Paste Key pair from Firebase..." class="w-full bg-slate-50 border-2 border-slate-200 rounded-xl px-3 py-2 text-xs font-mono font-bold focus:outline-none focus:border-violet-400" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-extrabold text-slate-600 mb-1">2. Cloudflare Worker URL</label>
+              <input id="push-worker-input" type="url" placeholder="https://....workers.dev" class="w-full bg-slate-50 border-2 border-slate-200 rounded-xl px-3 py-2 text-xs font-mono font-bold focus:outline-none focus:border-violet-400" />
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <button onclick="saveNativePushSettings()" class="bg-slate-800 hover:bg-slate-900 active:scale-95 text-white font-display font-bold text-xs px-4 py-2.5 rounded-xl transition">
+              Save Push Settings
+            </button>
+            <button onclick="enablePushOnThisPhone()" class="bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-display font-bold text-xs px-4 py-2.5 rounded-xl shadow-sm transition">
+              📲 Enable Push on This Phone
+            </button>
+            <button onclick="testNativePushAlert()" class="bg-amber-100 hover:bg-amber-200 active:scale-95 text-amber-800 font-extrabold text-xs px-3.5 py-2.5 rounded-xl transition">
+              🧪 Test Lock-Screen Buzz
+            </button>
+            <button onclick="clearRegisteredPushTokens()" class="bg-rose-50 hover:bg-rose-100 text-rose-600 font-extrabold text-xs px-3 py-2.5 rounded-xl transition">
+              Clear Phones
+            </button>
+          </div>
+        </div>
+
+        <!-- 4. Backup ntfy.sh Push Notifications -->
         <div class="bg-white rounded-3xl p-5 shadow-md border border-slate-200 space-y-3">
           <div>
-            <h3 class="font-display font-bold text-lg text-slate-800">📲 Phone Buzz Alerts (ntfy.sh)</h3>
+            <h3 class="font-display font-bold text-base text-slate-700">📲 Backup Alert Relay (ntfy.sh)</h3>
             <p class="text-xs font-bold text-slate-500 mt-0.5">
-              Optional: Install the free <strong>ntfy</strong> app on your phone, subscribe to a secret topic name below, and your phone will buzz even when the browser is closed!
+              Optional backup: if you prefer the <strong>ntfy</strong> app or want to revert anytime, keep your topic name here.
             </p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <input id="ntfy-topic-input" type="text" placeholder="Secret topic (e.g. chorecritter-barsin-9482)" class="flex-1 min-w-[200px] bg-slate-50 border-2 border-slate-200 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-mono font-bold focus:outline-none focus:border-violet-400" />
-            <button onclick="saveNtfyTopic()" class="bg-slate-800 hover:bg-slate-900 text-white font-display font-bold text-xs px-4 py-2.5 rounded-xl transition">Save Topic</button>
-            <button onclick="testNtfyAlert()" class="bg-amber-100 hover:bg-amber-200 text-amber-800 font-extrabold text-xs px-3.5 py-2.5 rounded-xl transition">🔔 Test Buzz</button>
+            <button onclick="saveNtfyTopic()" class="bg-slate-700 hover:bg-slate-800 text-white font-display font-bold text-xs px-4 py-2.5 rounded-xl transition">Save Topic</button>
+            <button onclick="testNtfyAlert()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-xs px-3.5 py-2.5 rounded-xl transition">Test ntfy</button>
           </div>
         </div>
       </div>
@@ -603,12 +644,10 @@
           <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200 text-xs font-mono text-slate-700 space-y-1">
             <div class="font-bold text-violet-700">Example GitHub Folder Structure:</div>
             <div>index.html</div>
+            <div>manifest.json</div>
+            <div>firebase-messaging-sw.js</div>
             <div>models/mar.glb</div>
-            <div>models/leo.glb</div>
           </div>
-          <p class="text-xs font-bold text-slate-500">
-            ✨ The app automatically scales your 3D model, stands it on the pedestal, plays all built-in Mixamo/Meshy animations, and attaches 3D hats, glasses, jewelry, and extras bought from the Boutique!
-          </p>
         </div>
 
         <div class="bg-white rounded-3xl p-5 shadow-md border border-slate-200 space-y-3">
@@ -682,13 +721,15 @@
       deviceId: 'dev_' + Math.random().toString(36).slice(2, 10),
       isParentDevice: false,
       familyCode: 'BARSIN-HOME',
-      customFirebaseConfig: ''
+      customFirebaseConfig: '',
+      fcmToken: ''
     };
 
     let cloudApp = null;
     let cloudAuth = null;
     let cloudDb = null;
     let cloudUser = null;
+    let cloudMessaging = null;
     let familyDocRef = null;
     let familyUnsubscribe = null;
     let cloudConnected = false;
@@ -807,6 +848,22 @@
       }
     }
 
+    function setupForegroundMessaging(sdk) {
+      if (!sdk || !cloudApp || !sdk.getMessaging || cloudMessaging) return;
+      try {
+        cloudMessaging = sdk.getMessaging(cloudApp);
+        if (sdk.onMessage) {
+          sdk.onMessage(cloudMessaging, () => {
+            if (devicePrefs.isParentDevice) {
+              if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+              playChime('pop');
+              checkPendingApprovalsForParentPhone();
+            }
+          });
+        }
+      } catch (e) {}
+    }
+
     async function initCloudSync() {
       const sdk = await waitForFirebaseSDK();
       const firebaseConfig = resolveFirebaseConfig();
@@ -823,7 +880,6 @@
           cloudDb = sdk.getFirestore(cloudApp);
         }
 
-        // RULE 3: Authenticate FIRST and await before any Firestore queries
         if (!cloudAuth.currentUser) {
           if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
             await sdk.signInWithCustomToken(cloudAuth, __initial_auth_token);
@@ -838,6 +894,7 @@
           return;
         }
 
+        setupForegroundMessaging(sdk);
         await attachFamilyRoomListener(sdk);
       } catch (err) {
         updateSyncStatusUI(false, 'Offline / Sync Paused');
@@ -856,7 +913,6 @@
       const code = sanitizeFamilyCode(devicePrefs.familyCode);
       devicePrefs.familyCode = code;
 
-      // RULE 1: Strict Firestore path /artifacts/{appId}/public/data/{collectionName}/{docId}
       familyDocRef = sdk.doc(cloudDb, 'artifacts', APP_ID, 'public', 'data', 'families', code);
 
       try {
@@ -893,7 +949,7 @@
             renderAll();
             checkPendingApprovalsForParentPhone();
           },
-          (error) => {
+          () => {
             updateSyncStatusUI(false, 'Sync Interrupted');
           }
         );
@@ -903,7 +959,6 @@
     }
 
     function checkPendingApprovalsForParentPhone() {
-      // ONLY pop up approval banners on devices explicitly configured as Parent Phone!
       if (!devicePrefs.isParentDevice || !state || !state.requireApproval) {
         dismissNotification(false);
         return;
@@ -920,6 +975,23 @@
           }
         }
       }
+    }
+
+    async function sendNativePushAlert(kid, chore) {
+      const workerUrl = (state?.pushWorkerUrl || '').trim();
+      const tokens = Array.isArray(state?.parentPushTokens) ? state.parentPushTokens.filter(Boolean) : [];
+      if (!workerUrl || tokens.length === 0) return;
+      try {
+        await fetch(workerUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            tokens,
+            title: `ChoreCritter: ${kid.name} finished a chore!`,
+            body: `${kid.avatar} ${kid.name} completed "${chore.title}" (+${chore.points} Stars). Tap to approve!`
+          })
+        });
+      } catch (e) {}
     }
 
     async function sendNtfyPush(kid, chore) {
@@ -972,7 +1044,7 @@
       { id: 'face_star', name: 'Superstar Shades', slot: 'face', emoji: '⭐', cost: 30, color: 0xeab308, accent: 0xfef08a, style: 'star' },
       { id: 'face_visor', name: 'Cyber Visor', slot: 'face', emoji: '🥽', cost: 35, color: 0x06b6d4, accent: 0xa855f7, style: 'visor' },
 
-      // --- JEWELRY & NECKWEAR (neck -> Mixamo Neck Bone) ---
+      // --- JEWELRY & NECKWEAR (neck -> Mixamo Spine2 Bone) ---
       { id: 'neck_pearl', name: 'Pearl Necklace', slot: 'neck', emoji: '⚪', cost: 25, color: 0xf8fafc, accent: 0xf1f5f9, style: 'pearls' },
       { id: 'neck_heart', name: 'Ruby Heart Locket', slot: 'neck', emoji: '💖', cost: 30, color: 0xfacc15, accent: 0xf43f5e, style: 'pendant' },
       { id: 'neck_gold', name: 'Gold Star Chain', slot: 'neck', emoji: '🏅', cost: 35, color: 0xf59e0b, accent: 0xfef08a, style: 'pendant' },
@@ -1039,6 +1111,9 @@
       return {
         parentPin: '1234',
         requireApproval: true,
+        fcmVapidKey: '',
+        pushWorkerUrl: '',
+        parentPushTokens: [],
         ntfyTopic: '',
         kids: [
           {
@@ -1099,6 +1174,9 @@
       if (!raw || !Array.isArray(raw.kids)) return createDefaultState();
       raw.parentPin = raw.parentPin || '1234';
       if (raw.requireApproval === undefined) raw.requireApproval = true;
+      if (typeof raw.fcmVapidKey !== 'string') raw.fcmVapidKey = '';
+      if (typeof raw.pushWorkerUrl !== 'string') raw.pushWorkerUrl = '';
+      if (!Array.isArray(raw.parentPushTokens)) raw.parentPushTokens = [];
       if (typeof raw.ntfyTopic !== 'string') raw.ntfyTopic = '';
       if (!Array.isArray(raw.chores)) raw.chores = createDefaultState().chores;
       if (!Array.isArray(raw.rewards)) raw.rewards = createDefaultState().rewards;
@@ -1343,7 +1421,6 @@
           this.gltfLoader = new THREE.GLTFLoader();
         }
 
-        // Studio Runway Lighting
         const hemi = new THREE.HemisphereLight(0xffffff, 0xc4b5fd, 1.05);
         this.scene.add(hemi);
 
@@ -1355,7 +1432,6 @@
         rimLight.position.set(-3.5, 3, -3);
         this.scene.add(rimLight);
 
-        // Runway Pedestal
         const baseGroup = new THREE.Group();
         const padMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.3, metalness: 0.1 });
         const pad = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.28, 0.18, 40), padMat);
@@ -1374,7 +1450,6 @@
         baseGroup.add(ring);
         this.scene.add(baseGroup);
 
-        // Pointer drag to spin 360° & tap to pose
         const dom = this.renderer.domElement;
         const onDown = (clientX) => {
           this.isDragging = true;
@@ -1427,7 +1502,6 @@
         if (!this.gltfLoader || !url) return Promise.resolve({ gltf: null, reason: 'missing' });
         if (this.glbCache[url]) return Promise.resolve({ gltf: this.glbCache[url], reason: 'ok' });
 
-        // Skip relative .glb fetches when running inside a sandboxed blob:/data:/about: preview
         const isAbsoluteUrl = /^(https?:|blob:|data:)/i.test(url);
         const isHttpHost = window.location.protocol === 'http:' || window.location.protocol === 'https:';
         if (!isAbsoluteUrl && !isHttpHost) {
@@ -1493,7 +1567,6 @@
         const loaded = await this.loadGlb(modelUrl);
         if (token !== this.loadToken) return;
 
-        // Detach any previously bone-locked accessories from cached Mixamo skeleton
         this.clearBoneAttachments();
 
         if (this.avatarRoot) this.scene.remove(this.avatarRoot);
@@ -1516,7 +1589,6 @@
           model.scale.set(1, 1, 1);
           model.updateMatrixWorld(true);
 
-          // Auto-scale .glb to 2.25 units tall and stand on pedestal (y = -1.09)
           const box = new THREE.Box3().setFromObject(model);
           const size = new THREE.Vector3();
           box.getSize(size);
@@ -1551,7 +1623,6 @@
             }
             this.idleActionIndex = idleIdx >= 0 ? idleIdx : 0;
             this.playAnimationByIndex(this.idleActionIndex);
-            // Evaluate pose immediately so bone world transforms are exact before attaching accessories
             this.mixer.update(0);
           } else {
             renderGlbAnimationControls([], -1, 0);
@@ -1560,7 +1631,6 @@
           this.avatarRoot.rotation.set(0, 0, 0);
           this.avatarRoot.updateMatrixWorld(true);
 
-          // Lock 3D accessories directly onto Mixamo skeleton bones using world-space attach()
           const finalBox = new THREE.Box3().setFromObject(model);
           const h = Math.max(finalBox.max.y - finalBox.min.y, 0.5);
           const fallbackAnchors = {
@@ -1581,15 +1651,12 @@
           this.attach3DAccessories(this.avatarRoot, kid.equipped, built.anchors, null, null, kid.fitOffsets);
         }
 
-        // Attach glowing 3D Runway Aura if equipped
         this.attach3DAura(kid.equipped?.aura);
 
-        // Refresh shop panel if currently viewing Moves tab so loaded clips appear
         if (activeKidTab === 'shop') {
           renderShopPanel(kid);
         }
 
-        // Toggle .GLB badge vs hint pill
         const badge = document.getElementById('glb-loaded-badge');
         if (badge) badge.classList.toggle('hidden', !this.usingGlb);
         if (hint) {
@@ -1653,7 +1720,6 @@
           return null;
         };
 
-        // Match standard Mixamo, Meshy, Blender & humanoid bone names (e.g. mixamorigHead, mixamorig:Head, Head)
         bones.head = pick([
           /head$/i,
           /mixamorig.*head$/i,
@@ -1717,7 +1783,6 @@
         const eyeMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.2 });
         const blushMat = new THREE.MeshStandardMaterial({ color: 0xf9a8d4, roughness: 0.5 });
 
-        // Legs & Shoes (standing on pedestal y = -1.09)
         [-0.14, 0.14].forEach(x => {
           const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.075, 0.72, 16), pantsMat);
           leg.position.set(x, -0.66, 0);
@@ -1729,17 +1794,14 @@
           group.add(shoe);
         });
 
-        // Torso
         const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.22, 0.68, 20), shirtMat);
         torso.position.y = -0.02;
         group.add(torso);
 
-        // Neck
         const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.09, 0.14, 14), skinMat);
         neck.position.y = 0.36;
         group.add(neck);
 
-        // Arms (pivoted at shoulder)
         const leftArm = new THREE.Group();
         leftArm.position.set(-0.3, 0.26, 0);
         const lArmMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.055, 0.56, 14), shirtMat);
@@ -1758,14 +1820,12 @@
         rightArm.add(rArmMesh, rHand);
         group.add(rightArm);
 
-        // Head Group
         const headGroup = new THREE.Group();
         headGroup.position.set(0, 0.66, 0);
 
         const headMesh = new THREE.Mesh(new THREE.SphereGeometry(0.28, 24, 24), skinMat);
         headGroup.add(headMesh);
 
-        // Hair cap & side locks
         const hairCap = new THREE.Mesh(new THREE.SphereGeometry(0.295, 24, 24, 0, Math.PI * 2, 0, Math.PI * 0.58), hairMat);
         hairCap.rotation.x = -0.22;
         hairCap.position.y = 0.02;
@@ -1776,7 +1836,6 @@
         hairBack.position.set(0, -0.04, -0.1);
         headGroup.add(hairBack);
 
-        // Eyes & Blush
         [-0.095, 0.095].forEach(x => {
           const eye = new THREE.Mesh(new THREE.SphereGeometry(0.032, 12, 12), eyeMat);
           eye.position.set(x, 0.02, 0.255);
@@ -1788,7 +1847,6 @@
           headGroup.add(blush);
         });
 
-        // Smile
         const smile = new THREE.Mesh(
           new THREE.TorusGeometry(0.055, 0.012, 8, 16, Math.PI),
           new THREE.MeshBasicMaterial({ color: 0x9f1239 })
@@ -1917,9 +1975,8 @@
           } else if (item.style === 'pearls' || item.style === 'rainbow') {
             const beadCount = 15;
             const rainbowColors = [0xef4444, 0xf97316, 0xfacc15, 0x22c55e, 0x3b82f6, 0xa855f7, 0xec4899];
-            // Front-draped crescent necklace so every bead sits clearly outside clothes/collar
             for (let i = 0; i < beadCount; i++) {
-              const t = (i / (beadCount - 1)) * 2 - 1; // -1 to +1 across chest
+              const t = (i / (beadCount - 1)) * 2 - 1;
               const ang = t * Math.PI * 0.72;
               const beadMat = item.style === 'rainbow'
                 ? new THREE.MeshStandardMaterial({ color: rainbowColors[i % rainbowColors.length], emissive: rainbowColors[i % rainbowColors.length], emissiveIntensity: 0.2, roughness: 0.25, metalness: 0.2 })
@@ -1940,7 +1997,6 @@
             g.add(chain, charm);
           }
         } else if (item.slot === 'hand') {
-          // Grip origin is y = 0 (center of palm); +Y extends out the thumb/index side of the fist
           if (item.style === 'wand') {
             const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.022, 0.44, 12), mainMat);
             stick.position.y = 0.14;
@@ -2056,7 +2112,6 @@
         const slots = ['head', 'face', 'neck', 'hand', 'back'];
         const h = modelBox ? Math.max(modelBox.max.y - modelBox.min.y, 0.5) : 2.25;
 
-        // Pre-compute world-space bone positions (avatarRoot is upright at rotY = 0)
         const getBoneWorldPos = (bone) => {
           if (!bone) return null;
           bone.updateWorldMatrix(true, false);
@@ -2082,7 +2137,6 @@
           const meshGroup = this.buildAccessoryMesh(item);
           const adj = (fitOffsets && fitOffsets[slot]) || { y: 0, z: 0, s: 1, rx: 0 };
 
-          // Determine target bone, world-space position, orientation, and scale
           let targetBone = null;
           let worldPos = null;
           let worldQuat = new THREE.Quaternion();
@@ -2099,7 +2153,6 @@
               const eyeY = headPos.y + Math.max(topOfHeadY - headPos.y, h * 0.1) * 0.44;
               worldPos = new THREE.Vector3(headPos.x, eyeY, headPos.z + h * 0.078);
             } else if (slot === 'neck' && (bones.spine || bones.neck) && (spinePos || neckPos)) {
-              // Attach jewelry to upper-chest (Spine2) so it drapes visibly outside clothes & collar
               targetBone = bones.spine || bones.neck;
               const upperY = (spinePos && headPos)
                 ? THREE.MathUtils.lerp(spinePos.y, headPos.y, 0.56)
@@ -2118,10 +2171,6 @@
               const knucklePos = middlePos || indexPos;
 
               if (indexPos && pinkyPos && knucklePos) {
-                // Anatomical fist-grip basis:
-                // gripUp (prop +Y) = pinky -> index (runs straight through a closed fist!)
-                // handFwd = wrist -> middle knuckle
-                // palmNormal = cross(gripUp, handFwd) points into the palm of the right hand
                 const gripUp = new THREE.Vector3().subVectors(indexPos, pinkyPos).normalize();
                 const handFwd = new THREE.Vector3().subVectors(knucklePos, handPos).normalize();
                 const palmNormal = new THREE.Vector3().crossVectors(gripUp, handFwd).normalize();
@@ -2131,7 +2180,6 @@
                 worldQuat.setFromRotationMatrix(basis);
 
                 const fingerSpan = handPos.distanceTo(knucklePos);
-                // Seat handle right in the palm/finger curl
                 worldPos = knucklePos.clone()
                   .addScaledVector(handFwd, fingerSpan * 0.22)
                   .addScaledVector(palmNormal, fingerSpan * 0.42);
@@ -2147,7 +2195,6 @@
           }
 
           if (targetBone && worldPos) {
-            // Apply optional user Fit Adjuster nudges
             worldPos.y += Number(adj.y || 0);
             worldPos.z += Number(adj.z || 0);
             worldScale *= Number(adj.s || 1);
@@ -2156,8 +2203,6 @@
               worldQuat.multiply(tiltQ);
             }
 
-            // Place in world space first, then attach() to the bone so Three.js
-            // automatically cancels out Mixamo's 0.01 armature scale and bone rotations!
             meshGroup.position.copy(worldPos);
             meshGroup.quaternion.copy(worldQuat);
             meshGroup.scale.setScalar(worldScale);
@@ -2299,7 +2344,6 @@
           this.currentRotY += (this.targetRotY - this.currentRotY) * 0.12;
           this.avatarRoot.rotation.y = this.currentRotY;
 
-          // Subtle fallback humanoid idle animation
           if (!this.usingGlb && this.animParts.leftArm && this.animParts.rightArm) {
             const wave = this.poseTimer > 0 ? Math.sin(this.poseTimer * Math.PI) * 1.6 : Math.sin(t * 2.2) * 0.05;
             this.animParts.rightArm.rotation.z = 0.14 + wave;
@@ -2310,7 +2354,6 @@
           }
         }
 
-        // Animate 3D Runway Aura
         if (this.auraGroup) {
           this.auraGroup.rotation.y = t * (this.auraStyle === 'galaxy' ? 0.8 : 0.45);
           if (this.auraStyle === 'stars' || this.auraStyle === 'hearts' || this.auraStyle === 'fireflies') {
@@ -2323,7 +2366,6 @@
           }
         }
 
-        // Update 3D sparkle burst particles
         for (let i = this.burstParticles.length - 1; i >= 0; i--) {
           const p = this.burstParticles[i];
           p.position.x += p.userData.vx;
@@ -2431,11 +2473,9 @@
       document.getElementById('kid-stars-count').textContent = kid.stars;
       document.getElementById('avatar-stage-title').textContent = `${kid.name}'s 3D Look`;
 
-      // Update 3D Avatar Stage
       mainAvatarStage.setKidAvatar(kid);
       setTimeout(() => mainAvatarStage.resize(), 40);
 
-      // Render Currently Wearing Chips
       const wearingEl = document.getElementById('currently-wearing-chips');
       const wornItems = Object.values(kid.equipped || {}).filter(Boolean).map(id => WARDROBE_BY_ID[id]).filter(Boolean);
       if (wornItems.length === 0) {
@@ -2450,7 +2490,6 @@
         `).join('');
       }
 
-      // Tabs Styling
       ['chores', 'shop', 'closet'].forEach(tab => {
         const btn = document.getElementById(`tab-btn-${tab}`);
         const panel = document.getElementById(`kid-panel-${tab}`);
@@ -2577,7 +2616,6 @@
       const movesGrid = document.getElementById('shop-moves-grid');
       const movesCardsHtml = buildUnlockableMovesHtml(kid);
 
-      // Special "Moves" Category for Unlockable 3D .GLB Animations
       if (activeShopCategory === 'moves') {
         movesSection.classList.add('hidden');
         if (!movesCardsHtml) {
@@ -2631,7 +2669,6 @@
         `;
       }).join('');
 
-      // Show Unlockable 3D Moves in the "All" view whenever the .glb has animations
       if (activeShopCategory === 'all' && movesCardsHtml) {
         movesSection.classList.remove('hidden');
         movesGrid.innerHTML = movesCardsHtml;
@@ -2639,7 +2676,6 @@
         movesSection.classList.add('hidden');
       }
 
-      // Real-Life Rewards
       const rewardsSection = document.getElementById('shop-rewards-section');
       rewardsSection.classList.toggle('hidden', activeShopCategory !== 'all');
       const rGrid = document.getElementById('shop-rewards-grid');
@@ -2667,7 +2703,6 @@
 
       const grid = document.getElementById('closet-items-grid');
 
-      // Show unlocked 3D Moves when viewing the Moves category in My Closet
       if (activeClosetCategory === 'moves') {
         const clips = mainAvatarStage.clipNames || [];
         const idleIdx = mainAvatarStage.idleActionIndex;
@@ -2921,6 +2956,7 @@
         dismissedPendingKeys.delete(`${kid.id}:${chore.id}`);
         persistFamilyState(true);
         playChime('pop');
+        sendNativePushAlert(kid, chore);
         sendNtfyPush(kid, chore);
 
         if (devicePrefs.isParentDevice) {
@@ -3051,7 +3087,7 @@
     };
 
     // =========================================================================
-    // 8. PARENT CONTROLS & PIN LOGIC
+    // 8. PARENT CONTROLS, PIN & NATIVE PUSH SETUP
     // =========================================================================
     window.openParentAccess = () => {
       enteredPin = '';
@@ -3128,6 +3164,7 @@
       if (toggle) toggle.checked = !!state.requireApproval;
 
       renderSyncPanel();
+
       const pending = [];
       state.chores.forEach(c => {
         state.kids.forEach(k => {
@@ -3157,7 +3194,6 @@
         `).join('');
       }
 
-      // 2. Kids & 3D .GLB Avatars
       const kidsList = document.getElementById('parent-kids-list');
       kidsList.innerHTML = state.kids.map(kid => `
         <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2.5">
@@ -3182,7 +3218,6 @@
         </div>
       `).join('');
 
-      // 3. Chores List
       document.getElementById('parent-chores-list').innerHTML = state.chores.map(c => `
         <div class="bg-slate-50 border border-slate-200 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2">
           <span class="font-bold text-sm text-slate-700">${c.emoji} ${c.title} <strong class="text-amber-600">(+${c.points} ⭐)</strong></span>
@@ -3190,7 +3225,6 @@
         </div>
       `).join('');
 
-      // 4. Rewards List
       document.getElementById('parent-rewards-list').innerHTML = state.rewards.map(r => `
         <div class="bg-slate-50 border border-slate-200 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2">
           <span class="font-bold text-sm text-slate-700">${r.emoji} ${r.title} <strong class="text-fuchsia-600">(⭐ ${r.cost})</strong></span>
@@ -3396,6 +3430,28 @@
         codeInput.value = devicePrefs.familyCode || 'BARSIN-HOME';
       }
 
+      const vapidInput = document.getElementById('fcm-vapid-input');
+      if (vapidInput && document.activeElement !== vapidInput) {
+        vapidInput.value = state.fcmVapidKey || '';
+      }
+
+      const workerInput = document.getElementById('push-worker-input');
+      if (workerInput && document.activeElement !== workerInput) {
+        workerInput.value = state.pushWorkerUrl || '';
+      }
+
+      const pushBadge = document.getElementById('native-push-status-badge');
+      if (pushBadge) {
+        const count = Array.isArray(state.parentPushTokens) ? state.parentPushTokens.length : 0;
+        const thisPhoneActive = count > 0 && !!devicePrefs.fcmToken && state.parentPushTokens.includes(devicePrefs.fcmToken);
+        pushBadge.textContent = thisPhoneActive
+          ? `✅ This Phone Linked (${count} total)`
+          : `${count} phone${count === 1 ? '' : 's'} linked`;
+        pushBadge.className = thisPhoneActive
+          ? 'bg-emerald-100 text-emerald-800 font-extrabold text-xs px-3 py-1 rounded-full'
+          : 'bg-slate-100 text-slate-600 font-extrabold text-xs px-3 py-1 rounded-full';
+      }
+
       const ntfyInput = document.getElementById('ntfy-topic-input');
       if (ntfyInput && document.activeElement !== ntfyInput) {
         ntfyInput.value = state.ntfyTopic || '';
@@ -3405,10 +3461,6 @@
       const hasInjectedConfig = (typeof __firebase_config !== 'undefined' && !!__firebase_config) || !!DEFAULT_FIREBASE_CONFIG;
       if (ghSetup) {
         ghSetup.classList.toggle('hidden', hasInjectedConfig);
-        const cfgInput = document.getElementById('custom-firebase-config-input');
-        if (cfgInput && document.activeElement !== cfgInput && devicePrefs.customFirebaseConfig) {
-          cfgInput.value = devicePrefs.customFirebaseConfig;
-        }
       }
     }
 
@@ -3439,6 +3491,119 @@
         await initCloudSync();
         showToast(`Saved Family Room: ${devicePrefs.familyCode}`);
       }
+    };
+
+    window.saveNativePushSettings = () => {
+      const vapidInput = document.getElementById('fcm-vapid-input');
+      const workerInput = document.getElementById('push-worker-input');
+      if (!vapidInput || !workerInput) return;
+      state.fcmVapidKey = vapidInput.value.trim();
+      state.pushWorkerUrl = workerInput.value.trim();
+      persistFamilyState(true);
+      playChime('pop');
+      showToast('🔔 Saved Push Settings! Now tap "Enable Push on This Phone".');
+    };
+
+    window.enablePushOnThisPhone = async () => {
+      const vapidKey = (document.getElementById('fcm-vapid-input')?.value || state.fcmVapidKey || '').trim();
+      const workerUrl = (document.getElementById('push-worker-input')?.value || state.pushWorkerUrl || '').trim();
+
+      if (!vapidKey || !workerUrl) {
+        showToast('Paste both the VAPID Key and Cloudflare Worker URL first!');
+        return;
+      }
+
+      state.fcmVapidKey = vapidKey;
+      state.pushWorkerUrl = workerUrl;
+
+      if (!('Notification' in window) || !('serviceWorker' in navigator)) {
+        showToast('Install ChoreCritter to your Home Screen first to enable push!');
+        return;
+      }
+
+      try {
+        const permission = await Notification.requestPermission();
+        if (permission !== 'granted') {
+          showToast('❌ Notification permission was blocked in browser settings.');
+          return;
+        }
+
+        const sdk = window.FirebaseSDK;
+        if (!sdk || !cloudApp || !sdk.getMessaging || !sdk.getToken) {
+          showToast('Waiting for Firebase connection — try again in 2 seconds.');
+          return;
+        }
+
+        setupForegroundMessaging(sdk);
+        if (!cloudMessaging) {
+          showToast('Push messaging not supported in this browser view. Open installed Home Screen app!');
+          return;
+        }
+
+        const swReg = await navigator.serviceWorker.register('./firebase-messaging-sw.js');
+        await navigator.serviceWorker.ready;
+
+        const token = await sdk.getToken(cloudMessaging, {
+          vapidKey,
+          serviceWorkerRegistration: swReg
+        });
+
+        if (!token) {
+          showToast('Could not generate push token — double-check your VAPID Key.');
+          return;
+        }
+
+        devicePrefs.fcmToken = token;
+        devicePrefs.isParentDevice = true;
+        await saveDevicePrefs();
+
+        if (!Array.isArray(state.parentPushTokens)) state.parentPushTokens = [];
+        if (!state.parentPushTokens.includes(token)) {
+          state.parentPushTokens.push(token);
+        }
+
+        persistFamilyState(true);
+        updateSyncStatusUI(cloudConnected);
+        playChime('success');
+        showToast('📲 Native ChoreCritter Push enabled on this phone!');
+      } catch (err) {
+        showToast('Push setup error: make sure firebase-messaging-sw.js is on GitHub.');
+      }
+    };
+
+    window.testNativePushAlert = async () => {
+      const workerUrl = (document.getElementById('push-worker-input')?.value || state.pushWorkerUrl || '').trim();
+      const tokens = Array.isArray(state.parentPushTokens) ? state.parentPushTokens.filter(Boolean) : [];
+      if (!workerUrl || tokens.length === 0) {
+        showToast('Tap "Enable Push on This Phone" first!');
+        return;
+      }
+      try {
+        const res = await fetch(workerUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            tokens,
+            title: 'ChoreCritter Test Buzz!',
+            body: 'Lock-screen alerts from ChoreCritter are working! ✨'
+          })
+        });
+        if (res.ok) {
+          showToast('🧪 Sent lock-screen buzz! Lock your phone to see it.');
+        } else {
+          showToast('Worker returned an error — check your Service Account JSON in Cloudflare.');
+        }
+      } catch (e) {
+        showToast('Could not reach Cloudflare Worker URL.');
+      }
+    };
+
+    window.clearRegisteredPushTokens = async () => {
+      state.parentPushTokens = [];
+      devicePrefs.fcmToken = '';
+      await saveDevicePrefs();
+      persistFamilyState(true);
+      showToast('Cleared linked push phones');
     };
 
     window.saveCustomFirebaseConfig = async () => {
@@ -3474,7 +3639,7 @@
       if (!input) return;
       state.ntfyTopic = input.value.trim();
       persistFamilyState(true);
-      showToast(state.ntfyTopic ? `📲 Saved ntfy topic: ${state.ntfyTopic}` : 'Phone buzz alerts cleared');
+      showToast(state.ntfyTopic ? `📲 Saved backup ntfy topic: ${state.ntfyTopic}` : 'Backup ntfy topic cleared');
     };
 
     window.testNtfyAlert = async () => {
@@ -3496,7 +3661,7 @@
           },
           body: 'Your phone is connected to ChoreCritter chore alerts!'
         });
-        showToast('🔔 Sent test buzz to your phone!');
+        showToast('🔔 Sent test ntfy buzz!');
       } catch (e) {
         showToast('Could not reach ntfy.sh — check connection');
       }
