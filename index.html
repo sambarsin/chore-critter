@@ -22,6 +22,26 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 
+  <!-- Firebase v11.6.1 SDK for Real-Time Cloud Sync across Tablet & Phone -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    window.FirebaseSDK = {
+      initializeApp,
+      getAuth,
+      signInAnonymously,
+      signInWithCustomToken,
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      onSnapshot
+    };
+    window.dispatchEvent(new Event('firebase-sdk-ready'));
+  </script>
+
   <style>
     body {
       font-family: 'Inter', sans-serif;
@@ -70,15 +90,15 @@
   <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
 
   <!-- Toast Notification -->
-  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-900/95 text-white font-bold text-xs sm:text-sm px-5 py-3 rounded-2xl shadow-2xl border border-white/15 text-center max-w-[90vw] transition-all"></div>
+  <div id="toast-msg" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-slate-900/95 text-white font-display font-bold text-xs sm:text-sm px-5 py-3 rounded-2xl shadow-2xl border border-white/15 text-center max-w-[92vw] animate-pop"></div>
 
-  <!-- Simulated Parent Phone Approval Notification Banner -->
+  <!-- Simulated Parent Phone Approval Notification Banner (Only shown on Parent Phone devices) -->
   <div id="android-notif" class="hidden fixed top-3 left-1/2 -translate-x-1/2 z-50 w-[94%] max-w-md bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl border-2 border-violet-300 p-3.5 animate-pop">
     <div class="flex items-start gap-3">
       <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-violet-500 to-fuchsia-500 flex items-center justify-center text-white text-xl shadow shrink-0">🔔</div>
       <div class="min-w-0 flex-1">
         <div class="flex items-center justify-between gap-2">
-          <span class="text-[10px] font-extrabold uppercase tracking-wider text-violet-600">Parent Approval Needed</span>
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-violet-600">Parent Phone · Approval Needed</span>
           <button onclick="dismissNotification()" class="text-slate-400 hover:text-slate-600 text-xs font-extrabold px-1">✕</button>
         </div>
         <p id="notif-title" class="font-display font-bold text-sm text-slate-800 leading-tight mt-0.5"></p>
@@ -111,8 +131,9 @@
               ChoreCritter
             </h1>
             <div class="flex items-center gap-1.5 mt-0.5">
-              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-              <span id="sync-status-text" class="text-[10px] font-extrabold text-slate-500">Saved on Device</span>
+              <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+              <span id="sync-status-text" class="text-[10px] font-extrabold text-slate-500">Connecting Sync...</span>
+              <span id="device-role-pill" class="hidden sm:inline-block bg-slate-100 text-slate-600 font-extrabold text-[9px] px-2 py-0.5 rounded-full">🧒 Kid Tablet</span>
             </div>
           </div>
         </div>
@@ -121,9 +142,10 @@
           <button onclick="toggleFullscreen()" title="Toggle Fullscreen" class="w-10 h-10 rounded-2xl bg-slate-100 hover:bg-slate-200 active:scale-95 flex items-center justify-center text-slate-700 font-bold text-lg transition">
             ⛶
           </button>
-          <button onclick="openParentAccess()" class="bg-slate-800 hover:bg-slate-900 active:scale-95 text-white font-display font-bold text-xs sm:text-sm px-4 py-2.5 rounded-2xl shadow flex items-center gap-1.5 transition">
+          <button onclick="openParentAccess()" class="relative bg-slate-800 hover:bg-slate-900 active:scale-95 text-white font-display font-bold text-xs sm:text-sm px-4 py-2.5 rounded-2xl shadow flex items-center gap-1.5 transition">
             <span>🔒</span>
             <span>Parent Mode</span>
+            <span id="header-pending-dot" class="hidden bg-rose-500 text-white text-[10px] font-extrabold px-1.5 py-0.2 rounded-full">0</span>
           </button>
         </div>
       </div>
@@ -170,8 +192,9 @@
             <span class="text-base">⭐</span>
             <span id="kid-stars-count" class="font-display font-bold text-lg text-amber-700">0</span>
           </div>
-          <button onclick="openParentAccess()" title="Parent Mode" class="w-10 h-10 rounded-2xl bg-slate-800 hover:bg-slate-900 active:scale-95 text-white flex items-center justify-center text-sm shadow transition">
+          <button onclick="openParentAccess()" title="Parent Mode" class="relative w-10 h-10 rounded-2xl bg-slate-800 hover:bg-slate-900 active:scale-95 text-white flex items-center justify-center text-sm shadow transition">
             🔒
+            <span id="kid-header-pending-dot" class="hidden absolute -top-1 -right-1 bg-rose-500 text-white text-[9px] font-extrabold w-4 h-4 rounded-full flex items-center justify-center">0</span>
           </button>
         </div>
       </div>
@@ -374,6 +397,9 @@
         <button id="ptab-rewards" onclick="switchParentTab('rewards')" class="px-4 py-2.5 rounded-2xl font-display font-bold text-xs sm:text-sm whitespace-nowrap transition">
           🎁 Rewards
         </button>
+        <button id="ptab-sync" onclick="switchParentTab('sync')" class="px-4 py-2.5 rounded-2xl font-display font-bold text-xs sm:text-sm whitespace-nowrap transition">
+          📱 Sync &amp; Alerts
+        </button>
         <button id="ptab-settings" onclick="switchParentTab('settings')" class="px-4 py-2.5 rounded-2xl font-display font-bold text-xs sm:text-sm whitespace-nowrap transition">
           🧊 .GLB Guide &amp; PIN
         </button>
@@ -490,7 +516,80 @@
         </div>
       </div>
 
-      <!-- SUBTAB 5: 3D .GLB AVATAR GUIDE & PIN SETTINGS -->
+      <!-- SUBTAB 5: DEVICE ROLE, CLOUD SYNC & PHONE PUSH ALERTS -->
+      <div id="ppanel-sync" class="hidden space-y-4">
+        <!-- 1. Device Role Selector (Crucial for separating Kid Tablet vs Parent Phone) -->
+        <div class="bg-white rounded-3xl p-5 shadow-md border-2 border-violet-200 space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h3 class="font-display font-bold text-lg text-slate-800">📱 This Device's Role</h3>
+              <p class="text-xs font-bold text-slate-500 mt-0.5">
+                Set your <strong>phone</strong> to <em>Parent Phone</em> so approval banners pop up only on your phone—never on the kids' Android tablet!
+              </p>
+            </div>
+            <span id="sync-panel-role-badge" class="bg-violet-100 text-violet-800 font-extrabold text-xs px-3 py-1 rounded-full shrink-0">🧒 Kid Tablet</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button id="role-btn-kid" onclick="setDeviceRole(false)" class="p-3.5 rounded-2xl border-2 text-left transition">
+              <div class="font-display font-bold text-sm">🧒 Kids' Android Tablet</div>
+              <p class="text-[11px] font-bold opacity-80 mt-0.5">Hides approval popups. Sends finished chores to Parent's phone.</p>
+            </button>
+            <button id="role-btn-parent" onclick="setDeviceRole(true)" class="p-3.5 rounded-2xl border-2 text-left transition">
+              <div class="font-display font-bold text-sm">📱 Parent's Phone</div>
+              <p class="text-[11px] font-bold opacity-80 mt-0.5">Shows instant approval popups when kids finish chores.</p>
+            </button>
+          </div>
+        </div>
+
+        <!-- 2. Family Sync Room & Cloud Status -->
+        <div class="bg-white rounded-3xl p-5 shadow-md border border-slate-200 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="font-display font-bold text-lg text-slate-800">☁️ Real-Time Cloud Sync</h3>
+              <p id="cloud-sync-detail" class="text-xs font-bold text-slate-500 mt-0.5">Use the exact same Family Sync Code on both the kids' tablet and your phone.</p>
+            </div>
+            <span id="cloud-badge-status" class="bg-amber-100 text-amber-800 font-extrabold text-xs px-3 py-1 rounded-full">Connecting...</span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="family-code-input" type="text" placeholder="Family Sync Code (e.g. BARSIN-HOME)" class="flex-1 min-w-[180px] bg-slate-50 border-2 border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-mono font-bold uppercase focus:outline-none focus:border-violet-400" />
+            <button onclick="saveFamilySyncCode()" class="bg-violet-600 hover:bg-violet-700 active:scale-95 text-white font-display font-bold text-xs sm:text-sm px-5 py-2.5 rounded-xl shadow transition">
+              Connect Room
+            </button>
+          </div>
+
+          <!-- GitHub Pages Firebase Config Setup (shown when hosted outside Canvas) -->
+          <div id="github-firebase-setup" class="hidden bg-slate-50 rounded-2xl p-4 border border-slate-200 space-y-2.5">
+            <p class="font-display font-bold text-sm text-slate-800">🔗 Connect Free Firebase for GitHub Pages</p>
+            <p class="text-xs font-bold text-slate-600 leading-relaxed">
+              To sync between your GitHub site (<code class="bg-white px-1 rounded">sambarsin.github.io</code>) on your tablet and phone: create a free project at <strong>console.firebase.google.com</strong> → enable <strong>Anonymous Auth</strong> &amp; <strong>Firestore Database</strong> → add a Web App and paste your <code class="bg-white px-1 rounded">firebaseConfig</code> JSON below (once on each device):
+            </p>
+            <textarea id="custom-firebase-config-input" rows="4" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}' class="w-full bg-white border border-slate-300 rounded-xl p-2.5 text-xs font-mono focus:outline-none focus:border-violet-400"></textarea>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="saveCustomFirebaseConfig()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs px-4 py-2 rounded-xl">Save Firebase Config</button>
+              <button onclick="clearCustomFirebaseConfig()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-extrabold text-xs px-3 py-2 rounded-xl">Clear</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Optional ntfy.sh Push Notifications for Phone -->
+        <div class="bg-white rounded-3xl p-5 shadow-md border border-slate-200 space-y-3">
+          <div>
+            <h3 class="font-display font-bold text-lg text-slate-800">📲 Phone Buzz Alerts (ntfy.sh)</h3>
+            <p class="text-xs font-bold text-slate-500 mt-0.5">
+              Optional: Install the free <strong>ntfy</strong> app on your phone, subscribe to a secret topic name below, and your phone will buzz even when the browser is closed!
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="ntfy-topic-input" type="text" placeholder="Secret topic (e.g. chorecritter-barsin-9482)" class="flex-1 min-w-[200px] bg-slate-50 border-2 border-slate-200 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-mono font-bold focus:outline-none focus:border-violet-400" />
+            <button onclick="saveNtfyTopic()" class="bg-slate-800 hover:bg-slate-900 text-white font-display font-bold text-xs px-4 py-2.5 rounded-xl transition">Save Topic</button>
+            <button onclick="testNtfyAlert()" class="bg-amber-100 hover:bg-amber-200 text-amber-800 font-extrabold text-xs px-3.5 py-2.5 rounded-xl transition">🔔 Test Buzz</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUBTAB 6: 3D .GLB AVATAR GUIDE & PIN SETTINGS -->
       <div id="ppanel-settings" class="hidden space-y-4">
         <div class="bg-white rounded-3xl p-5 shadow-md border border-violet-200 space-y-3">
           <h3 class="font-display font-bold text-lg text-slate-800">🧊 Custom 3D .GLB User Avatars</h3>
@@ -560,6 +659,273 @@
   <!-- ========================================================================= -->
   <script>
     // =========================================================================
+    // 1. DEVICE PREFERENCES (INDEXEDDB — NO LOCALSTORAGE) & CLOUD SYNC STATE
+    // =========================================================================
+    const APP_ID = typeof __app_id !== 'undefined' ? __app_id : 'chore-critter-family';
+    const DEVICE_DB_NAME = 'ChoreCritterDeviceDB';
+    const DEVICE_STORE = 'prefs';
+
+    let devicePrefs = {
+      deviceId: 'dev_' + Math.random().toString(36).slice(2, 10),
+      isParentDevice: false,
+      familyCode: 'BARSIN-HOME',
+      customFirebaseConfig: ''
+    };
+
+    let cloudApp = null;
+    let cloudAuth = null;
+    let cloudDb = null;
+    let cloudUser = null;
+    let familyDocRef = null;
+    let familyUnsubscribe = null;
+    let cloudConnected = false;
+    let lastSyncedTimestamp = 0;
+    let dismissedPendingKeys = new Set();
+
+    function openDevicePrefsDB() {
+      return new Promise((resolve, reject) => {
+        if (typeof indexedDB === 'undefined') {
+          reject(new Error('No IndexedDB'));
+          return;
+        }
+        const req = indexedDB.open(DEVICE_DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(DEVICE_STORE)) {
+            db.createObjectStore(DEVICE_STORE);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function loadDevicePrefs() {
+      try {
+        const db = await openDevicePrefsDB();
+        await new Promise((resolve) => {
+          const tx = db.transaction(DEVICE_STORE, 'readonly');
+          const store = tx.objectStore(DEVICE_STORE);
+          const getReq = store.get('settings');
+          getReq.onsuccess = () => {
+            if (getReq.result && typeof getReq.result === 'object') {
+              devicePrefs = { ...devicePrefs, ...getReq.result };
+            }
+            resolve();
+          };
+          getReq.onerror = () => resolve();
+        });
+      } catch (e) {}
+    }
+
+    async function saveDevicePrefs() {
+      try {
+        const db = await openDevicePrefsDB();
+        await new Promise((resolve) => {
+          const tx = db.transaction(DEVICE_STORE, 'readwrite');
+          const store = tx.objectStore(DEVICE_STORE);
+          store.put(devicePrefs, 'settings');
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        });
+      } catch (e) {}
+    }
+
+    function sanitizeFamilyCode(code) {
+      const clean = (code || '').toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 32);
+      return clean || 'BARSIN-HOME';
+    }
+
+    function waitForFirebaseSDK() {
+      return new Promise((resolve) => {
+        if (window.FirebaseSDK) {
+          resolve(window.FirebaseSDK);
+          return;
+        }
+        const timer = setTimeout(() => resolve(window.FirebaseSDK || null), 4000);
+        window.addEventListener('firebase-sdk-ready', () => {
+          clearTimeout(timer);
+          resolve(window.FirebaseSDK || null);
+        }, { once: true });
+      });
+    }
+
+    function resolveFirebaseConfig() {
+      if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+        try {
+          return typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
+        } catch (e) {}
+      }
+      if (devicePrefs.customFirebaseConfig) {
+        try {
+          const parsed = JSON.parse(devicePrefs.customFirebaseConfig);
+          if (parsed && parsed.apiKey && parsed.projectId) return parsed;
+        } catch (e) {}
+      }
+      return null;
+    }
+
+    function updateSyncStatusUI(connected, labelText) {
+      cloudConnected = connected;
+      const dot = document.getElementById('sync-status-dot');
+      const txt = document.getElementById('sync-status-text');
+      const pill = document.getElementById('device-role-pill');
+      const badge = document.getElementById('cloud-badge-status');
+
+      if (dot) {
+        dot.className = connected
+          ? 'w-2 h-2 rounded-full bg-emerald-500'
+          : 'w-2 h-2 rounded-full bg-amber-400';
+      }
+      if (txt) {
+        txt.textContent = labelText || (connected ? `Synced · ${devicePrefs.familyCode}` : 'In-Memory Mode');
+      }
+      if (pill) {
+        pill.textContent = devicePrefs.isParentDevice ? '📱 Parent Phone' : '🧒 Kid Tablet';
+        pill.className = devicePrefs.isParentDevice
+          ? 'hidden sm:inline-block bg-violet-100 text-violet-800 font-extrabold text-[9px] px-2 py-0.5 rounded-full'
+          : 'hidden sm:inline-block bg-slate-100 text-slate-600 font-extrabold text-[9px] px-2 py-0.5 rounded-full';
+      }
+      if (badge) {
+        badge.textContent = connected ? `✅ Synced (${devicePrefs.familyCode})` : '⚠️ Local Session Only';
+        badge.className = connected
+          ? 'bg-emerald-100 text-emerald-800 font-extrabold text-xs px-3 py-1 rounded-full'
+          : 'bg-amber-100 text-amber-800 font-extrabold text-xs px-3 py-1 rounded-full';
+      }
+    }
+
+    async function initCloudSync() {
+      const sdk = await waitForFirebaseSDK();
+      const firebaseConfig = resolveFirebaseConfig();
+
+      if (!sdk || !firebaseConfig) {
+        updateSyncStatusUI(false, 'Session Only (Setup Sync in Parent Mode)');
+        return;
+      }
+
+      try {
+        if (!cloudApp) {
+          cloudApp = sdk.initializeApp(firebaseConfig);
+          cloudAuth = sdk.getAuth(cloudApp);
+          cloudDb = sdk.getFirestore(cloudApp);
+        }
+
+        // RULE 3: Authenticate FIRST and await before any Firestore queries
+        if (!cloudAuth.currentUser) {
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            await sdk.signInWithCustomToken(cloudAuth, __initial_auth_token);
+          } else {
+            await sdk.signInAnonymously(cloudAuth);
+          }
+        }
+
+        cloudUser = cloudAuth.currentUser;
+        if (!cloudUser) {
+          updateSyncStatusUI(false, 'Auth Required');
+          return;
+        }
+
+        await attachFamilyRoomListener(sdk);
+      } catch (err) {
+        updateSyncStatusUI(false, 'Offline / Sync Paused');
+      }
+    }
+
+    async function attachFamilyRoomListener(sdkArg) {
+      const sdk = sdkArg || window.FirebaseSDK;
+      if (!sdk || !cloudDb || !cloudUser) return;
+
+      if (familyUnsubscribe) {
+        familyUnsubscribe();
+        familyUnsubscribe = null;
+      }
+
+      const code = sanitizeFamilyCode(devicePrefs.familyCode);
+      devicePrefs.familyCode = code;
+
+      // RULE 1: Strict Firestore path /artifacts/{appId}/public/data/{collectionName}/{docId}
+      familyDocRef = sdk.doc(cloudDb, 'artifacts', APP_ID, 'public', 'data', 'families', code);
+
+      try {
+        const initialSnap = await sdk.getDoc(familyDocRef);
+        if (initialSnap.exists() && initialSnap.data()?.state) {
+          const remoteData = initialSnap.data();
+          lastSyncedTimestamp = remoteData.updatedAt || Date.now();
+          state = migrateState(remoteData.state);
+          renderAll();
+          checkPendingApprovalsForParentPhone();
+        } else {
+          const now = Date.now();
+          lastSyncedTimestamp = now;
+          await sdk.setDoc(familyDocRef, {
+            state,
+            updatedAt: now,
+            updatedBy: devicePrefs.deviceId
+          });
+        }
+
+        updateSyncStatusUI(true, `Live Sync · ${code}`);
+
+        familyUnsubscribe = sdk.onSnapshot(
+          familyDocRef,
+          (docSnap) => {
+            if (!docSnap.exists()) return;
+            const data = docSnap.data();
+            if (!data || !data.state) return;
+            if (data.updatedBy === devicePrefs.deviceId && data.updatedAt <= lastSyncedTimestamp) {
+              return;
+            }
+            lastSyncedTimestamp = data.updatedAt || Date.now();
+            state = migrateState(data.state);
+            renderAll();
+            checkPendingApprovalsForParentPhone();
+          },
+          (error) => {
+            updateSyncStatusUI(false, 'Sync Interrupted');
+          }
+        );
+      } catch (e) {
+        updateSyncStatusUI(false, 'Sync Error');
+      }
+    }
+
+    function checkPendingApprovalsForParentPhone() {
+      // ONLY pop up approval banners on devices explicitly configured as Parent Phone!
+      if (!devicePrefs.isParentDevice || !state || !state.requireApproval) {
+        dismissNotification(false);
+        return;
+      }
+
+      for (const chore of state.chores) {
+        for (const kid of state.kids) {
+          if (chore.statusByKid?.[kid.id] === 'pending') {
+            const key = `${kid.id}:${chore.id}`;
+            if (!dismissedPendingKeys.has(key)) {
+              showParentNotification(kid, chore);
+              return;
+            }
+          }
+        }
+      }
+    }
+
+    async function sendNtfyPush(kid, chore) {
+      const topic = (state?.ntfyTopic || '').trim();
+      if (!topic) return;
+      try {
+        await fetch(`https://ntfy.sh/${encodeURIComponent(topic)}`, {
+          method: 'POST',
+          headers: {
+            'Title': `ChoreCritter: ${kid.name} finished a chore!`,
+            'Priority': 'high',
+            'Tags': 'star,sparkles'
+          },
+          body: `${kid.avatar} ${kid.name} completed "${chore.title}" (+${chore.points} Stars). Open ChoreCritter on your phone to approve!`
+        });
+      } catch (e) {}
+    }
+
+    // =========================================================================
     // 2. BONE-LOCKED ACCESSORIES, HANDHELD PROPS, AURAS & MOVES CATALOG (PATH B)
     // =========================================================================
     const ANIMATION_UNLOCK_COST = 20;
@@ -627,11 +993,8 @@
     const EQUIP_SLOTS = ['head', 'face', 'neck', 'hand', 'back', 'aura'];
 
     // =========================================================================
-    // 3. STATE MANAGEMENT & LOCAL STORAGE
+    // 3. STATE MANAGEMENT & CLOUD PERSISTENCE (IN-MEMORY + FIRESTORE)
     // =========================================================================
-    const STORAGE_KEY = 'chorecritter_avatar_v1';
-    const LEGACY_STORAGE_KEYS = ['chorecritter_family_v1', 'chorecritter_state_v1'];
-
     let state = null;
     let activeKidId = null;
     let activeKidTab = 'chores';
@@ -663,6 +1026,7 @@
       return {
         parentPin: '1234',
         requireApproval: true,
+        ntfyTopic: '',
         kids: [
           {
             id: 'kid_maya',
@@ -722,6 +1086,7 @@
       if (!raw || !Array.isArray(raw.kids)) return createDefaultState();
       raw.parentPin = raw.parentPin || '1234';
       if (raw.requireApproval === undefined) raw.requireApproval = true;
+      if (typeof raw.ntfyTopic !== 'string') raw.ntfyTopic = '';
       if (!Array.isArray(raw.chores)) raw.chores = createDefaultState().chores;
       if (!Array.isArray(raw.rewards)) raw.rewards = createDefaultState().rewards;
 
@@ -760,95 +1125,95 @@
     }
 
     function loadFamilyState() {
-      try {
-        let saved = localStorage.getItem(STORAGE_KEY);
-        if (!saved) {
-          for (const key of LEGACY_STORAGE_KEYS) {
-            const legacy = localStorage.getItem(key);
-            if (legacy) { saved = legacy; break; }
-          }
-        }
-        if (saved) {
-          state = migrateState(JSON.parse(saved));
-        } else {
-          state = createDefaultState();
-        }
-      } catch (e) {
+      if (!state) {
         state = createDefaultState();
       }
-      persistFamilyState(false);
     }
 
     function persistFamilyState(shouldRender = true) {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {}
       if (shouldRender) renderAll();
+      if (cloudDb && cloudUser && familyDocRef && window.FirebaseSDK) {
+        const now = Date.now();
+        lastSyncedTimestamp = now;
+        window.FirebaseSDK.setDoc(familyDocRef, {
+          state,
+          updatedAt: now,
+          updatedBy: devicePrefs.deviceId
+        }).catch(() => {});
+      }
     }
 
     function getActiveKid() {
+      if (!state || !Array.isArray(state.kids)) return null;
       return state.kids.find(k => k.id === activeKidId) || null;
     }
 
     function getChoresLeftCount(kidId) {
-      return state.chores.filter(c => (c.statusByKid?.[kidId] || 'todo') !== 'approved').length;
+      if (!state || !Array.isArray(state.chores)) return 0;
+      return state.chores.filter(c => (c.statusByKid?.[kidId] || 'todo') === 'todo').length;
     }
 
-    // =========================================================================
-    // 4. SOUND & CONFETTI FX
-    // =========================================================================
-    let audioCtx = null;
-    function playChime(type = 'pop') {
-      try {
-        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        if (audioCtx.state === 'suspended') audioCtx.resume();
-        const now = audioCtx.currentTime;
-        const freqs = type === 'success' ? [523.25, 659.25, 783.99, 1046.5] : [440, 587.33];
-        freqs.forEach((f, i) => {
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(f, now + i * 0.06);
-          gain.gain.setValueAtTime(0.08, now + i * 0.06);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.06 + 0.22);
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start(now + i * 0.06);
-          osc.stop(now + i * 0.06 + 0.24);
-        });
-      } catch (e) {}
-    }
-
+    let toastTimeoutId = null;
     function showToast(msg) {
-      const el = document.getElementById('toast');
+      const el = document.getElementById('toast-msg');
       if (!el) return;
       el.textContent = msg;
       el.classList.remove('hidden');
-      clearTimeout(el._timer);
-      el._timer = setTimeout(() => el.classList.add('hidden'), 2800);
+      if (toastTimeoutId) clearTimeout(toastTimeoutId);
+      toastTimeoutId = setTimeout(() => {
+        el.classList.add('hidden');
+      }, 3200);
+    }
+
+    let audioCtx = null;
+    function playChime(type = 'pop') {
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        if (!audioCtx) audioCtx = new AudioContextClass();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        const now = audioCtx.currentTime;
+        const notes = type === 'success' ? [523.25, 659.25, 783.99, 1046.5] : [620, 820];
+        notes.forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.065);
+          gain.gain.setValueAtTime(0.08, now + idx * 0.065);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.065 + 0.18);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + idx * 0.065);
+          osc.stop(now + idx * 0.065 + 0.2);
+        });
+      } catch (e) {}
     }
 
     function triggerSparkles() {
       const layer = document.getElementById('avatar-sparkle-layer');
       if (!layer) return;
-      const icons = ['✨', '⭐', '💖', '👗', '🌟'];
-      for (let i = 0; i < 10; i++) {
+      const icons = ['✨', '⭐', '💖', '🌟', '💫'];
+      for (let i = 0; i < 8; i++) {
         const span = document.createElement('span');
-        span.textContent = icons[Math.floor(Math.random() * icons.length)];
-        span.style.position = 'absolute';
-        span.style.left = (15 + Math.random() * 70) + '%';
-        span.style.top = (20 + Math.random() * 60) + '%';
-        span.style.fontSize = (16 + Math.random() * 14) + 'px';
-        span.style.transition = 'all 0.8s ease-out';
-        span.style.opacity = '1';
+        span.textContent = icons[i % icons.length];
+        span.className = 'absolute text-lg animate-pop select-none';
+        span.style.left = `${15 + Math.random() * 70}%`;
+        span.style.top = `${15 + Math.random() * 65}%`;
         layer.appendChild(span);
-        requestAnimationFrame(() => {
-          span.style.transform = `translateY(${-45 - Math.random() * 40}px) scale(1.25)`;
-          span.style.opacity = '0';
-        });
-        setTimeout(() => span.remove(), 850);
+        setTimeout(() => span.remove(), 750);
       }
     }
+
+    window.toggleFullscreen = () => {
+      try {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen?.();
+        } else {
+          document.exitFullscreen?.();
+        }
+      } catch (e) {}
+    };
 
     let confettiParticles = [];
     let confettiAnimId = null;
@@ -1976,11 +2341,33 @@
     }
 
     function renderAll() {
+      updatePendingIndicators();
       renderProfilesPage();
       if (activeKidId) {
         renderKidDashboard();
       }
       renderParentDashboard();
+    }
+
+    function updatePendingIndicators() {
+      let count = 0;
+      if (state && Array.isArray(state.chores) && Array.isArray(state.kids)) {
+        state.chores.forEach(c => {
+          state.kids.forEach(k => {
+            if (c.statusByKid?.[k.id] === 'pending') count++;
+          });
+        });
+      }
+      const headerDot = document.getElementById('header-pending-dot');
+      if (headerDot) {
+        headerDot.textContent = count;
+        headerDot.classList.toggle('hidden', count === 0);
+      }
+      const kidDot = document.getElementById('kid-header-pending-dot');
+      if (kidDot) {
+        kidDot.textContent = count;
+        kidDot.classList.toggle('hidden', count === 0);
+      }
     }
 
     function renderProfilesPage() {
@@ -2517,9 +2904,16 @@
 
       if (state.requireApproval) {
         chore.statusByKid[kid.id] = 'pending';
+        dismissedPendingKeys.delete(`${kid.id}:${chore.id}`);
         persistFamilyState(true);
         playChime('pop');
-        showParentNotification(kid, chore);
+        sendNtfyPush(kid, chore);
+
+        if (devicePrefs.isParentDevice) {
+          showParentNotification(kid, chore);
+        } else {
+          showToast(`⏳ Sent to Mom/Dad's phone for approval!`);
+        }
       } else {
         chore.statusByKid[kid.id] = 'approved';
         kid.stars += chore.points;
@@ -2533,6 +2927,7 @@
     };
 
     function showParentNotification(kid, chore) {
+      if (!devicePrefs.isParentDevice) return;
       activeNotifKidId = kid.id;
       activeNotifChoreId = chore.id;
       document.getElementById('notif-title').textContent = `${kid.name} finished "${chore.title}"!`;
@@ -2540,7 +2935,10 @@
       document.getElementById('android-notif').classList.remove('hidden');
     }
 
-    window.dismissNotification = () => {
+    window.dismissNotification = (rememberDismiss = true) => {
+      if (rememberDismiss && activeNotifKidId && activeNotifChoreId) {
+        dismissedPendingKeys.add(`${activeNotifKidId}:${activeNotifChoreId}`);
+      }
       document.getElementById('android-notif').classList.add('hidden');
       activeNotifKidId = null;
       activeNotifChoreId = null;
@@ -2550,7 +2948,7 @@
       if (activeNotifKidId && activeNotifChoreId) {
         approveChore(activeNotifKidId, activeNotifChoreId);
       }
-      dismissNotification();
+      dismissNotification(false);
     };
 
     window.buyWardrobeItem = (itemId) => {
@@ -2700,10 +3098,11 @@
     };
 
     function renderParentDashboard() {
-      const tabs = ['approvals', 'kids', 'chores', 'rewards', 'settings'];
+      const tabs = ['approvals', 'kids', 'chores', 'rewards', 'sync', 'settings'];
       tabs.forEach(t => {
         const btn = document.getElementById(`ptab-${t}`);
         const panel = document.getElementById(`ppanel-${t}`);
+        if (!btn || !panel) return;
         const active = activeParentTab === t;
         btn.className = active
           ? 'px-4 py-2.5 rounded-2xl font-display font-bold text-xs sm:text-sm whitespace-nowrap transition bg-violet-600 text-white shadow'
@@ -2714,7 +3113,7 @@
       const toggle = document.getElementById('toggle-require-approval');
       if (toggle) toggle.checked = !!state.requireApproval;
 
-      // 1. Pending Approvals
+      renderSyncPanel();
       const pending = [];
       state.chores.forEach(c => {
         state.kids.forEach(k => {
@@ -2787,34 +3186,44 @@
     }
 
     window.toggleApprovalSetting = () => {
-      state.requireApproval = document.getElementById('toggle-require-approval').checked;
+      const toggle = document.getElementById('toggle-require-approval');
+      state.requireApproval = !!toggle?.checked;
       persistFamilyState(true);
-      showToast(state.requireApproval ? 'Parent approval turned ON' : 'Instant stars turned ON');
+      showToast(state.requireApproval ? '🔒 Parent approval required for chores' : '⚡ Instant star awards enabled');
     };
 
     window.approveChore = (kidId, choreId) => {
       const kid = state.kids.find(k => k.id === kidId);
       const chore = state.chores.find(c => c.id === choreId);
       if (!kid || !chore) return;
-      chore.statusByKid[kidId] = 'approved';
+      if (!chore.statusByKid) chore.statusByKid = {};
+      if (chore.statusByKid[kid.id] === 'approved') return;
+
+      chore.statusByKid[kid.id] = 'approved';
       kid.stars += chore.points;
+      dismissedPendingKeys.delete(`${kid.id}:${chore.id}`);
       persistFamilyState(true);
       playChime('success');
       launchConfetti();
-      showToast(`✅ Approved! ${kid.name} earned +${chore.points} ⭐`);
+      showToast(`✅ Approved! ${kid.name} earned +${chore.points} ⭐ Stars!`);
     };
 
     window.rejectChore = (kidId, choreId) => {
       const chore = state.chores.find(c => c.id === choreId);
-      if (!chore) return;
-      chore.statusByKid[kidId] = 'todo';
+      if (!chore || !chore.statusByKid) return;
+      delete chore.statusByKid[kidId];
+      dismissedPendingKeys.delete(`${kidId}:${choreId}`);
       persistFamilyState(true);
-      showToast('Chore returned to To-Do list');
+      showToast('Chore reset to To-Do');
     };
 
     window.resetAllChoresForNewDay = () => {
-      state.chores.forEach(c => { c.statusByKid = {}; });
+      state.chores.forEach(c => {
+        c.statusByKid = {};
+      });
+      dismissedPendingKeys.clear();
       persistFamilyState(true);
+      playChime('pop');
       showToast('🌅 All chores reset for a brand new day!');
     };
 
@@ -2823,41 +3232,30 @@
       const avatarInput = document.getElementById('new-kid-avatar');
       const hairInput = document.getElementById('new-kid-hair');
       const glbInput = document.getElementById('new-kid-glb');
-
-      const name = nameInput.value.trim();
-      if (!name) { showToast('Please enter a name!'); return; }
-
+      const name = (nameInput?.value || '').trim();
+      if (!name) {
+        showToast('Enter a child name first!');
+        return;
+      }
       const newKid = {
         id: 'kid_' + Date.now(),
         name,
-        avatar: avatarInput.value || '🦄',
-        hairColor: hairInput.value || '#4a2e1b',
+        avatar: avatarInput?.value || '🦄',
+        hairColor: hairInput?.value || '#4a2e1b',
         skinColor: '#f6cfa6',
-        modelFile: normalizeModelPath(glbInput.value, name),
+        modelFile: normalizeModelPath(glbInput?.value, name),
         stars: 30,
         ownedWardrobe: ['hat_bow'],
         unlockedAnimations: [],
-        equipped: {
-          head: null, face: null, neck: null, hand: null, back: null, aura: null
-        }
+        fitOffsets: {},
+        equipped: { head: null, face: null, neck: null, hand: null, back: null, aura: null }
       };
-
       state.kids.push(newKid);
-      nameInput.value = '';
-      glbInput.value = '';
+      if (nameInput) nameInput.value = '';
+      if (glbInput) glbInput.value = '';
       persistFamilyState(true);
-      showToast(`🎉 Added ${name}! Ready for ${newKid.modelFile}`);
-    };
-
-    window.saveKidGlbPath = (kidId) => {
-      const kid = state.kids.find(k => k.id === kidId);
-      const input = document.getElementById(`glb-input-${kidId}`);
-      if (!kid || !input) return;
-      kid.modelFile = normalizeModelPath(input.value, kid.name);
-      mainAvatarStage.glbCache = {};
-      mainAvatarStage.currentKey = '';
-      persistFamilyState(true);
-      showToast(`🧊 Updated ${kid.name}'s 3D avatar to ${kid.modelFile}`);
+      playChime('success');
+      showToast(`🎉 Added ${newKid.name} (${newKid.modelFile})!`);
     };
 
     window.giveBonusStars = (kidId, amount) => {
@@ -2866,72 +3264,240 @@
       kid.stars += amount;
       persistFamilyState(true);
       playChime('success');
-      showToast(`⭐ Gave ${kid.name} +${amount} bonus stars!`);
+      showToast(`⭐ Gave +${amount} bonus stars to ${kid.name}!`);
     };
 
     window.deleteKidProfile = (kidId) => {
+      if (state.kids.length <= 1) return;
       state.kids = state.kids.filter(k => k.id !== kidId);
       if (activeKidId === kidId) activeKidId = null;
       persistFamilyState(true);
       showToast('Profile removed');
     };
 
-    window.addNewChore = () => {
-      const title = document.getElementById('new-chore-title').value.trim();
-      const emoji = document.getElementById('new-chore-emoji').value.trim() || '✨';
-      const points = Math.max(1, parseInt(document.getElementById('new-chore-points').value, 10) || 10);
-      if (!title) { showToast('Enter a chore name!'); return; }
-      state.chores.push({ id: 'c_' + Date.now(), title, emoji, points, statusByKid: {} });
-      document.getElementById('new-chore-title').value = '';
+    window.saveKidGlbPath = (kidId) => {
+      const kid = state.kids.find(k => k.id === kidId);
+      const input = document.getElementById(`glb-input-${kidId}`);
+      if (!kid || !input) return;
+      kid.modelFile = normalizeModelPath(input.value, kid.name);
+      input.value = kid.modelFile;
       persistFamilyState(true);
-      showToast(`Added chore: ${title}`);
+      showToast(`🧊 Saved 3D model path: ${kid.modelFile}`);
+    };
+
+    window.addNewChore = () => {
+      const titleInput = document.getElementById('new-chore-title');
+      const emojiInput = document.getElementById('new-chore-emoji');
+      const pointsInput = document.getElementById('new-chore-points');
+      const title = (titleInput?.value || '').trim();
+      const points = Math.max(1, parseInt(pointsInput?.value || '10', 10) || 10);
+      if (!title) {
+        showToast('Enter a chore name first!');
+        return;
+      }
+      state.chores.push({
+        id: 'c_' + Date.now(),
+        title,
+        emoji: (emojiInput?.value || '✨').trim() || '✨',
+        points,
+        statusByKid: {}
+      });
+      if (titleInput) titleInput.value = '';
+      persistFamilyState(true);
+      playChime('pop');
+      showToast(`✅ Added chore "${title}" (+${points} ⭐)`);
     };
 
     window.deleteChore = (choreId) => {
       state.chores = state.chores.filter(c => c.id !== choreId);
       persistFamilyState(true);
+      showToast('Chore deleted');
     };
 
     window.addNewReward = () => {
-      const title = document.getElementById('new-reward-title').value.trim();
-      const emoji = document.getElementById('new-reward-emoji').value.trim() || '🎁';
-      const cost = Math.max(5, parseInt(document.getElementById('new-reward-cost').value, 10) || 50);
-      if (!title) { showToast('Enter a reward name!'); return; }
-      state.rewards.push({ id: 'r_' + Date.now(), title, emoji, cost });
-      document.getElementById('new-reward-title').value = '';
+      const titleInput = document.getElementById('new-reward-title');
+      const emojiInput = document.getElementById('new-reward-emoji');
+      const costInput = document.getElementById('new-reward-cost');
+      const title = (titleInput?.value || '').trim();
+      const cost = Math.max(5, parseInt(costInput?.value || '50', 10) || 50);
+      if (!title) {
+        showToast('Enter a reward name first!');
+        return;
+      }
+      state.rewards.push({
+        id: 'r_' + Date.now(),
+        title,
+        emoji: (emojiInput?.value || '🎁').trim() || '🎁',
+        cost
+      });
+      if (titleInput) titleInput.value = '';
       persistFamilyState(true);
-      showToast(`Added reward: ${title}`);
+      playChime('pop');
+      showToast(`🎁 Added reward "${title}" (⭐ ${cost})`);
     };
 
     window.deleteReward = (rewardId) => {
       state.rewards = state.rewards.filter(r => r.id !== rewardId);
       persistFamilyState(true);
+      showToast('Reward deleted');
     };
 
     window.updateParentPin = () => {
-      const pin = document.getElementById('new-pin-input').value.trim();
-      if (!/^\d{4}$/.test(pin)) { showToast('PIN must be 4 digits!'); return; }
+      const input = document.getElementById('new-pin-input');
+      const pin = (input?.value || '').trim();
+      if (!/^\d{4}$/.test(pin)) {
+        showToast('PIN must be exactly 4 digits!');
+        return;
+      }
       state.parentPin = pin;
-      document.getElementById('new-pin-input').value = '';
+      if (input) input.value = '';
       persistFamilyState(false);
+      playChime('success');
       showToast('🔑 Parent PIN updated!');
     };
 
-    window.toggleFullscreen = () => {
-      if (!document.fullscreenElement) {
-        document.documentElement.requestFullscreen?.().catch(() => {});
+    function renderSyncPanel() {
+      const isParent = !!devicePrefs.isParentDevice;
+      const roleBadge = document.getElementById('sync-panel-role-badge');
+      const btnKid = document.getElementById('role-btn-kid');
+      const btnParent = document.getElementById('role-btn-parent');
+
+      if (roleBadge) {
+        roleBadge.textContent = isParent ? '📱 Parent Phone' : '🧒 Kid Tablet';
+        roleBadge.className = isParent
+          ? 'bg-violet-600 text-white font-extrabold text-xs px-3 py-1 rounded-full shrink-0'
+          : 'bg-slate-200 text-slate-700 font-extrabold text-xs px-3 py-1 rounded-full shrink-0';
+      }
+      if (btnKid && btnParent) {
+        btnKid.className = !isParent
+          ? 'p-3.5 rounded-2xl border-2 border-violet-600 bg-violet-50 text-violet-900 text-left transition shadow-sm'
+          : 'p-3.5 rounded-2xl border-2 border-slate-200 bg-slate-50 text-slate-600 text-left transition hover:bg-slate-100';
+        btnParent.className = isParent
+          ? 'p-3.5 rounded-2xl border-2 border-violet-600 bg-violet-50 text-violet-900 text-left transition shadow-sm'
+          : 'p-3.5 rounded-2xl border-2 border-slate-200 bg-slate-50 text-slate-600 text-left transition hover:bg-slate-100';
+      }
+
+      const codeInput = document.getElementById('family-code-input');
+      if (codeInput && document.activeElement !== codeInput) {
+        codeInput.value = devicePrefs.familyCode || 'BARSIN-HOME';
+      }
+
+      const ntfyInput = document.getElementById('ntfy-topic-input');
+      if (ntfyInput && document.activeElement !== ntfyInput) {
+        ntfyInput.value = state.ntfyTopic || '';
+      }
+
+      const ghSetup = document.getElementById('github-firebase-setup');
+      const hasInjectedConfig = typeof __firebase_config !== 'undefined' && !!__firebase_config;
+      if (ghSetup) {
+        ghSetup.classList.toggle('hidden', hasInjectedConfig);
+        const cfgInput = document.getElementById('custom-firebase-config-input');
+        if (cfgInput && document.activeElement !== cfgInput && devicePrefs.customFirebaseConfig) {
+          cfgInput.value = devicePrefs.customFirebaseConfig;
+        }
+      }
+    }
+
+    window.setDeviceRole = async (isParent) => {
+      devicePrefs.isParentDevice = !!isParent;
+      await saveDevicePrefs();
+      updateSyncStatusUI(cloudConnected);
+      renderSyncPanel();
+      if (isParent) {
+        showToast('📱 Set to Parent Phone! Approval popups will appear on this device.');
+        checkPendingApprovalsForParentPhone();
       } else {
-        document.exitFullscreen?.().catch(() => {});
+        dismissNotification(false);
+        showToast('🧒 Set to Kid Tablet! Approval popups are hidden on this device.');
+      }
+    };
+
+    window.saveFamilySyncCode = async () => {
+      const input = document.getElementById('family-code-input');
+      if (!input) return;
+      devicePrefs.familyCode = sanitizeFamilyCode(input.value);
+      input.value = devicePrefs.familyCode;
+      await saveDevicePrefs();
+      if (cloudDb && cloudUser) {
+        await attachFamilyRoomListener();
+        showToast(`☁️ Connected to Family Room: ${devicePrefs.familyCode}`);
+      } else {
+        await initCloudSync();
+        showToast(`Saved Family Room: ${devicePrefs.familyCode}`);
+      }
+    };
+
+    window.saveCustomFirebaseConfig = async () => {
+      const input = document.getElementById('custom-firebase-config-input');
+      if (!input) return;
+      const raw = input.value.trim();
+      try {
+        const parsed = JSON.parse(raw);
+        if (!parsed.apiKey || !parsed.projectId) {
+          showToast('Config must include apiKey and projectId!');
+          return;
+        }
+        devicePrefs.customFirebaseConfig = JSON.stringify(parsed);
+        await saveDevicePrefs();
+        await initCloudSync();
+        showToast('☁️ Firebase Cloud Sync connected!');
+      } catch (e) {
+        showToast('Invalid JSON — paste the { ... } firebaseConfig object');
+      }
+    };
+
+    window.clearCustomFirebaseConfig = async () => {
+      devicePrefs.customFirebaseConfig = '';
+      await saveDevicePrefs();
+      const input = document.getElementById('custom-firebase-config-input');
+      if (input) input.value = '';
+      updateSyncStatusUI(false, 'Cleared Custom Config');
+      showToast('Firebase config cleared');
+    };
+
+    window.saveNtfyTopic = () => {
+      const input = document.getElementById('ntfy-topic-input');
+      if (!input) return;
+      state.ntfyTopic = input.value.trim();
+      persistFamilyState(true);
+      showToast(state.ntfyTopic ? `📲 Saved ntfy topic: ${state.ntfyTopic}` : 'Phone buzz alerts cleared');
+    };
+
+    window.testNtfyAlert = async () => {
+      const input = document.getElementById('ntfy-topic-input');
+      const topic = (input?.value || state.ntfyTopic || '').trim();
+      if (!topic) {
+        showToast('Enter a secret ntfy topic name first!');
+        return;
+      }
+      state.ntfyTopic = topic;
+      persistFamilyState(false);
+      try {
+        await fetch(`https://ntfy.sh/${encodeURIComponent(topic)}`, {
+          method: 'POST',
+          headers: {
+            'Title': 'ChoreCritter Test Alert!',
+            'Priority': 'high',
+            'Tags': 'tada,star'
+          },
+          body: 'Your phone is connected to ChoreCritter chore alerts!'
+        });
+        showToast('🔔 Sent test buzz to your phone!');
+      } catch (e) {
+        showToast('Could not reach ntfy.sh — check connection');
       }
     };
 
     // =========================================================================
     // 9. BOOT APP
     // =========================================================================
-    function bootApp() {
+    async function bootApp() {
+      await loadDevicePrefs();
       loadFamilyState();
+      updateSyncStatusUI(false, 'Connecting Sync...');
       showPage('page-profiles');
       renderAll();
+      await initCloudSync();
     }
 
     if (document.readyState === 'loading') {
