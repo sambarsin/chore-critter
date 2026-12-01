@@ -665,7 +665,16 @@
     // =========================================================================
     // 1. DEVICE PREFERENCES (INDEXEDDB — NO LOCALSTORAGE) & CLOUD SYNC STATE
     // =========================================================================
-    const APP_ID = typeof __app_id !== 'undefined' ? __app_id : 'chore-critter-family';
+    const APP_ID = typeof __app_id !== 'undefined' ? __app_id : 'chore-702c7';
+    const DEFAULT_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyCyN3J5cK0J_vgolq8p7XbisETYqHkFv1Y",
+      authDomain: "chore-702c7.firebaseapp.com",
+      projectId: "chore-702c7",
+      storageBucket: "chore-702c7.firebasestorage.app",
+      messagingSenderId: "218224838801",
+      appId: "1:218224838801:web:36c45e13a2849e695d1730",
+      measurementId: "G-RJSM5BV673"
+    };
     const DEVICE_DB_NAME = 'ChoreCritterDeviceDB';
     const DEVICE_STORE = 'prefs';
 
@@ -766,7 +775,7 @@
           if (parsed && parsed.apiKey && parsed.projectId) return parsed;
         } catch (e) {}
       }
-      return null;
+      return DEFAULT_FIREBASE_CONFIG;
     }
 
     function updateSyncStatusUI(connected, labelText) {
@@ -3393,7 +3402,7 @@
       }
 
       const ghSetup = document.getElementById('github-firebase-setup');
-      const hasInjectedConfig = typeof __firebase_config !== 'undefined' && !!__firebase_config;
+      const hasInjectedConfig = (typeof __firebase_config !== 'undefined' && !!__firebase_config) || !!DEFAULT_FIREBASE_CONFIG;
       if (ghSetup) {
         ghSetup.classList.toggle('hidden', hasInjectedConfig);
         const cfgInput = document.getElementById('custom-firebase-config-input');
