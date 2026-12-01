@@ -248,7 +248,7 @@
           <div class="flex items-center justify-between gap-2">
             <div>
               <h3 class="font-display font-bold text-xl text-slate-800">Today's Chores</h3>
-              <p class="text-xs font-bold text-slate-500">Finish chores to earn ⭐ stars for clothes, shoes &amp; jewelry!</p>
+              <p class="text-xs font-bold text-slate-500">Finish chores to earn ⭐ stars for accessories, props, auras &amp; dance moves!</p>
             </div>
             <span id="chores-progress-badge" class="bg-violet-100 text-violet-800 font-extrabold text-xs px-3 py-1.5 rounded-full border border-violet-200 shrink-0">
               0 / 0 Done
@@ -257,12 +257,12 @@
           <div id="kid-chores-list" class="space-y-2.5"></div>
         </div>
 
-        <!-- PANEL 2: BOUTIQUE SHOP (FULL TOP-TO-BOTTOM WARDROBE + REWARDS) -->
+        <!-- PANEL 2: BOUTIQUE SHOP (BONE-LOCKED ACCESSORIES, PROPS, AURAS & MOVES) -->
         <div id="kid-panel-shop" class="hidden bg-white rounded-[2rem] p-4 sm:p-5 shadow-lg border-2 border-fuchsia-100 space-y-4">
           <div class="flex items-center justify-between gap-2">
             <div>
               <h3 class="font-display font-bold text-xl text-slate-800">🛍️ Style Boutique</h3>
-              <p class="text-xs font-bold text-slate-500">Spend your ⭐ stars on hats, glasses, jewelry, shirts, pants &amp; shoes!</p>
+              <p class="text-xs font-bold text-slate-500">Spend ⭐ stars on bone-locked hats, glasses, jewelry, props, auras &amp; 3D moves!</p>
             </div>
           </div>
 
@@ -523,56 +523,23 @@
   <!-- ========================================================================= -->
   <script>
     // =========================================================================
-    // 1. PWA ICON & FULLSCREEN MANIFEST SETUP
+    // 2. BONE-LOCKED ACCESSORIES, HANDHELD PROPS, AURAS & MOVES CATALOG (PATH B)
     // =========================================================================
-    (function setupPWA() {
-      try {
-        const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#7c3aed"/><stop offset="50%" stop-color="#ec4899"/><stop offset="100%" stop-color="#f59e0b"/></linearGradient></defs><rect width="512" height="512" rx="120" fill="url(#g)"/><circle cx="256" cy="256" r="160" fill="rgba(255,255,255,0.2)"/><text x="256" y="315" font-size="210" text-anchor="middle">👗</text></svg>`;
-        const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
+    const ANIMATION_UNLOCK_COST = 20;
 
-        const linkIcon = document.createElement('link');
-        linkIcon.rel = 'icon';
-        linkIcon.href = iconUrl;
-        document.head.appendChild(linkIcon);
-
-        const appleIcon = document.createElement('link');
-        appleIcon.rel = 'apple-touch-icon';
-        appleIcon.href = iconUrl;
-        document.head.appendChild(appleIcon);
-
-        const manifest = {
-          name: 'ChoreCritter 3D Style Studio',
-          short_name: 'ChoreCritter',
-          start_url: '.',
-          display: 'standalone',
-          background_color: '#f5f3ff',
-          theme_color: '#7c3aed',
-          icons: [{ src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }]
-        };
-        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
-        const manifestLink = document.createElement('link');
-        manifestLink.rel = 'manifest';
-        manifestLink.href = URL.createObjectURL(blob);
-        document.head.appendChild(manifestLink);
-      } catch (e) {}
-    })();
-
-    // =========================================================================
-    // 2. FULL TOP-TO-BOTTOM WARDROBE & JEWELRY CATALOG
-    // =========================================================================
     const WARDROBE_CATEGORIES = [
       { id: 'all', label: 'All', emoji: '✨' },
+      { id: 'moves', label: 'Moves', emoji: '🎬' },
       { id: 'head', label: 'Hats', emoji: '🧢' },
       { id: 'face', label: 'Glasses', emoji: '🕶️' },
       { id: 'neck', label: 'Jewelry', emoji: '📿' },
-      { id: 'shirt', label: 'Shirts', emoji: '👕' },
-      { id: 'pants', label: 'Pants', emoji: '👖' },
-      { id: 'shoes', label: 'Shoes', emoji: '👟' },
-      { id: 'back', label: 'Extras', emoji: '🎒' }
+      { id: 'hand', label: 'Props', emoji: '🪄' },
+      { id: 'back', label: 'Wings & Bags', emoji: '🧚' },
+      { id: 'aura', label: 'Auras', emoji: '🌟' }
     ];
 
     const WARDROBE_ITEMS = [
-      // --- HATS & HEADWEAR (head) ---
+      // --- HATS & HEADWEAR (head -> Mixamo Head Bone) ---
       { id: 'hat_cap', name: 'Sporty Cap', slot: 'head', emoji: '🧢', cost: 15, color: 0x2563eb, accent: 0xffffff, style: 'cap' },
       { id: 'hat_beanie', name: 'Cozy Beanie', slot: 'head', emoji: '🧶', cost: 15, color: 0xec4899, accent: 0xfef08a, style: 'beanie' },
       { id: 'hat_sunhat', name: 'Sunny Straw Hat', slot: 'head', emoji: '👒', cost: 20, color: 0xfde047, accent: 0xf43f5e, style: 'sunhat' },
@@ -580,15 +547,16 @@
       { id: 'hat_bow', name: 'Sparkle Hair Bow', slot: 'head', emoji: '🎀', cost: 20, color: 0xe11d48, accent: 0xfda4af, style: 'bow' },
       { id: 'hat_cowboy', name: 'Cowboy Hat', slot: 'head', emoji: '🤠', cost: 30, color: 0x92400e, accent: 0xfbbf24, style: 'cowboy' },
       { id: 'hat_tiara', name: 'Crystal Tiara', slot: 'head', emoji: '👑', cost: 40, color: 0xfacc15, accent: 0x38bdf8, style: 'crown' },
+      { id: 'hat_halo', name: 'Angel Halo', slot: 'head', emoji: '😇', cost: 35, color: 0xfef08a, accent: 0xfacc15, style: 'halo' },
 
-      // --- GLASSES & EYEWEAR (face) ---
+      // --- GLASSES & EYEWEAR (face -> Mixamo Head Bone) ---
       { id: 'face_cool', name: 'Cool Shades', slot: 'face', emoji: '🕶️', cost: 15, color: 0x0f172a, accent: 0x38bdf8, style: 'shades' },
       { id: 'face_heart', name: 'Heart Sunglasses', slot: 'face', emoji: '🩷', cost: 25, color: 0xf43f5e, accent: 0xfda4af, style: 'hearts' },
       { id: 'face_round', name: 'Smarty Specs', slot: 'face', emoji: '🤓', cost: 15, color: 0xd97706, accent: 0xe0f2fe, style: 'round' },
       { id: 'face_star', name: 'Superstar Shades', slot: 'face', emoji: '⭐', cost: 30, color: 0xeab308, accent: 0xfef08a, style: 'star' },
       { id: 'face_visor', name: 'Cyber Visor', slot: 'face', emoji: '🥽', cost: 35, color: 0x06b6d4, accent: 0xa855f7, style: 'visor' },
 
-      // --- JEWELRY & NECKLACES (neck) ---
+      // --- JEWELRY & NECKWEAR (neck -> Mixamo Neck Bone) ---
       { id: 'neck_pearl', name: 'Pearl Necklace', slot: 'neck', emoji: '⚪', cost: 25, color: 0xf8fafc, accent: 0xf1f5f9, style: 'pearls' },
       { id: 'neck_heart', name: 'Ruby Heart Locket', slot: 'neck', emoji: '💖', cost: 30, color: 0xfacc15, accent: 0xf43f5e, style: 'pendant' },
       { id: 'neck_gold', name: 'Gold Star Chain', slot: 'neck', emoji: '🏅', cost: 35, color: 0xf59e0b, accent: 0xfef08a, style: 'pendant' },
@@ -596,37 +564,30 @@
       { id: 'neck_scarf', name: 'Cozy Scarf', slot: 'neck', emoji: '🧣', cost: 20, color: 0x8b5cf6, accent: 0xf472b6, style: 'scarf' },
       { id: 'neck_bowtie', name: 'Fancy Bow Tie', slot: 'neck', emoji: '🎀', cost: 18, color: 0xef4444, accent: 0xffffff, style: 'bowtie' },
 
-      // --- SHIRTS & TOPS (shirt) ---
-      { id: 'shirt_pink_hoodie', name: 'Berry Hoodie', slot: 'shirt', emoji: '👚', cost: 20, color: 0xec4899, accent: 0xfbcfe8, style: 'hoodie' },
-      { id: 'shirt_sky_tee', name: 'Sky Graphic Tee', slot: 'shirt', emoji: '👕', cost: 15, color: 0x0ea5e9, accent: 0xfef08a, style: 'tee' },
-      { id: 'shirt_varsity', name: 'Varsity Jacket', slot: 'shirt', emoji: '🧥', cost: 35, color: 0x7c3aed, accent: 0xffffff, style: 'jacket' },
-      { id: 'shirt_mint_sweater', name: 'Mint Cozy Sweater', slot: 'shirt', emoji: '🧶', cost: 25, color: 0x10b981, accent: 0xd1fae5, style: 'sweater' },
-      { id: 'shirt_sparkle', name: 'Starlight Top', slot: 'shirt', emoji: '✨', cost: 35, color: 0xa855f7, accent: 0xfacc15, style: 'sparkle' },
-      { id: 'shirt_sunshine', name: 'Sunshine Jersey', slot: 'shirt', emoji: '☀️', cost: 22, color: 0xf59e0b, accent: 0x1e293b, style: 'tee' },
+      // --- HANDHELD PROPS (hand -> Mixamo RightHand Bone) ---
+      { id: 'hand_wand', name: 'Starlight Wand', slot: 'hand', emoji: '🪄', cost: 25, color: 0xf472b6, accent: 0xfacc15, style: 'wand' },
+      { id: 'hand_mic', name: 'Popstar Mic', slot: 'hand', emoji: '🎤', cost: 25, color: 0x334155, accent: 0x38bdf8, style: 'mic' },
+      { id: 'hand_pompom', name: 'Sparkle Pom-Pom', slot: 'hand', emoji: '🎉', cost: 20, color: 0xec4899, accent: 0xfef08a, style: 'pompom' },
+      { id: 'hand_sword', name: 'Crystal Light Wand', slot: 'hand', emoji: '⚔️', cost: 35, color: 0x06b6d4, accent: 0x67e8f9, style: 'sword' },
+      { id: 'hand_bouquet', name: 'Flower Bouquet', slot: 'hand', emoji: '💐', cost: 22, color: 0x10b981, accent: 0xf43f5e, style: 'bouquet' },
 
-      // --- PANTS & BOTTOMS (pants) ---
-      { id: 'pants_jeans', name: 'Classic Blue Jeans', slot: 'pants', emoji: '👖', cost: 20, color: 0x2563eb, accent: 0x93c5fd, style: 'pants' },
-      { id: 'pants_joggers', name: 'Comfy Joggers', slot: 'pants', emoji: '🏃', cost: 18, color: 0x475569, accent: 0xe2e8f0, style: 'pants' },
-      { id: 'pants_skirt_pink', name: 'Pleated Pink Skirt', slot: 'pants', emoji: '👗', cost: 25, color: 0xf472b6, accent: 0xfce7f3, style: 'skirt' },
-      { id: 'pants_tutu', name: 'Galaxy Sparkle Skirt', slot: 'pants', emoji: '🌟', cost: 35, color: 0x7c3aed, accent: 0xfacc15, style: 'skirt' },
-      { id: 'pants_shorts', name: 'Summer Shorts', slot: 'pants', emoji: '🩳', cost: 15, color: 0x14b8a6, accent: 0xfef08a, style: 'shorts' },
-      { id: 'pants_leggings', name: 'Berry Leggings', slot: 'pants', emoji: '🟣', cost: 22, color: 0x9333ea, accent: 0xf472b6, style: 'pants' },
-
-      // --- SHOES & FOOTWEAR (shoes) ---
-      { id: 'shoes_sneakers', name: 'Red High-Tops', slot: 'shoes', emoji: '👟', cost: 20, color: 0xef4444, accent: 0xffffff, style: 'sneakers' },
-      { id: 'shoes_sparkle', name: 'Glitter Flats', slot: 'shoes', emoji: '🥿', cost: 25, color: 0xec4899, accent: 0xfacc15, style: 'flats' },
-      { id: 'shoes_boots', name: 'Sunny Rain Boots', slot: 'shoes', emoji: '🥾', cost: 25, color: 0xeab308, accent: 0x0ea5e9, style: 'boots' },
-      { id: 'shoes_cowboy', name: 'Cowboy Boots', slot: 'shoes', emoji: '👢', cost: 32, color: 0x92400e, accent: 0xfbbf24, style: 'boots' },
-      { id: 'shoes_lightup', name: 'Neon Light-Up Kicks', slot: 'shoes', emoji: '⚡', cost: 40, color: 0x06b6d4, accent: 0xf43f5e, style: 'sneakers' },
-
-      // --- BACK / EXTRAS (back) ---
+      // --- BACK EXTRAS (back -> Mixamo Spine2 Bone) ---
       { id: 'back_backpack', name: 'Mini Backpack', slot: 'back', emoji: '🎒', cost: 25, color: 0x3b82f6, accent: 0xfacc15, style: 'backpack' },
       { id: 'back_wings', name: 'Fairy Wings', slot: 'back', emoji: '🧚', cost: 45, color: 0xf472b6, accent: 0x38bdf8, style: 'wings' },
+      { id: 'back_butterfly', name: 'Butterfly Wings', slot: 'back', emoji: '🦋', cost: 45, color: 0x38bdf8, accent: 0xa855f7, style: 'wings' },
       { id: 'back_cape', name: 'Hero Cape', slot: 'back', emoji: '🦸', cost: 35, color: 0xef4444, accent: 0xfacc15, style: 'cape' },
-      { id: 'back_guitar', name: 'Rockstar Guitar', slot: 'back', emoji: '🎸', cost: 40, color: 0xa855f7, accent: 0xfef08a, style: 'guitar' }
+      { id: 'back_guitar', name: 'Rockstar Guitar', slot: 'back', emoji: '🎸', cost: 40, color: 0xa855f7, accent: 0xfef08a, style: 'guitar' },
+
+      // --- RUNWAY AURAS & THEMES (aura -> 3D Stage Effect) ---
+      { id: 'aura_stars', name: 'Orbiting Stars', slot: 'aura', emoji: '⭐', cost: 30, color: 0xfacc15, accent: 0xfef08a, style: 'stars' },
+      { id: 'aura_hearts', name: 'Floating Gems', slot: 'aura', emoji: '💖', cost: 35, color: 0xf43f5e, accent: 0xfda4af, style: 'hearts' },
+      { id: 'aura_rainbow', name: 'Rainbow Rings', slot: 'aura', emoji: '🌈', cost: 40, color: 0xec4899, accent: 0x38bdf8, style: 'rainbow' },
+      { id: 'aura_fireflies', name: 'Magic Fireflies', slot: 'aura', emoji: '✨', cost: 30, color: 0x34d399, accent: 0xa7f3d0, style: 'fireflies' },
+      { id: 'aura_galaxy', name: 'Galaxy Orbit', slot: 'aura', emoji: '🪐', cost: 50, color: 0x8b5cf6, accent: 0x38bdf8, style: 'galaxy' }
     ];
 
     const WARDROBE_BY_ID = Object.fromEntries(WARDROBE_ITEMS.map(i => [i.id, i]));
+    const EQUIP_SLOTS = ['head', 'face', 'neck', 'hand', 'back', 'aura'];
 
     // =========================================================================
     // 3. STATE MANAGEMENT & LOCAL STORAGE
@@ -649,6 +610,16 @@
       return `models/${clean}.glb`;
     }
 
+    function normalizeModelPath(rawPath, name) {
+      let p = (rawPath || '').trim();
+      if (!p) return slugifyModelName(name);
+      if (/^(https?:|blob:|data:|\/)/i.test(p)) return p;
+      p = p.replace(/^\.\//, '');
+      if (!/\.(glb|gltf)$/i.test(p)) p += '.glb';
+      if (!p.includes('/')) p = `models/${p}`;
+      return p;
+    }
+
     function createDefaultState() {
       return {
         parentPin: '1234',
@@ -662,15 +633,15 @@
             skinColor: '#f6cfa6',
             modelFile: 'models/maya.glb',
             stars: 65,
-            ownedWardrobe: ['shirt_pink_hoodie', 'pants_jeans', 'shoes_sneakers', 'hat_bow'],
+            ownedWardrobe: ['hat_bow', 'aura_stars'],
+            unlockedAnimations: [],
             equipped: {
               head: 'hat_bow',
               face: null,
               neck: null,
-              shirt: 'shirt_pink_hoodie',
-              pants: 'pants_jeans',
-              shoes: 'shoes_sneakers',
-              back: null
+              hand: null,
+              back: null,
+              aura: 'aura_stars'
             }
           },
           {
@@ -681,15 +652,15 @@
             skinColor: '#f1c29b',
             modelFile: 'models/leo.glb',
             stars: 45,
-            ownedWardrobe: ['shirt_sky_tee', 'pants_joggers', 'shoes_sneakers', 'hat_cap'],
+            ownedWardrobe: ['hat_cap'],
+            unlockedAnimations: [],
             equipped: {
               head: 'hat_cap',
               face: null,
               neck: null,
-              shirt: 'shirt_sky_tee',
-              pants: 'pants_joggers',
-              shoes: 'shoes_sneakers',
-              back: null
+              hand: null,
+              back: null,
+              aura: null
             }
           }
         ],
@@ -721,19 +692,22 @@
         if (!kid.skinColor) kid.skinColor = '#f6cfa6';
         if (typeof kid.stars !== 'number') kid.stars = 30;
         if (!Array.isArray(kid.ownedWardrobe)) {
-          kid.ownedWardrobe = ['shirt_sky_tee', 'pants_jeans', 'shoes_sneakers'];
+          kid.ownedWardrobe = ['hat_bow'];
+        } else {
+          kid.ownedWardrobe = kid.ownedWardrobe.filter(id => !!WARDROBE_BY_ID[id]);
+        }
+        if (!Array.isArray(kid.unlockedAnimations)) {
+          kid.unlockedAnimations = [];
         }
         if (!kid.equipped || typeof kid.equipped !== 'object') {
-          kid.equipped = {
-            head: null, face: null, neck: null,
-            shirt: 'shirt_sky_tee', pants: 'pants_jeans', shoes: 'shoes_sneakers', back: null
-          };
+          kid.equipped = { head: null, face: null, neck: null, hand: null, back: null, aura: null };
         } else {
-          ['head', 'face', 'neck', 'shirt', 'pants', 'shoes', 'back'].forEach(slot => {
-            if (kid.equipped[slot] && !WARDROBE_BY_ID[kid.equipped[slot]]) {
-              kid.equipped[slot] = null;
-            }
+          const cleanEq = {};
+          EQUIP_SLOTS.forEach(slot => {
+            const id = kid.equipped[slot];
+            cleanEq[slot] = (id && WARDROBE_BY_ID[id]) ? id : null;
           });
+          kid.equipped = cleanEq;
         }
         delete kid.pet;
         delete kid.evolvedPets;
@@ -905,8 +879,13 @@
         this.actions = [];
         this.clipNames = [];
         this.activeAction = null;
+        this.activeActionIndex = -1;
         this.idleActionIndex = 0;
         this.nextPoseIndex = 0;
+        this.attachedBoneItems = [];
+        this.auraGroup = null;
+        this.auraStyle = null;
+        this.currentKidId = null;
 
         this.targetRotY = 0;
         this.currentRotY = 0;
@@ -1024,23 +1003,43 @@
       }
 
       loadGlb(url) {
-        if (!this.gltfLoader || !url) return Promise.resolve(null);
-        if (this.glbCache[url] !== undefined) return Promise.resolve(this.glbCache[url]);
+        if (!this.gltfLoader || !url) return Promise.resolve({ gltf: null, reason: 'missing' });
+        if (this.glbCache[url]) return Promise.resolve({ gltf: this.glbCache[url], reason: 'ok' });
 
-        return new Promise((resolve) => {
-          this.gltfLoader.load(
-            url,
-            (gltf) => {
-              this.glbCache[url] = { gltf };
-              resolve(this.glbCache[url]);
-            },
-            undefined,
-            () => {
-              this.glbCache[url] = null;
-              resolve(null);
-            }
-          );
+        // Skip relative .glb fetches when running inside a sandboxed blob:/data:/about: preview
+        const isAbsoluteUrl = /^(https?:|blob:|data:)/i.test(url);
+        const isHttpHost = window.location.protocol === 'http:' || window.location.protocol === 'https:';
+        if (!isAbsoluteUrl && !isHttpHost) {
+          return Promise.resolve({ gltf: null, reason: 'preview' });
+        }
+
+        const tryLoad = (candidateUrl) => new Promise((resolve) => {
+          try {
+            this.gltfLoader.load(
+              candidateUrl,
+              (gltf) => resolve(gltf),
+              undefined,
+              () => resolve(null)
+            );
+          } catch (err) {
+            resolve(null);
+          }
         });
+
+        return (async () => {
+          const candidates = [url];
+          const lower = url.toLowerCase();
+          if (lower !== url) candidates.push(lower);
+
+          for (const candidate of candidates) {
+            const gltf = await tryLoad(candidate);
+            if (gltf) {
+              this.glbCache[url] = gltf;
+              return { gltf, reason: 'ok' };
+            }
+          }
+          return { gltf: null, reason: 'not_found' };
+        })();
       }
 
       async setKidAvatar(kid) {
@@ -1052,28 +1051,42 @@
           modelFile: kid.modelFile,
           hairColor: kid.hairColor,
           skinColor: kid.skinColor,
-          equipped: kid.equipped
+          equipped: kid.equipped,
+          unlockedAnimations: kid.unlockedAnimations || []
         });
         if (key === this.currentKey) return;
         this.currentKey = key;
+        this.currentKidId = kid.id;
 
         const token = ++this.loadToken;
-        const modelUrl = kid.modelFile || slugifyModelName(kid.name);
+        const modelUrl = normalizeModelPath(kid.modelFile, kid.name);
+
+        const hint = document.getElementById('glb-hint-pill');
+        const hintFile = document.getElementById('glb-hint-filename');
+        if (hint && hintFile) {
+          hint.classList.remove('hidden');
+          hint.innerHTML = `⏳ Loading <span id="glb-hint-filename" class="font-mono text-violet-700">${modelUrl}</span>...`;
+        }
+
         const loaded = await this.loadGlb(modelUrl);
         if (token !== this.loadToken) return;
 
+        // Detach any previously bone-locked accessories from cached Mixamo skeleton
+        this.clearBoneAttachments();
+
         if (this.avatarRoot) this.scene.remove(this.avatarRoot);
+        if (this.auraGroup) { this.scene.remove(this.auraGroup); this.auraGroup = null; this.auraStyle = null; }
         if (this.mixer) { this.mixer.stopAllAction(); this.mixer = null; }
         this.actions = [];
         this.clipNames = [];
         this.activeAction = null;
+        this.activeActionIndex = -1;
 
         this.animParts = { head: null, leftArm: null, rightArm: null };
         this.avatarRoot = new THREE.Group();
 
         if (loaded && loaded.gltf) {
           this.usingGlb = true;
-          // Use the rigged gltf.scene directly (cloning breaks Mixamo SkinnedMesh skeletons in r128)
           const model = loaded.gltf.scene;
           model.position.set(0, 0, 0);
           model.rotation.set(0, 0, 0);
@@ -1101,7 +1114,7 @@
           if (loaded.gltf.animations && loaded.gltf.animations.length > 0) {
             this.mixer = new THREE.AnimationMixer(model);
             this.actions = loaded.gltf.animations.map((clip, idx) => {
-              const cleanName = (clip.name || `Anim ${idx + 1}`)
+              const cleanName = (clip.name || `Move ${idx + 1}`)
                 .replace(/^mixamo\.com\|?/i, '')
                 .replace(/^Armature\|?/i, '')
                 .replace(/[_-]+/g, ' ')
@@ -1111,417 +1124,510 @@
             });
             const idleIdx = this.clipNames.findIndex(n => /idle|stand|breath/i.test(n));
             this.idleActionIndex = idleIdx >= 0 ? idleIdx : 0;
-            this.nextPoseIndex = this.actions.length > 1 ? (this.idleActionIndex + 1) % this.actions.length : 0;
             this.playAnimationByIndex(this.idleActionIndex);
           } else {
-            renderGlbAnimationControls([], -1);
+            renderGlbAnimationControls([], -1, 0);
           }
 
-          // Compute proportional anchors on custom .glb for 3D accessories
+          // Lock 3D accessories directly onto Mixamo skeleton bones (with bounding-box fallback)
           const finalBox = new THREE.Box3().setFromObject(model);
           const h = finalBox.max.y - finalBox.min.y;
-          const anchors = {
+          const fallbackAnchors = {
             headTop: [0, finalBox.max.y - h * 0.03, finalBox.max.z * 0.08],
             eyes: [0, finalBox.max.y - h * 0.13, finalBox.max.z * 0.58],
             neck: [0, finalBox.max.y - h * 0.25, finalBox.max.z * 0.35],
-            back: [0, finalBox.max.y - h * 0.42, finalBox.min.z * 0.65]
+            back: [0, finalBox.max.y - h * 0.42, finalBox.min.z * 0.65],
+            hand: [finalBox.max.x * 0.85, finalBox.max.y - h * 0.52, finalBox.max.z * 0.35]
           };
-          this.attach3DAccessories(this.avatarRoot, kid.equipped, anchors);
+          const bones = this.findMixamoBones(model);
+          this.attach3DAccessories(this.avatarRoot, kid.equipped, fallbackAnchors, bones);
         } else {
           this.usingGlb = false;
-          renderGlbAnimationControls([], -1);
+          renderGlbAnimationControls([], -1, 0);
           const built = this.buildStylizedHumanoid(kid);
           this.avatarRoot.add(built.group);
           this.animParts = built.parts;
-          this.attach3DAccessories(this.avatarRoot, kid.equipped, built.anchors);
+          this.attach3DAccessories(this.avatarRoot, kid.equipped, built.anchors, null);
         }
+
+        // Attach glowing 3D Runway Aura if equipped
+        this.attach3DAura(kid.equipped?.aura);
 
         this.scene.add(this.avatarRoot);
 
+        // Refresh shop panel if currently viewing Moves tab so loaded clips appear
+        if (activeKidTab === 'shop') {
+          renderShopPanel(kid);
+        }
+
         // Toggle .GLB badge vs hint pill
         const badge = document.getElementById('glb-loaded-badge');
-        const hint = document.getElementById('glb-hint-pill');
-        const hintFile = document.getElementById('glb-hint-filename');
         if (badge) badge.classList.toggle('hidden', !this.usingGlb);
-        if (hint) hint.classList.toggle('hidden', this.usingGlb);
-        if (hintFile) hintFile.textContent = modelUrl;
+        if (hint) {
+          hint.classList.toggle('hidden', this.usingGlb);
+          if (!this.usingGlb) {
+            if (loaded && loaded.reason === 'preview') {
+              hint.innerHTML = `Preview mode — open on GitHub Pages for <span id="glb-hint-filename" class="font-mono text-violet-700">${modelUrl}</span>`;
+            } else {
+              hint.innerHTML = `Couldn't find <span id="glb-hint-filename" class="font-mono text-rose-600">${modelUrl}</span> — check GitHub models/ folder`;
+            }
+          }
+        }
       }
 
-      playAnimationByIndex(index) {
-        if (!this.actions || !this.actions[index]) return;
-        const next = this.actions[index];
-        next.reset();
-        next.setLoop(THREE.LoopRepeat, Infinity);
-        if (this.activeAction && this.activeAction !== next) {
-          next.crossFadeFrom(this.activeAction, 0.3, true);
+      clearBoneAttachments() {
+        if (!Array.isArray(this.attachedBoneItems)) {
+          this.attachedBoneItems = [];
+          return;
         }
-        next.play();
-        this.activeAction = next;
-        renderGlbAnimationControls(this.clipNames, index);
+        this.attachedBoneItems.forEach(item => {
+          if (item && item.parent) item.parent.remove(item);
+        });
+        this.attachedBoneItems = [];
+      }
+
+      playAnimationByIndex(idx) {
+        if (!this.actions || idx < 0 || idx >= this.actions.length) return;
+        const nextAction = this.actions[idx];
+        if (this.activeAction && this.activeAction !== nextAction) {
+          this.activeAction.fadeOut(0.25);
+        }
+        nextAction.reset().fadeIn(0.25).play();
+        this.activeAction = nextAction;
+        this.activeActionIndex = idx;
+        renderGlbAnimationControls(this.clipNames, this.activeActionIndex, this.idleActionIndex);
+      }
+
+      findMixamoBones(model) {
+        const bones = { head: null, neck: null, spine: null, rightHand: null };
+        if (!model) return bones;
+
+        model.traverse(obj => {
+          if (!obj.isBone && obj.type !== 'Bone') return;
+          const n = (obj.name || '').toLowerCase();
+          if (!bones.head && /(^|[:_])head$/.test(n)) {
+            bones.head = obj;
+          } else if (!bones.neck && /neck/.test(n)) {
+            bones.neck = obj;
+          } else if (!bones.spine && /spine2|upperchest|chest/.test(n)) {
+            bones.spine = obj;
+          } else if (!bones.rightHand && /(righthand|hand_r|r_hand)$/.test(n)) {
+            bones.rightHand = obj;
+          }
+        });
+
+        // Broader fallback match if exact suffixes differed
+        if (!bones.spine) {
+          model.traverse(obj => {
+            if ((obj.isBone || obj.type === 'Bone') && !bones.spine && /spine/.test((obj.name || '').toLowerCase())) {
+              bones.spine = obj;
+            }
+          });
+        }
+        return bones;
       }
 
       buildStylizedHumanoid(kid) {
-        const g = new THREE.Group();
-        const eq = kid.equipped || {};
-        const shirtItem = WARDROBE_BY_ID[eq.shirt] || null;
-        const pantsItem = WARDROBE_BY_ID[eq.pants] || null;
-        const shoesItem = WARDROBE_BY_ID[eq.shoes] || null;
-
+        const group = new THREE.Group();
         const skinMat = new THREE.MeshStandardMaterial({ color: kid.skinColor || '#f6cfa6', roughness: 0.55 });
-        const hairMat = new THREE.MeshStandardMaterial({ color: kid.hairColor || '#4a2e1b', roughness: 0.6 });
-        const shirtMat = new THREE.MeshStandardMaterial({ color: shirtItem ? shirtItem.color : 0x8b5cf6, roughness: 0.5 });
-        const shirtAccentMat = new THREE.MeshStandardMaterial({ color: shirtItem ? shirtItem.accent : 0xfef08a, roughness: 0.4 });
-        const pantsMat = new THREE.MeshStandardMaterial({ color: pantsItem ? pantsItem.color : 0x3b82f6, roughness: 0.55 });
-        const shoesMat = new THREE.MeshStandardMaterial({ color: shoesItem ? shoesItem.color : 0xef4444, roughness: 0.4 });
-        const shoeSoleMat = new THREE.MeshStandardMaterial({ color: shoesItem ? shoesItem.accent : 0xffffff, roughness: 0.3 });
+        const hairMat = new THREE.MeshStandardMaterial({ color: kid.hairColor || '#4a2e1b', roughness: 0.65 });
+        const shirtMat = new THREE.MeshStandardMaterial({ color: 0x8b5cf6, roughness: 0.45 });
+        const pantsMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.6 });
+        const shoeMat = new THREE.MeshStandardMaterial({ color: 0xf43f5e, roughness: 0.4 });
+        const eyeMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.2 });
+        const blushMat = new THREE.MeshStandardMaterial({ color: 0xf9a8d4, roughness: 0.5 });
 
-        // --- LEGS & PANTS / SKIRT ---
-        const isSkirt = pantsItem && pantsItem.style === 'skirt';
-        const isShorts = pantsItem && pantsItem.style === 'shorts';
-        const isBoots = shoesItem && shoesItem.style === 'boots';
+        // Legs & Shoes (standing on pedestal y = -1.09)
+        [-0.14, 0.14].forEach(x => {
+          const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.075, 0.72, 16), pantsMat);
+          leg.position.set(x, -0.66, 0);
+          group.add(leg);
 
-        [-0.17, 0.17].forEach(lx => {
-          const legGroup = new THREE.Group();
-          legGroup.position.set(lx, -0.58, 0);
-
-          // Upper leg
-          const upperMat = isSkirt ? skinMat : pantsMat;
-          const upperLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.095, 0.44, 18), upperMat);
-          upperLeg.position.y = 0.05;
-          legGroup.add(upperLeg);
-
-          // Lower leg
-          const lowerMat = (isSkirt || isShorts) ? skinMat : pantsMat;
-          const lowerLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.092, 0.082, 0.42, 18), isBoots ? shoesMat : lowerMat);
-          lowerLeg.position.y = -0.28;
-          legGroup.add(lowerLeg);
-
-          // Shoe
-          const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.13, 0.34), shoesMat);
-          shoe.position.set(0, -0.45, 0.05);
-          legGroup.add(shoe);
-
-          const sole = new THREE.Mesh(new THREE.BoxGeometry(0.21, 0.04, 0.35), shoeSoleMat);
-          sole.position.set(0, -0.505, 0.05);
-          legGroup.add(sole);
-
-          g.add(legGroup);
+          const shoe = new THREE.Mesh(new THREE.SphereGeometry(0.11, 16, 12), shoeMat);
+          shoe.scale.set(0.9, 0.58, 1.35);
+          shoe.position.set(x, -1.03, 0.05);
+          group.add(shoe);
         });
 
-        // Hips / Waist or Skirt
-        if (isSkirt) {
-          const skirt = new THREE.Mesh(new THREE.ConeGeometry(0.45, 0.52, 24), pantsMat);
-          skirt.position.set(0, -0.42, 0);
-          g.add(skirt);
-          const trim = new THREE.Mesh(new THREE.TorusGeometry(0.43, 0.028, 10, 28), new THREE.MeshStandardMaterial({ color: pantsItem.accent, roughness: 0.3 }));
-          trim.rotation.x = Math.PI / 2;
-          trim.position.set(0, -0.66, 0);
-          g.add(trim);
-        } else {
-          const hips = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.27, 0.24, 20), pantsMat);
-          hips.position.set(0, -0.28, 0);
-          g.add(hips);
-        }
+        // Torso
+        const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.22, 0.68, 20), shirtMat);
+        torso.position.y = -0.02;
+        group.add(torso);
 
-        // --- TORSO / SHIRT ---
-        const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.27, 0.68, 22), shirtMat);
-        torso.position.set(0, 0.14, 0);
-        g.add(torso);
+        // Neck
+        const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.09, 0.14, 14), skinMat);
+        neck.position.y = 0.36;
+        group.add(neck);
 
-        // Chest graphic / jacket stripe
-        if (shirtItem && (shirtItem.style === 'jacket' || shirtItem.style === 'sparkle')) {
-          const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.62, 0.57), shirtAccentMat);
-          stripe.position.set(0, 0.14, 0);
-          g.add(stripe);
-        } else {
-          const badge = new THREE.Mesh(new THREE.SphereGeometry(0.11, 14, 14), shirtAccentMat);
-          badge.scale.set(1.1, 1.1, 0.35);
-          badge.position.set(0, 0.22, 0.27);
-          g.add(badge);
-        }
+        // Arms (pivoted at shoulder)
+        const leftArm = new THREE.Group();
+        leftArm.position.set(-0.3, 0.26, 0);
+        const lArmMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.055, 0.56, 14), shirtMat);
+        lArmMesh.position.y = -0.26;
+        const lHand = new THREE.Mesh(new THREE.SphereGeometry(0.068, 14, 14), skinMat);
+        lHand.position.y = -0.56;
+        leftArm.add(lArmMesh, lHand);
+        group.add(leftArm);
 
-        // --- ARMS (with sleeve colors) ---
-        const longSleeve = shirtItem && (shirtItem.style === 'hoodie' || shirtItem.style === 'jacket' || shirtItem.style === 'sweater');
-        const buildArm = (side) => {
-          const armPivot = new THREE.Group();
-          armPivot.position.set(side * 0.38, 0.42, 0);
+        const rightArm = new THREE.Group();
+        rightArm.position.set(0.3, 0.26, 0);
+        const rArmMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.055, 0.56, 14), shirtMat);
+        rArmMesh.position.y = -0.26;
+        const rHand = new THREE.Mesh(new THREE.SphereGeometry(0.068, 14, 14), skinMat);
+        rHand.position.y = -0.56;
+        rightArm.add(rArmMesh, rHand);
+        group.add(rightArm);
 
-          const shoulder = new THREE.Mesh(new THREE.SphereGeometry(0.11, 16, 16), shirtMat);
-          armPivot.add(shoulder);
-
-          const upperArm = new THREE.Mesh(new THREE.CylinderGeometry(0.088, 0.08, 0.28, 16), shirtMat);
-          upperArm.position.y = -0.15;
-          armPivot.add(upperArm);
-
-          const lowerArm = new THREE.Mesh(new THREE.CylinderGeometry(0.078, 0.07, 0.28, 16), longSleeve ? shirtMat : skinMat);
-          lowerArm.position.y = -0.4;
-          armPivot.add(lowerArm);
-
-          const hand = new THREE.Mesh(new THREE.SphereGeometry(0.082, 14, 14), skinMat);
-          hand.position.y = -0.56;
-          armPivot.add(hand);
-
-          armPivot.rotation.z = side * 0.14;
-          return armPivot;
-        };
-
-        const leftArm = buildArm(-1);
-        const rightArm = buildArm(1);
-        g.add(leftArm);
-        g.add(rightArm);
-
-        // --- NECK & HEAD ---
-        const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.11, 0.16, 16), skinMat);
-        neck.position.set(0, 0.53, 0);
-        g.add(neck);
-
+        // Head Group
         const headGroup = new THREE.Group();
-        headGroup.position.set(0, 0.85, 0);
+        headGroup.position.set(0, 0.66, 0);
 
-        const head = new THREE.Mesh(new THREE.SphereGeometry(0.32, 26, 26), skinMat);
-        headGroup.add(head);
+        const headMesh = new THREE.Mesh(new THREE.SphereGeometry(0.28, 24, 24), skinMat);
+        headGroup.add(headMesh);
 
-        // Hair cap & cute side tufts
-        const hairCap = new THREE.Mesh(new THREE.SphereGeometry(0.34, 24, 24, 0, Math.PI * 2, 0, Math.PI * 0.58), hairMat);
-        hairCap.position.set(0, 0.03, -0.02);
+        // Hair cap & side locks
+        const hairCap = new THREE.Mesh(new THREE.SphereGeometry(0.295, 24, 24, 0, Math.PI * 2, 0, Math.PI * 0.58), hairMat);
+        hairCap.rotation.x = -0.22;
+        hairCap.position.y = 0.02;
         headGroup.add(hairCap);
 
-        const backHair = new THREE.Mesh(new THREE.SphereGeometry(0.28, 18, 18), hairMat);
-        backHair.scale.set(1.15, 1.15, 0.65);
-        backHair.position.set(0, -0.04, -0.16);
-        headGroup.add(backHair);
+        const hairBack = new THREE.Mesh(new THREE.SphereGeometry(0.27, 20, 20), hairMat);
+        hairBack.scale.set(1.05, 1.15, 0.72);
+        hairBack.position.set(0, -0.04, -0.1);
+        headGroup.add(hairBack);
 
-        // Eyes & blush & smile
-        const eyeMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.15 });
-        const whiteMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.1 });
-        const blushMat = new THREE.MeshStandardMaterial({ color: 0xfda4af, roughness: 0.6 });
-
-        [-0.11, 0.11].forEach(ex => {
-          const eye = new THREE.Mesh(new THREE.SphereGeometry(0.042, 14, 14), eyeMat);
-          eye.position.set(ex, 0.02, 0.285);
+        // Eyes & Blush
+        [-0.095, 0.095].forEach(x => {
+          const eye = new THREE.Mesh(new THREE.SphereGeometry(0.032, 12, 12), eyeMat);
+          eye.position.set(x, 0.02, 0.255);
           headGroup.add(eye);
 
-          const glint = new THREE.Mesh(new THREE.SphereGeometry(0.015, 10, 10), whiteMat);
-          glint.position.set(ex + 0.014, 0.035, 0.32);
-          headGroup.add(glint);
-
-          const blush = new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 12), blushMat);
-          blush.scale.set(1.2, 0.6, 0.35);
-          blush.position.set(ex * 1.45, -0.06, 0.27);
+          const blush = new THREE.Mesh(new THREE.SphereGeometry(0.036, 10, 10), blushMat);
+          blush.scale.set(1.2, 0.65, 0.4);
+          blush.position.set(x * 1.45, -0.045, 0.24);
           headGroup.add(blush);
         });
 
-        const smile = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.014, 8, 16, Math.PI), new THREE.MeshStandardMaterial({ color: 0xbe123c }));
+        // Smile
+        const smile = new THREE.Mesh(
+          new THREE.TorusGeometry(0.055, 0.012, 8, 16, Math.PI),
+          new THREE.MeshBasicMaterial({ color: 0x9f1239 })
+        );
         smile.rotation.z = Math.PI;
-        smile.position.set(0, -0.075, 0.295);
+        smile.position.set(0, -0.06, 0.26);
         headGroup.add(smile);
 
-        g.add(headGroup);
+        group.add(headGroup);
 
         return {
-          group: g,
+          group,
           parts: { head: headGroup, leftArm, rightArm },
           anchors: {
-            headTop: [0, 1.16, 0.02],
-            eyes: [0, 0.87, 0.31],
-            neck: [0, 0.50, 0.08],
-            back: [0, 0.22, -0.32]
+            headTop: [0, 0.92, 0],
+            eyes: [0, 0.68, 0.27],
+            neck: [0, 0.34, 0.06],
+            back: [0, 0.08, -0.25],
+            hand: [0.36, -0.28, 0.08]
           }
         };
       }
 
-      attach3DAccessories(root, equipped, anchors) {
-        if (!equipped) return;
+      buildAccessoryMesh(item) {
+        const g = new THREE.Group();
+        const mainMat = new THREE.MeshStandardMaterial({ color: item.color, roughness: 0.35, metalness: 0.15 });
+        const accMat = new THREE.MeshStandardMaterial({ color: item.accent, roughness: 0.25, metalness: 0.25 });
 
-        // 1. HEADWEAR (Hats / Crown / Bow / Ears)
-        const hat = WARDROBE_BY_ID[equipped.head];
-        if (hat) {
-          const hg = new THREE.Group();
-          hg.position.set(...anchors.headTop);
-          const m1 = new THREE.MeshStandardMaterial({ color: hat.color, roughness: 0.35, metalness: hat.style === 'crown' ? 0.5 : 0.1 });
-          const m2 = new THREE.MeshStandardMaterial({ color: hat.accent, roughness: 0.3 });
-
-          if (hat.style === 'cap') {
-            const dome = new THREE.Mesh(new THREE.SphereGeometry(0.32, 20, 14, 0, Math.PI * 2, 0, Math.PI * 0.5), m1);
-            const brim = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.04, 0.32), m1);
-            brim.position.set(0, 0.02, 0.24);
-            hg.add(dome, brim);
-          } else if (hat.style === 'beanie') {
-            const dome = new THREE.Mesh(new THREE.SphereGeometry(0.32, 20, 14, 0, Math.PI * 2, 0, Math.PI * 0.55), m1);
-            const cuff = new THREE.Mesh(new THREE.TorusGeometry(0.31, 0.06, 10, 24), m2);
-            cuff.rotation.x = Math.PI / 2;
-            const pom = new THREE.Mesh(new THREE.SphereGeometry(0.09, 14, 14), m2);
-            pom.position.y = 0.36;
-            hg.add(dome, cuff, pom);
-          } else if (hat.style === 'sunhat' || hat.style === 'cowboy') {
-            const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.54, 0.56, 0.04, 28), m1);
-            const top = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.3, 0.26, 22), m1);
-            top.position.y = 0.14;
-            const band = new THREE.Mesh(new THREE.TorusGeometry(0.29, 0.03, 10, 24), m2);
+        if (item.slot === 'head') {
+          if (item.style === 'cap') {
+            const dome = new THREE.Mesh(new THREE.SphereGeometry(0.29, 20, 14, 0, Math.PI * 2, 0, Math.PI * 0.55), mainMat);
+            const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.3, 0.03, 20, 1, false, -Math.PI * 0.38, Math.PI * 0.76), accMat);
+            brim.position.set(0, 0.02, 0.12);
+            g.add(dome, brim);
+          } else if (item.style === 'beanie') {
+            const dome = new THREE.Mesh(new THREE.SphereGeometry(0.295, 20, 14, 0, Math.PI * 2, 0, Math.PI * 0.58), mainMat);
+            const pom = new THREE.Mesh(new THREE.SphereGeometry(0.08, 12, 12), accMat);
+            pom.position.y = 0.32;
+            g.add(dome, pom);
+          } else if (item.style === 'sunhat' || item.style === 'cowboy') {
+            const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.48, 0.035, 24), mainMat);
+            const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.27, 0.2, 20), mainMat);
+            crown.position.y = 0.11;
+            const band = new THREE.Mesh(new THREE.TorusGeometry(0.26, 0.025, 8, 24), accMat);
             band.rotation.x = Math.PI / 2;
             band.position.y = 0.05;
-            hg.add(brim, top, band);
-          } else if (hat.style === 'catears') {
-            const band = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.028, 10, 24, Math.PI), m1);
-            [-0.2, 0.2].forEach(ex => {
-              const ear = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.24, 4), m1);
-              ear.position.set(ex, 0.24, 0);
-              ear.rotation.z = ex > 0 ? -0.35 : 0.35;
-              hg.add(ear);
+            g.add(brim, crown, band);
+          } else if (item.style === 'catears') {
+            const band = new THREE.Mesh(new THREE.TorusGeometry(0.27, 0.025, 8, 24, Math.PI), mainMat);
+            [-0.17, 0.17].forEach(x => {
+              const ear = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.19, 4), mainMat);
+              ear.position.set(x, 0.24, 0);
+              ear.rotation.z = x < 0 ? 0.25 : -0.25;
+              g.add(ear);
             });
-            hg.add(band);
-          } else if (hat.style === 'bow') {
-            const leftLoop = new THREE.Mesh(new THREE.SphereGeometry(0.14, 14, 14), m1);
-            leftLoop.scale.set(1.3, 0.85, 0.45);
-            leftLoop.position.set(-0.15, 0.08, 0.05);
-            const rightLoop = leftLoop.clone();
-            rightLoop.position.x = 0.15;
-            const knot = new THREE.Mesh(new THREE.SphereGeometry(0.07, 12, 12), m2);
-            knot.position.set(0, 0.08, 0.08);
-            hg.add(leftLoop, rightLoop, knot);
-          } else {
-            // Crystal Tiara / Crown
-            const base = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.035, 10, 24), m1);
-            base.rotation.x = Math.PI / 2;
-            base.position.y = 0.06;
-            hg.add(base);
+            g.add(band);
+          } else if (item.style === 'bow') {
+            const center = new THREE.Mesh(new THREE.SphereGeometry(0.055, 12, 12), accMat);
+            center.position.y = 0.1;
+            [-0.11, 0.11].forEach(x => {
+              const loop = new THREE.Mesh(new THREE.SphereGeometry(0.1, 12, 12), mainMat);
+              loop.scale.set(1.2, 0.75, 0.55);
+              loop.position.set(x, 0.11, 0.04);
+              g.add(loop);
+            });
+            g.add(center);
+          } else if (item.style === 'crown') {
+            const base = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.2, 0.12, 16, 1, true), mainMat);
+            base.position.y = 0.08;
+            g.add(base);
             for (let i = 0; i < 5; i++) {
               const ang = (i / 5) * Math.PI * 2;
-              const spike = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.18, 6), m1);
-              spike.position.set(Math.sin(ang) * 0.21, 0.16, Math.cos(ang) * 0.21);
-              hg.add(spike);
+              const spike = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.13, 6), mainMat);
+              spike.position.set(Math.cos(ang) * 0.2, 0.18, Math.sin(ang) * 0.2);
+              g.add(spike);
             }
-            const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.06), m2);
-            gem.position.set(0, 0.16, 0.23);
-            hg.add(gem);
+            const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.045), accMat);
+            gem.position.set(0, 0.12, 0.21);
+            g.add(gem);
+          } else if (item.style === 'halo') {
+            const halo = new THREE.Mesh(
+              new THREE.TorusGeometry(0.24, 0.032, 12, 32),
+              new THREE.MeshStandardMaterial({ color: item.color, emissive: item.accent, emissiveIntensity: 0.7 })
+            );
+            halo.rotation.x = Math.PI / 2;
+            halo.position.y = 0.24;
+            g.add(halo);
           }
-          root.add(hg);
-        }
-
-        // 2. EYEWEAR (Glasses / Shades / Visor)
-        const face = WARDROBE_BY_ID[equipped.face];
-        if (face) {
-          const fg = new THREE.Group();
-          fg.position.set(...anchors.eyes);
-          const frameMat = new THREE.MeshStandardMaterial({ color: face.color, roughness: 0.2, metalness: 0.35 });
-          const lensMat = new THREE.MeshStandardMaterial({ color: face.accent, roughness: 0.1, metalness: 0.4, transparent: true, opacity: 0.85 });
-
-          if (face.style === 'visor') {
-            const visor = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.14, 0.08), lensMat);
-            const rim = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.03, 0.09), frameMat);
-            rim.position.y = 0.07;
-            fg.add(visor, rim);
+        } else if (item.slot === 'face') {
+          if (item.style === 'visor') {
+            const visor = new THREE.Mesh(
+              new THREE.BoxGeometry(0.36, 0.1, 0.08),
+              new THREE.MeshStandardMaterial({ color: item.color, emissive: item.accent, emissiveIntensity: 0.4, roughness: 0.15 })
+            );
+            g.add(visor);
           } else {
-            const bridge = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.025, 0.03), frameMat);
-            fg.add(bridge);
-            [-0.12, 0.12].forEach(lx => {
-              const lensGeo = face.style === 'round'
-                ? new THREE.CylinderGeometry(0.085, 0.085, 0.03, 20)
-                : new THREE.BoxGeometry(0.17, 0.11, 0.03);
-              const lens = new THREE.Mesh(lensGeo, face.style === 'shades' ? frameMat : lensMat);
-              if (face.style === 'round') lens.rotation.x = Math.PI / 2;
-              lens.position.set(lx, 0, 0.02);
-              fg.add(lens);
+            const bridge = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.022, 0.022), mainMat);
+            g.add(bridge);
+            [-0.1, 0.1].forEach(x => {
+              const lens = new THREE.Mesh(
+                item.style === 'round' ? new THREE.TorusGeometry(0.065, 0.014, 8, 20) : new THREE.BoxGeometry(0.13, 0.085, 0.026),
+                mainMat
+              );
+              lens.position.set(x, 0, 0);
+              g.add(lens);
             });
           }
-          root.add(fg);
-        }
-
-        // 3. JEWELRY & NECKWEAR (Necklaces, Pearls, Scarf, Bow Tie)
-        const neck = WARDROBE_BY_ID[equipped.neck];
-        if (neck) {
-          const ng = new THREE.Group();
-          ng.position.set(...anchors.neck);
-          const m1 = new THREE.MeshStandardMaterial({ color: neck.color, roughness: 0.25, metalness: 0.45 });
-          const m2 = new THREE.MeshStandardMaterial({ color: neck.accent, roughness: 0.2, metalness: 0.3 });
-
-          if (neck.style === 'pearls' || neck.style === 'rainbow') {
-            const rainbowColors = [0xef4444, 0xf59e0b, 0x10b981, 0x3b82f6, 0xa855f7, 0xec4899];
-            for (let i = 0; i < 12; i++) {
-              const ang = (i / 12) * Math.PI * 2;
-              const bMat = neck.style === 'rainbow'
-                ? new THREE.MeshStandardMaterial({ color: rainbowColors[i % rainbowColors.length], roughness: 0.25 })
-                : m1;
-              const bead = new THREE.Mesh(new THREE.SphereGeometry(0.038, 12, 12), bMat);
-              bead.position.set(Math.sin(ang) * 0.17, -0.02, Math.cos(ang) * 0.17 - 0.06);
-              ng.add(bead);
-            }
-          } else if (neck.style === 'scarf') {
-            const wrap = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.065, 12, 24), m1);
+        } else if (item.slot === 'neck') {
+          if (item.style === 'scarf') {
+            const wrap = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.055, 10, 24), mainMat);
             wrap.rotation.x = Math.PI / 2;
-            const tail = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.28, 0.05), m2);
-            tail.position.set(0.12, -0.16, 0.16);
-            tail.rotation.z = 0.15;
-            ng.add(wrap, tail);
-          } else if (neck.style === 'bowtie') {
-            const l = new THREE.Mesh(new THREE.ConeGeometry(0.075, 0.14, 4), m1);
-            l.rotation.z = -Math.PI / 2;
-            l.position.set(-0.07, -0.02, 0.14);
-            const r = new THREE.Mesh(new THREE.ConeGeometry(0.075, 0.14, 4), m1);
-            r.rotation.z = Math.PI / 2;
-            r.position.set(0.07, -0.02, 0.14);
-            const c = new THREE.Mesh(new THREE.SphereGeometry(0.04, 10, 10), m2);
-            c.position.set(0, -0.02, 0.15);
-            ng.add(l, r, c);
-          } else {
-            // Gold Chain / Heart Locket Pendant
-            const chain = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.018, 8, 24), m1);
-            chain.rotation.x = Math.PI / 2 + 0.25;
-            chain.position.set(0, -0.02, -0.05);
-            const pendant = new THREE.Mesh(new THREE.OctahedronGeometry(0.065), m2);
-            pendant.position.set(0, -0.09, 0.14);
-            ng.add(chain, pendant);
-          }
-          root.add(ng);
-        }
-
-        // 4. BACK EXTRAS (Backpack, Fairy Wings, Cape, Guitar)
-        const back = WARDROBE_BY_ID[equipped.back];
-        if (back) {
-          const bg = new THREE.Group();
-          bg.position.set(...anchors.back);
-          const m1 = new THREE.MeshStandardMaterial({ color: back.color, roughness: 0.4 });
-          const m2 = new THREE.MeshStandardMaterial({ color: back.accent, roughness: 0.35 });
-
-          if (back.style === 'backpack') {
-            const pack = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.48, 0.22), m1);
-            const pocket = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.2, 0.08), m2);
-            pocket.position.set(0, -0.1, -0.13);
-            bg.add(pack, pocket);
-          } else if (back.style === 'wings') {
-            const wMat = new THREE.MeshStandardMaterial({ color: back.color, emissive: back.accent, emissiveIntensity: 0.25, transparent: true, opacity: 0.85, side: THREE.DoubleSide });
-            [-1, 1].forEach(side => {
-              const upper = new THREE.Mesh(new THREE.SphereGeometry(0.32, 16, 16), wMat);
-              upper.scale.set(1.3, 0.75, 0.12);
-              upper.position.set(side * 0.42, 0.16, -0.08);
-              upper.rotation.z = side * 0.35;
-              const lower = new THREE.Mesh(new THREE.SphereGeometry(0.22, 14, 14), wMat);
-              lower.scale.set(1.1, 0.7, 0.12);
-              lower.position.set(side * 0.32, -0.16, -0.08);
-              lower.rotation.z = -side * 0.25;
-              bg.add(upper, lower);
+            const tail = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.28, 0.045), accMat);
+            tail.position.set(0.08, -0.14, 0.15);
+            g.add(wrap, tail);
+          } else if (item.style === 'bowtie') {
+            const knot = new THREE.Mesh(new THREE.SphereGeometry(0.035, 10, 10), accMat);
+            knot.position.z = 0.12;
+            [-0.075, 0.075].forEach(x => {
+              const wing = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.1, 4), mainMat);
+              wing.rotation.z = x < 0 ? -Math.PI / 2 : Math.PI / 2;
+              wing.position.set(x, 0, 0.12);
+              g.add(wing);
             });
-          } else if (back.style === 'cape') {
-            const cape = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.95, 0.05), m1);
-            cape.position.set(0, -0.25, -0.08);
-            cape.rotation.x = 0.18;
-            bg.add(cape);
-          } else if (back.style === 'guitar') {
-            const body = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.24, 0.08, 16), m1);
-            body.rotation.x = Math.PI / 2;
-            const neckG = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.65, 0.05), m2);
-            neckG.position.y = 0.42;
-            bg.rotation.z = -0.45;
-            bg.add(body, neckG);
+            g.add(knot);
+          } else {
+            const chain = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.02, 8, 24), mainMat);
+            chain.rotation.x = Math.PI / 2;
+            const charm = new THREE.Mesh(new THREE.OctahedronGeometry(0.055), accMat);
+            charm.position.set(0, -0.05, 0.16);
+            g.add(chain, charm);
           }
-          root.add(bg);
+        } else if (item.slot === 'hand') {
+          if (item.style === 'wand' || item.style === 'sword') {
+            const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.55, 10), mainMat);
+            stick.position.y = 0.22;
+            const tip = new THREE.Mesh(
+              new THREE.OctahedronGeometry(item.style === 'sword' ? 0.09 : 0.075),
+              new THREE.MeshStandardMaterial({ color: item.accent, emissive: item.accent, emissiveIntensity: 0.6 })
+            );
+            tip.position.y = 0.52;
+            g.add(stick, tip);
+          } else if (item.style === 'mic') {
+            const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.02, 0.22, 10), mainMat);
+            handle.position.y = 0.08;
+            const head = new THREE.Mesh(new THREE.SphereGeometry(0.06, 12, 12), accMat);
+            head.position.y = 0.22;
+            g.add(handle, head);
+          } else {
+            const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.02, 0.18, 10), mainMat);
+            const puff = new THREE.Mesh(new THREE.DodecahedronGeometry(0.12), accMat);
+            puff.position.y = 0.14;
+            g.add(stem, puff);
+          }
+        } else if (item.slot === 'back') {
+          if (item.style === 'backpack') {
+            const pack = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.38, 0.16), mainMat);
+            const pocket = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.16, 0.06), accMat);
+            pocket.position.set(0, -0.06, -0.09);
+            g.add(pack, pocket);
+          } else if (item.style === 'wings') {
+            const wingMat = new THREE.MeshStandardMaterial({ color: item.color, emissive: item.accent, emissiveIntensity: 0.25, transparent: true, opacity: 0.85 });
+            [-1, 1].forEach(side => {
+              const upper = new THREE.Mesh(new THREE.SphereGeometry(0.24, 14, 12), wingMat);
+              upper.scale.set(1.5, 0.9, 0.12);
+              upper.position.set(side * 0.34, 0.14, -0.06);
+              upper.rotation.z = side * 0.32;
+              const lower = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 12), accMat);
+              lower.scale.set(1.2, 0.8, 0.1);
+              lower.position.set(side * 0.26, -0.1, -0.06);
+              g.add(upper, lower);
+            });
+          } else if (item.style === 'cape') {
+            const cape = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.72, 0.04), mainMat);
+            cape.position.set(0, -0.22, -0.08);
+            cape.rotation.x = 0.16;
+            g.add(cape);
+          } else if (item.style === 'guitar') {
+            const body = new THREE.Mesh(new THREE.SphereGeometry(0.18, 14, 12), mainMat);
+            body.scale.set(1, 1.3, 0.35);
+            const neck = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.46, 0.04), accMat);
+            neck.position.y = 0.34;
+            g.add(body, neck);
+            g.rotation.z = -0.55;
+          }
         }
+        return g;
+      }
+
+      attach3DAccessories(root, equipped, fallbackAnchors, bones) {
+        if (!equipped) return;
+        const slots = ['head', 'face', 'neck', 'hand', 'back'];
+
+        slots.forEach(slot => {
+          const itemId = equipped[slot];
+          if (!itemId) return;
+          const item = WARDROBE_BY_ID[itemId];
+          if (!item) return;
+
+          const meshGroup = this.buildAccessoryMesh(item);
+
+          // Try locking directly onto Mixamo skeleton bone when a .glb is loaded
+          let targetBone = null;
+          let worldScale = 0.62;
+          let worldOffset = [0, 0, 0];
+
+          if (bones) {
+            if (slot === 'head' && bones.head) {
+              targetBone = bones.head;
+              worldScale = 0.56;
+              worldOffset = [0, 0.14, 0.01];
+            } else if (slot === 'face' && bones.head) {
+              targetBone = bones.head;
+              worldScale = 0.52;
+              worldOffset = [0, 0.05, 0.12];
+            } else if (slot === 'neck' && bones.neck) {
+              targetBone = bones.neck;
+              worldScale = 0.6;
+              worldOffset = [0, -0.02, 0.03];
+            } else if (slot === 'back' && bones.spine) {
+              targetBone = bones.spine;
+              worldScale = 0.78;
+              worldOffset = [0, 0.04, -0.15];
+            } else if (slot === 'hand' && bones.rightHand) {
+              targetBone = bones.rightHand;
+              worldScale = 0.65;
+              worldOffset = [0, 0.05, 0.02];
+            }
+          }
+
+          if (targetBone) {
+            const bScale = new THREE.Vector3();
+            targetBone.getWorldScale(bScale);
+            const inv = 1 / Math.max(bScale.y, 0.0001);
+            meshGroup.scale.setScalar(worldScale * inv);
+            meshGroup.position.set(worldOffset[0] * inv, worldOffset[1] * inv, worldOffset[2] * inv);
+            targetBone.add(meshGroup);
+            this.attachedBoneItems.push(meshGroup);
+          } else if (fallbackAnchors) {
+            const anchorKey = slot === 'head' ? 'headTop' : slot === 'face' ? 'eyes' : slot;
+            const pos = fallbackAnchors[anchorKey] || [0, 0, 0];
+            meshGroup.position.set(pos[0], pos[1], pos[2]);
+            if (this.usingGlb) meshGroup.scale.setScalar(0.65);
+            root.add(meshGroup);
+          }
+        });
+      }
+
+      attach3DAura(auraId) {
+        if (!auraId) return;
+        const aura = WARDROBE_BY_ID[auraId];
+        if (!aura) return;
+
+        const ag = new THREE.Group();
+        this.auraStyle = aura.style;
+
+        if (aura.style === 'stars' || aura.style === 'hearts' || aura.style === 'fireflies') {
+          const count = aura.style === 'fireflies' ? 16 : 10;
+          for (let i = 0; i < count; i++) {
+            const geo = aura.style === 'fireflies'
+              ? new THREE.SphereGeometry(0.045, 10, 10)
+              : new THREE.OctahedronGeometry(aura.style === 'hearts' ? 0.085 : 0.075);
+            const mat = new THREE.MeshStandardMaterial({
+              color: i % 2 === 0 ? aura.color : aura.accent,
+              emissive: aura.color,
+              emissiveIntensity: 0.65,
+              roughness: 0.2
+            });
+            const m = new THREE.Mesh(geo, mat);
+            const ang = (i / count) * Math.PI * 2;
+            const rad = 0.95 + (i % 3) * 0.12;
+            m.position.set(Math.cos(ang) * rad, -0.7 + (i / count) * 1.8, Math.sin(ang) * rad);
+            m.userData = { baseY: m.position.y, phase: i * 0.9 };
+            ag.add(m);
+          }
+        } else if (aura.style === 'rainbow') {
+          const rColors = [0xef4444, 0xf59e0b, 0x10b981, 0x3b82f6, 0xa855f7];
+          rColors.forEach((col, i) => {
+            const ring = new THREE.Mesh(
+              new THREE.TorusGeometry(1.05 - i * 0.06, 0.022, 10, 48),
+              new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.45, roughness: 0.2 })
+            );
+            ring.rotation.x = Math.PI / 2;
+            ring.position.y = -1.02 + i * 0.14;
+            ag.add(ring);
+          });
+        } else if (aura.style === 'galaxy') {
+          [0.35, -0.35].forEach((tilt, i) => {
+            const orbit = new THREE.Mesh(
+              new THREE.TorusGeometry(1.08, 0.025, 12, 48),
+              new THREE.MeshStandardMaterial({
+                color: i === 0 ? aura.color : aura.accent,
+                emissive: i === 0 ? aura.color : aura.accent,
+                emissiveIntensity: 0.6
+              })
+            );
+            orbit.rotation.x = Math.PI / 2 + tilt;
+            orbit.position.y = 0.05;
+            ag.add(orbit);
+          });
+        }
+
+        this.auraGroup = ag;
+        this.scene.add(ag);
       }
 
       triggerPose() {
-        if (this.usingGlb && this.actions.length > 1) {
-          this.playAnimationByIndex(this.nextPoseIndex);
-          this.nextPoseIndex = (this.nextPoseIndex + 1) % this.actions.length;
+        const kid = getActiveKid();
+        if (this.usingGlb && this.actions.length > 1 && kid) {
+          const unlockedIndices = this.clipNames
+            .map((name, i) => isAnimationUnlocked(kid, name, i, this.idleActionIndex) ? i : -1)
+            .filter(i => i >= 0);
+
+          if (unlockedIndices.length > 1) {
+            const currPos = unlockedIndices.indexOf(this.activeActionIndex);
+            const nextIdx = unlockedIndices[(currPos + 1) % unlockedIndices.length];
+            this.playAnimationByIndex(nextIdx);
+          } else {
+            showToast('✨ Unlock more 3D moves below with ⭐ stars!');
+          }
         } else {
           this.poseTimer = 1.0;
         }
@@ -1580,6 +1686,19 @@
             if (this.animParts.head) {
               this.animParts.head.rotation.z = Math.sin(t * 1.5) * 0.04;
             }
+          }
+        }
+
+        // Animate 3D Runway Aura
+        if (this.auraGroup) {
+          this.auraGroup.rotation.y = t * (this.auraStyle === 'galaxy' ? 0.8 : 0.45);
+          if (this.auraStyle === 'stars' || this.auraStyle === 'hearts' || this.auraStyle === 'fireflies') {
+            this.auraGroup.children.forEach(c => {
+              if (c.userData && c.userData.baseY !== undefined) {
+                c.position.y = c.userData.baseY + Math.sin(t * 2.4 + c.userData.phase) * 0.12;
+                c.rotation.y += dt * 1.8;
+              }
+            });
           }
         }
 
@@ -1775,11 +1894,57 @@
     function renderShopPanel(kid) {
       renderCategoryPills('shop-category-pills', activeShopCategory, 'selectShopCategory');
 
+      const grid = document.getElementById('shop-items-grid');
+
+      // Special "Moves" Category for Unlockable 3D .GLB Animations
+      if (activeShopCategory === 'moves') {
+        const clips = mainAvatarStage.clipNames || [];
+        const idleIdx = mainAvatarStage.idleActionIndex;
+        const unlockableClips = clips
+          .map((name, idx) => ({ name, idx }))
+          .filter(c => c.idx !== idleIdx);
+
+        if (unlockableClips.length === 0) {
+          grid.innerHTML = `
+            <div class="col-span-full text-center py-8 px-4 bg-violet-50/60 rounded-2xl border-2 border-dashed border-violet-200">
+              <p class="text-2xl mb-1">🎬</p>
+              <p class="font-display font-bold text-sm text-slate-700">No extra 3D moves found on this avatar yet!</p>
+              <p class="text-xs font-bold text-slate-500 mt-1">When a .GLB avatar has multiple animations, Idle is free and all other moves appear here to unlock with ⭐ stars.</p>
+            </div>
+          `;
+        } else {
+          grid.innerHTML = unlockableClips.map(({ name, idx }) => {
+            const unlocked = isAnimationUnlocked(kid, name, idx, idleIdx);
+            const isPlaying = mainAvatarStage.activeActionIndex === idx;
+            const canAfford = kid.stars >= ANIMATION_UNLOCK_COST;
+            return `
+              <div class="rounded-2xl p-3 border-2 flex flex-col justify-between gap-2.5 transition ${isPlaying ? 'bg-emerald-50/70 border-emerald-300' : unlocked ? 'bg-violet-50/40 border-violet-200' : 'bg-white border-slate-200'}">
+                <div class="text-center">
+                  <div class="text-3xl mb-1">${unlocked ? '💃' : '🔒'}</div>
+                  <p class="font-display font-bold text-xs sm:text-sm text-slate-800 leading-tight">${name}</p>
+                  <span class="inline-block mt-1 text-[10px] font-extrabold uppercase tracking-wide text-slate-400">3D Move</span>
+                </div>
+                ${unlocked ? `
+                  <button onclick="selectGlbAnimation(${idx})" class="w-full py-2 rounded-xl font-extrabold text-xs transition active:scale-95 ${isPlaying ? 'bg-emerald-500 text-white shadow-sm' : 'bg-violet-100 hover:bg-violet-200 text-violet-800'}">
+                    ${isPlaying ? '▶ Playing' : '🎬 Play Move'}
+                  </button>
+                ` : `
+                  <button onclick="unlockGlbAnimation(${idx})" class="w-full py-2 rounded-xl font-extrabold text-xs transition active:scale-95 ${canAfford ? 'bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-500 hover:to-orange-600 text-white shadow-sm' : 'bg-slate-200 text-slate-500 cursor-not-allowed'}">
+                    Unlock · ⭐ ${ANIMATION_UNLOCK_COST}
+                  </button>
+                `}
+              </div>
+            `;
+          }).join('');
+        }
+        document.getElementById('shop-rewards-section').classList.add('hidden');
+        return;
+      }
+
       const filtered = activeShopCategory === 'all'
         ? WARDROBE_ITEMS
         : WARDROBE_ITEMS.filter(i => i.slot === activeShopCategory);
 
-      const grid = document.getElementById('shop-items-grid');
       grid.innerHTML = filtered.map(item => {
         const owned = kid.ownedWardrobe.includes(item.id);
         const worn = kid.equipped?.[item.slot] === item.id;
@@ -1911,12 +2076,55 @@
     };
 
     window.selectGlbAnimation = (idx) => {
+      const kid = getActiveKid();
+      const clipName = mainAvatarStage.clipNames[idx];
+      if (!kid || !clipName) return;
+
+      if (!isAnimationUnlocked(kid, clipName, idx, mainAvatarStage.idleActionIndex)) {
+        unlockGlbAnimation(idx);
+        return;
+      }
+
       mainAvatarStage.playAnimationByIndex(idx);
       triggerSparkles();
       playChime('pop');
+      if (activeKidTab === 'shop' && activeShopCategory === 'moves') {
+        renderShopPanel(kid);
+      }
     };
 
-    function renderGlbAnimationControls(names, activeIdx) {
+    function isAnimationUnlocked(kid, clipName, idx, idleIdx) {
+      if (idx === idleIdx) return true;
+      return Array.isArray(kid?.unlockedAnimations) && kid.unlockedAnimations.includes(clipName);
+    }
+
+    window.unlockGlbAnimation = (idx) => {
+      const kid = getActiveKid();
+      const clipName = mainAvatarStage.clipNames[idx];
+      if (!kid || !clipName) return;
+
+      if (isAnimationUnlocked(kid, clipName, idx, mainAvatarStage.idleActionIndex)) {
+        selectGlbAnimation(idx);
+        return;
+      }
+
+      if (kid.stars < ANIMATION_UNLOCK_COST) {
+        showToast(`Need ${ANIMATION_UNLOCK_COST - kid.stars} more ⭐ stars to unlock "${clipName}"!`);
+        return;
+      }
+
+      kid.stars -= ANIMATION_UNLOCK_COST;
+      if (!Array.isArray(kid.unlockedAnimations)) kid.unlockedAnimations = [];
+      kid.unlockedAnimations.push(clipName);
+      persistFamilyState(true);
+      mainAvatarStage.playAnimationByIndex(idx);
+      playChime('success');
+      launchConfetti();
+      triggerSparkles();
+      showToast(`🎬 Unlocked "${clipName}"! Tap it anytime to play!`);
+    };
+
+    function renderGlbAnimationControls(names, activeIdx, idleIdx = 0) {
       const bar = document.getElementById('glb-anim-bar');
       if (!bar) return;
       if (!names || names.length <= 1) {
@@ -1924,12 +2132,23 @@
         bar.innerHTML = '';
         return;
       }
+      const kid = getActiveKid();
       bar.classList.remove('hidden');
-      bar.innerHTML = names.map((name, i) => `
-        <button onclick="selectGlbAnimation(${i})" class="px-3 py-1.5 rounded-xl text-[11px] font-extrabold whitespace-nowrap border transition ${i === activeIdx ? 'bg-violet-600 text-white border-violet-600 shadow-sm' : 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-violet-50'}">
-          🎬 ${name}
-        </button>
-      `).join('');
+      bar.innerHTML = names.map((name, i) => {
+        const unlocked = isAnimationUnlocked(kid, name, i, idleIdx);
+        if (unlocked) {
+          return `
+            <button onclick="selectGlbAnimation(${i})" class="px-3 py-1.5 rounded-xl text-[11px] font-extrabold whitespace-nowrap border transition ${i === activeIdx ? 'bg-violet-600 text-white border-violet-600 shadow-sm' : 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-violet-50'}">
+              🎬 ${name}${i === idleIdx ? ' (Default)' : ''}
+            </button>
+          `;
+        }
+        return `
+          <button onclick="unlockGlbAnimation(${i})" class="px-3 py-1.5 rounded-xl text-[11px] font-extrabold whitespace-nowrap border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 transition">
+            🔒 ${name} · ${ANIMATION_UNLOCK_COST} ⭐
+          </button>
+        `;
+      }).join('');
     }
 
     window.completeChore = (choreId) => {
@@ -2022,17 +2241,16 @@
     window.clearOutfit = () => {
       const kid = getActiveKid();
       if (!kid) return;
-      kid.equipped = { head: null, face: null, neck: null, shirt: null, pants: null, shoes: null, back: null };
+      kid.equipped = { head: null, face: null, neck: null, hand: null, back: null, aura: null };
       persistFamilyState(true);
       playChime('pop');
-      showToast('Outfit reset!');
+      showToast('Look reset!');
     };
 
     window.randomizeOutfit = () => {
       const kid = getActiveKid();
       if (!kid) return;
-      const slots = ['head', 'face', 'neck', 'shirt', 'pants', 'shoes', 'back'];
-      slots.forEach(slot => {
+      EQUIP_SLOTS.forEach(slot => {
         const ownedInSlot = kid.ownedWardrobe
           .map(id => WARDROBE_BY_ID[id])
           .filter(i => i && i.slot === slot);
@@ -2257,12 +2475,12 @@
         avatar: avatarInput.value || '🦄',
         hairColor: hairInput.value || '#4a2e1b',
         skinColor: '#f6cfa6',
-        modelFile: glbInput.value.trim() || slugifyModelName(name),
+        modelFile: normalizeModelPath(glbInput.value, name),
         stars: 30,
-        ownedWardrobe: ['shirt_sky_tee', 'pants_jeans', 'shoes_sneakers'],
+        ownedWardrobe: ['hat_bow'],
+        unlockedAnimations: [],
         equipped: {
-          head: null, face: null, neck: null,
-          shirt: 'shirt_sky_tee', pants: 'pants_jeans', shoes: 'shoes_sneakers', back: null
+          head: null, face: null, neck: null, hand: null, back: null, aura: null
         }
       };
 
@@ -2277,7 +2495,7 @@
       const kid = state.kids.find(k => k.id === kidId);
       const input = document.getElementById(`glb-input-${kidId}`);
       if (!kid || !input) return;
-      kid.modelFile = input.value.trim() || slugifyModelName(kid.name);
+      kid.modelFile = normalizeModelPath(input.value, kid.name);
       mainAvatarStage.glbCache = {};
       mainAvatarStage.currentKey = '';
       persistFamilyState(true);
