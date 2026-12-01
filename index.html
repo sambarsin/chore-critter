@@ -209,11 +209,13 @@
       </div>
     </header>
 
-    <!-- Main 2-Column Responsive Layout -->
-    <main class="max-w-6xl w-full mx-auto px-3 sm:px-5 pt-4 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+    <!-- ALWAYS-VISIBLE REAL-LIFE REWARD GOAL BAR -->
+    <div id="kid-goal-banner-wrap" class="max-w-6xl w-full mx-auto px-3 sm:px-5 pt-3"></div>
 
-      <!-- LEFT COLUMN: INTERACTIVE 3D PERSONAL AVATAR STAGE -->
-      <section class="lg:col-span-5 space-y-3 lg:sticky lg:top-20">
+    <!-- Main 2-Column Responsive Layout -->
+    <main class="max-w-6xl w-full mx-auto px-3 sm:px-5 pt-3 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <!-- LEFT COLUMN: 3D AVATAR RUNWAY -->
+      <section class="lg:col-span-5 lg:sticky lg:top-20">
         <div class="bg-white rounded-[2rem] p-4 shadow-lg border-2 border-violet-100 space-y-3">
           <!-- Stage Header -->
           <div class="flex items-center justify-between gap-2">
@@ -309,7 +311,7 @@
           <div class="flex items-center justify-between gap-2">
             <div>
               <h3 class="font-display font-bold text-xl text-slate-800">Today's Chores</h3>
-              <p class="text-xs font-bold text-slate-500">Finish chores to earn ⭐ stars for accessories, props, auras &amp; dance moves!</p>
+              <p class="text-xs font-bold text-slate-500">Finish chores to earn ⭐ stars for your reward goal, accessories &amp; dance moves!</p>
             </div>
             <span id="chores-progress-badge" class="bg-violet-100 text-violet-800 font-extrabold text-xs px-3 py-1.5 rounded-full border border-violet-200 shrink-0">
               0 / 0 Done
@@ -480,7 +482,7 @@
         </div>
 
         <div class="bg-white rounded-3xl p-5 shadow-md border border-slate-200 space-y-3">
-          <h3 class="font-display font-bold text-lg text-slate-800">Manage Profiles &amp; Bonus Stars</h3>
+          <h3 class="font-display font-bold text-lg text-slate-800">Manage Profiles, Reward Goals &amp; Bonus Stars</h3>
           <div id="parent-kids-list" class="space-y-3"></div>
         </div>
       </div>
@@ -509,10 +511,11 @@
       <div id="ppanel-rewards" class="hidden space-y-4">
         <div class="bg-white rounded-3xl p-5 shadow-md border border-slate-200 space-y-3">
           <h3 class="font-display font-bold text-lg text-slate-800">Add a Real-Life Reward</h3>
+          <p class="text-xs font-bold text-slate-500">Set how many ⭐ stars/points your child needs to reach each real-life reward goal.</p>
           <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
             <input id="new-reward-title" type="text" placeholder="Reward (e.g. Ice Cream Trip)" class="sm:col-span-2 bg-slate-50 border-2 border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-bold focus:outline-none focus:border-violet-400" />
             <input id="new-reward-emoji" type="text" value="🍦" placeholder="Emoji" class="bg-slate-50 border-2 border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-bold text-center focus:outline-none focus:border-violet-400" />
-            <input id="new-reward-cost" type="number" value="50" min="5" max="1000" placeholder="Cost ⭐" class="bg-slate-50 border-2 border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-bold focus:outline-none focus:border-violet-400" />
+            <input id="new-reward-cost" type="number" value="50" min="5" max="1000" placeholder="Stars Needed ⭐" class="bg-slate-50 border-2 border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-bold focus:outline-none focus:border-violet-400" />
           </div>
           <button onclick="addNewReward()" class="w-full sm:w-auto bg-fuchsia-600 hover:bg-fuchsia-700 active:scale-95 text-white font-display font-bold text-sm px-6 py-2.5 rounded-xl shadow transition">
             + Add Reward
@@ -520,7 +523,7 @@
         </div>
 
         <div class="bg-white rounded-3xl p-5 shadow-md border border-slate-200 space-y-2.5">
-          <h3 class="font-display font-bold text-lg text-slate-800">Current Real-Life Rewards</h3>
+          <h3 class="font-display font-bold text-lg text-slate-800">Current Real-Life Rewards &amp; Star Goals</h3>
           <div id="parent-rewards-list" class="space-y-2"></div>
         </div>
       </div>
@@ -1126,6 +1129,7 @@
             stars: 65,
             ownedWardrobe: ['hat_bow', 'aura_stars'],
             unlockedAnimations: [],
+            activeGoalRewardId: null,
             equipped: {
               head: 'hat_bow',
               face: null,
@@ -1145,6 +1149,7 @@
             stars: 45,
             ownedWardrobe: ['hat_cap'],
             unlockedAnimations: [],
+            activeGoalRewardId: null,
             equipped: {
               head: 'hat_cap',
               face: null,
@@ -1196,6 +1201,9 @@
         }
         if (!kid.fitOffsets || typeof kid.fitOffsets !== 'object') {
           kid.fitOffsets = {};
+        }
+        if (!kid.activeGoalRewardId || !raw.rewards.some(r => r.id === kid.activeGoalRewardId)) {
+          kid.activeGoalRewardId = null;
         }
         if (!kid.equipped || typeof kid.equipped !== 'object') {
           kid.equipped = { head: null, face: null, neck: null, hand: null, back: null, aura: null };
@@ -1358,7 +1366,7 @@
     }
 
     // =========================================================================
-    // 5. THREE.JS 3D AVATAR STAGE (.GLB USER MODEL + STYLIZED HUMANOID FALLBACK)
+    // 4. THREE.JS 3D AVATAR STAGE (.GLB USER MODEL + STYLIZED HUMANOID FALLBACK)
     // =========================================================================
     class AvatarStage3D {
       constructor(containerId) {
@@ -2388,7 +2396,7 @@
     const mainAvatarStage = new AvatarStage3D('avatar-3d-container');
 
     // =========================================================================
-    // 6. PAGE NAVIGATION & RENDERING
+    // 5. PAGE NAVIGATION & RENDERING
     // =========================================================================
     function showPage(pageId) {
       ['page-profiles', 'page-kid', 'page-parent'].forEach(id => {
@@ -2473,6 +2481,8 @@
       document.getElementById('kid-stars-count').textContent = kid.stars;
       document.getElementById('avatar-stage-title').textContent = `${kid.name}'s 3D Look`;
 
+      renderKidGoalBanner(kid);
+
       mainAvatarStage.setKidAvatar(kid);
       setTimeout(() => mainAvatarStage.resize(), 40);
 
@@ -2504,6 +2514,133 @@
       renderShopPanel(kid);
       renderClosetPanel(kid);
       renderFitPanel(kid);
+    }
+
+    function renderKidGoalBanner(kid) {
+      const wrap = document.getElementById('kid-goal-banner-wrap');
+      if (!wrap || !kid) return;
+
+      const activeGoal = kid.activeGoalRewardId
+        ? state.rewards.find(r => r.id === kid.activeGoalRewardId)
+        : null;
+
+      if (!activeGoal) {
+        if (!state.rewards || state.rewards.length === 0) {
+          wrap.innerHTML = `
+            <div class="bg-white/90 rounded-2xl px-4 py-3 border-2 border-dashed border-fuchsia-200 flex items-center justify-between gap-2">
+              <span class="text-xs font-extrabold text-slate-500">🎁 No real-life rewards set yet — Mom or Dad can add rewards in Parent Mode!</span>
+            </div>
+          `;
+          return;
+        }
+
+        wrap.innerHTML = `
+          <div class="bg-gradient-to-r from-fuchsia-50 via-white to-amber-50 rounded-[1.5rem] p-3.5 sm:p-4 shadow-md border-2 border-fuchsia-200 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-1">
+              <div class="flex items-center gap-2">
+                <span class="text-lg">🎯</span>
+                <h3 class="font-display font-bold text-sm sm:text-base text-slate-800">Pick Your Real-Life Reward Goal!</h3>
+              </div>
+              <span class="text-[11px] font-extrabold text-fuchsia-700 bg-fuchsia-100 px-2.5 py-0.5 rounded-full">
+                🔒 Stays locked until you complete it!
+              </span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              ${state.rewards.map(r => `
+                <button onclick="selectGoalReward('${r.id}')" class="bg-white hover:bg-fuchsia-50 active:scale-[0.98] border-2 border-fuchsia-200 hover:border-fuchsia-400 rounded-2xl p-2.5 flex items-center justify-between gap-2 text-left shadow-xs transition">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span class="text-2xl shrink-0">${r.emoji}</span>
+                    <div class="min-w-0">
+                      <p class="font-display font-bold text-xs sm:text-sm text-slate-800 truncate">${r.title}</p>
+                      <p class="text-[11px] font-extrabold text-amber-600">Goal: ⭐ ${r.cost} Stars</p>
+                    </div>
+                  </div>
+                  <span class="bg-fuchsia-600 text-white font-extrabold text-[10px] px-2.5 py-1.5 rounded-xl shrink-0">
+                    Pick Goal
+                  </span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const targetCost = Math.max(1, Number(activeGoal.cost) || 1);
+      const currentStars = Math.max(0, Number(kid.stars) || 0);
+      const pct = Math.min(100, Math.round((currentStars / targetCost) * 100));
+      const reached = currentStars >= targetCost;
+      const remaining = Math.max(0, targetCost - currentStars);
+
+      wrap.innerHTML = `
+        <div class="bg-white rounded-[1.5rem] p-3.5 sm:p-4 shadow-md border-2 ${reached ? 'border-emerald-400 bg-gradient-to-r from-emerald-50/80 via-white to-amber-50/80' : 'border-fuchsia-200'} space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-fuchsia-100 to-amber-100 border border-fuchsia-200 flex items-center justify-center text-2xl shrink-0">
+                ${activeGoal.emoji}
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-[10px] font-extrabold uppercase tracking-wider text-fuchsia-700 bg-fuchsia-100 px-2 py-0.5 rounded-full">
+                    ${reached ? '🎉 Goal Reached!' : '🎯 Current Reward Goal'}
+                  </span>
+                  <span class="text-[10px] font-bold text-slate-400 hidden sm:inline">🔒 Locked until claimed</span>
+                </div>
+                <h3 class="font-display font-bold text-base sm:text-lg text-slate-800 truncate mt-0.5">${activeGoal.title}</h3>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+              <div class="text-right">
+                <span class="font-display font-bold text-sm sm:text-base ${reached ? 'text-emerald-700' : 'text-amber-700'}">
+                  ⭐ ${currentStars} / ${targetCost}
+                </span>
+                <p class="text-[10px] font-extrabold ${reached ? 'text-emerald-600' : 'text-slate-400'}">
+                  ${reached ? '100% Complete!' : `${remaining} more ⭐ to go`}
+                </p>
+              </div>
+              ${reached ? `
+                <button onclick="claimGoalReward()" class="bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 active:scale-95 text-white font-display font-bold text-xs sm:text-sm px-4 py-2.5 rounded-2xl shadow-md animate-pulse transition">
+                  🎁 Claim Reward!
+                </button>
+              ` : ''}
+            </div>
+          </div>
+
+          <!-- Star Progress Bar -->
+          <div class="w-full h-3.5 bg-slate-100 rounded-full overflow-hidden border border-slate-200/80 p-0.5">
+            <div class="h-full rounded-full transition-all duration-500 ${reached ? 'bg-gradient-to-r from-emerald-400 via-teal-400 to-amber-400' : 'bg-gradient-to-r from-amber-400 via-fuchsia-500 to-violet-600'}" style="width: ${pct}%"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderGlbAnimationControls(clipNames, activeIdx, idleIdx) {
+      const bar = document.getElementById('glb-anim-bar');
+      if (!bar) return;
+      const kid = getActiveKid();
+      if (!clipNames || clipNames.length <= 1 || !kid) {
+        bar.classList.add('hidden');
+        bar.innerHTML = '';
+        return;
+      }
+      bar.classList.remove('hidden');
+      bar.innerHTML = clipNames.map((name, i) => {
+        const unlocked = isAnimationUnlocked(kid, name, i, idleIdx);
+        const isCurrent = i === activeIdx;
+        if (unlocked) {
+          return `
+            <button onclick="selectGlbAnimation(${i})" class="px-2.5 py-1 rounded-xl font-extrabold text-[11px] border transition active:scale-95 ${isCurrent ? 'bg-violet-600 text-white border-violet-600 shadow-xs' : 'bg-violet-50 hover:bg-violet-100 text-violet-800 border-violet-200'}">
+              ${i === idleIdx ? '🧍' : '💃'} ${name}
+            </button>
+          `;
+        }
+        return `
+          <button onclick="unlockGlbAnimation(${i})" class="px-2.5 py-1 rounded-xl font-extrabold text-[11px] border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 transition active:scale-95">
+            🔒 ${name} · ⭐ ${ANIMATION_UNLOCK_COST}
+          </button>
+        `;
+      }).join('');
     }
 
     function renderChoresList(kid) {
@@ -2679,20 +2816,35 @@
       const rewardsSection = document.getElementById('shop-rewards-section');
       rewardsSection.classList.toggle('hidden', activeShopCategory !== 'all');
       const rGrid = document.getElementById('shop-rewards-grid');
+      const activeGoalId = kid.activeGoalRewardId && state.rewards.some(r => r.id === kid.activeGoalRewardId)
+        ? kid.activeGoalRewardId
+        : null;
+
       rGrid.innerHTML = state.rewards.map(r => {
+        const isCurrentGoal = activeGoalId === r.id;
         const canAfford = kid.stars >= r.cost;
+
+        let actionBtn = '';
+        if (isCurrentGoal) {
+          actionBtn = canAfford
+            ? `<button onclick="claimGoalReward()" class="px-3 py-2 rounded-xl font-extrabold text-xs shrink-0 transition active:scale-95 bg-emerald-500 hover:bg-emerald-600 text-white shadow-sm">🎁 Claim!</button>`
+            : `<span class="px-3 py-2 rounded-xl font-extrabold text-[11px] shrink-0 bg-fuchsia-600 text-white">🎯 Active Goal</span>`;
+        } else if (activeGoalId) {
+          actionBtn = `<span class="px-2.5 py-2 rounded-xl font-extrabold text-[10px] shrink-0 bg-slate-200 text-slate-500">🔒 Finish Goal First</span>`;
+        } else {
+          actionBtn = `<button onclick="selectGoalReward('${r.id}')" class="px-3 py-2 rounded-xl font-extrabold text-xs shrink-0 transition active:scale-95 bg-fuchsia-600 hover:bg-fuchsia-700 text-white shadow-sm">🎯 Set Goal</button>`;
+        }
+
         return `
-          <div class="bg-fuchsia-50/60 border-2 border-fuchsia-200 rounded-2xl p-3 flex items-center justify-between gap-2">
+          <div class="rounded-2xl p-3 flex items-center justify-between gap-2 border-2 ${isCurrentGoal ? 'bg-fuchsia-50 border-fuchsia-400 shadow-xs' : 'bg-fuchsia-50/40 border-fuchsia-200'}">
             <div class="flex items-center gap-2.5 min-w-0">
               <span class="text-2xl">${r.emoji}</span>
               <div class="min-w-0">
                 <p class="font-display font-bold text-sm text-slate-800 truncate">${r.title}</p>
-                <p class="text-xs font-extrabold text-amber-600">⭐ ${r.cost} Stars</p>
+                <p class="text-xs font-extrabold text-amber-600">⭐ ${r.cost} Stars Needed</p>
               </div>
             </div>
-            <button onclick="redeemReward('${r.id}')" class="px-3 py-2 rounded-xl font-extrabold text-xs shrink-0 transition active:scale-95 ${canAfford ? 'bg-fuchsia-600 hover:bg-fuchsia-700 text-white shadow-sm' : 'bg-slate-200 text-slate-500'}">
-              Redeem
-            </button>
+            ${actionBtn}
           </div>
         `;
       }).join('');
@@ -2771,7 +2923,7 @@
     }
 
     // =========================================================================
-    // 7. KID ACTIONS (CHORES, BUYING, DRESSING UP, ANIMATIONS)
+    // 6. KID ACTIONS (CHORES, REWARD GOALS, BUYING, DRESSING UP, ANIMATIONS)
     // =========================================================================
     window.selectProfile = (kidId) => {
       activeKidId = kidId;
@@ -2836,25 +2988,31 @@
       const tabsEl = document.getElementById('fit-slot-tabs');
       if (tabsEl) {
         tabsEl.innerHTML = FIT_SLOTS.map(s => `
-          <button onclick="selectFitSlot('${s.id}')" class="px-2 py-1 rounded-lg text-[10px] font-extrabold border transition ${activeFitSlot === s.id ? 'bg-violet-600 text-white border-violet-600' : 'bg-white text-slate-600 border-slate-200'}">
+          <button onclick="selectFitSlot('${s.id}')" class="px-2 py-1 rounded-lg text-[10px] font-extrabold transition ${activeFitSlot === s.id ? 'bg-violet-600 text-white shadow-xs' : 'bg-white text-slate-600 border border-slate-200 hover:bg-violet-50'}">
             ${s.label}
           </button>
         `).join('');
       }
 
       const adj = (kid.fitOffsets && kid.fitOffsets[activeFitSlot]) || { y: 0, z: 0, s: 1, rx: 0 };
-      document.getElementById('fit-y').value = adj.y ?? 0;
-      document.getElementById('fit-z').value = adj.z ?? 0;
-      document.getElementById('fit-s').value = adj.s ?? 1;
-      document.getElementById('fit-rx').value = adj.rx ?? 0;
+      const elY = document.getElementById('fit-y');
+      const elZ = document.getElementById('fit-z');
+      const elS = document.getElementById('fit-s');
+      const elRx = document.getElementById('fit-rx');
+      if (elY) elY.value = adj.y ?? 0;
+      if (elZ) elZ.value = adj.z ?? 0;
+      if (elS) elS.value = adj.s ?? 1;
+      if (elRx) elRx.value = adj.rx ?? 0;
     }
 
-    window.updateSlotFit = (prop, value) => {
+    window.updateSlotFit = (axis, val) => {
       const kid = getActiveKid();
       if (!kid) return;
-      if (!kid.fitOffsets) kid.fitOffsets = {};
-      if (!kid.fitOffsets[activeFitSlot]) kid.fitOffsets[activeFitSlot] = { y: 0, z: 0, s: 1, rx: 0 };
-      kid.fitOffsets[activeFitSlot][prop] = parseFloat(value);
+      if (!kid.fitOffsets || typeof kid.fitOffsets !== 'object') kid.fitOffsets = {};
+      if (!kid.fitOffsets[activeFitSlot]) {
+        kid.fitOffsets[activeFitSlot] = { y: 0, z: 0, s: 1, rx: 0 };
+      }
+      kid.fitOffsets[activeFitSlot][axis] = parseFloat(val);
       persistFamilyState(false);
       mainAvatarStage.setKidAvatar(kid);
     };
@@ -2862,143 +3020,81 @@
     window.resetSlotFit = () => {
       const kid = getActiveKid();
       if (!kid) return;
-      if (kid.fitOffsets) delete kid.fitOffsets[activeFitSlot];
-      persistFamilyState(false);
-      renderFitPanel(kid);
-      mainAvatarStage.setKidAvatar(kid);
-      showToast('Reset fit to default!');
+      if (kid.fitOffsets && kid.fitOffsets[activeFitSlot]) {
+        delete kid.fitOffsets[activeFitSlot];
+      }
+      persistFamilyState(true);
+      showToast('🔄 Reset accessory fit');
     };
 
-    window.selectGlbAnimation = (idx) => {
+    window.selectGoalReward = (rewardId) => {
       const kid = getActiveKid();
-      const clipName = mainAvatarStage.clipNames[idx];
-      if (!kid || !clipName) return;
+      const reward = state.rewards.find(r => r.id === rewardId);
+      if (!kid || !reward) return;
 
-      if (!isAnimationUnlocked(kid, clipName, idx, mainAvatarStage.idleActionIndex)) {
-        unlockGlbAnimation(idx);
+      if (kid.activeGoalRewardId && state.rewards.some(r => r.id === kid.activeGoalRewardId)) {
+        showToast('🔒 Finish your current reward goal first (or ask a parent to switch it)!');
         return;
       }
 
-      mainAvatarStage.playAnimationByIndex(idx);
+      kid.activeGoalRewardId = reward.id;
+      persistFamilyState(true);
       triggerSparkles();
       playChime('pop');
-      if (activeKidTab === 'shop' && activeShopCategory === 'moves') {
-        renderShopPanel(kid);
-      }
+      showToast(`🎯 Locked in goal: ${reward.emoji} ${reward.title} (${reward.cost} ⭐)!`);
     };
 
-    function isAnimationUnlocked(kid, clipName, idx, idleIdx) {
-      if (idx === idleIdx) return true;
-      return Array.isArray(kid?.unlockedAnimations) && kid.unlockedAnimations.includes(clipName);
-    }
-
-    window.unlockGlbAnimation = (idx) => {
+    window.claimGoalReward = () => {
       const kid = getActiveKid();
-      const clipName = mainAvatarStage.clipNames[idx];
-      if (!kid || !clipName) return;
-
-      if (isAnimationUnlocked(kid, clipName, idx, mainAvatarStage.idleActionIndex)) {
-        selectGlbAnimation(idx);
+      if (!kid || !kid.activeGoalRewardId) return;
+      const reward = state.rewards.find(r => r.id === kid.activeGoalRewardId);
+      if (!reward) {
+        kid.activeGoalRewardId = null;
+        persistFamilyState(true);
         return;
       }
 
-      if (kid.stars < ANIMATION_UNLOCK_COST) {
-        showToast(`Need ${ANIMATION_UNLOCK_COST - kid.stars} more ⭐ stars to unlock "${clipName}"!`);
+      if (kid.stars < reward.cost) {
+        showToast(`Need ${reward.cost - kid.stars} more ⭐ to claim ${reward.title}!`);
         return;
       }
 
-      kid.stars -= ANIMATION_UNLOCK_COST;
-      if (!Array.isArray(kid.unlockedAnimations)) kid.unlockedAnimations = [];
-      kid.unlockedAnimations.push(clipName);
+      kid.stars -= reward.cost;
+      kid.activeGoalRewardId = null;
       persistFamilyState(true);
-      mainAvatarStage.playAnimationByIndex(idx);
-      playChime('success');
       launchConfetti();
       triggerSparkles();
-      showToast(`🎬 Unlocked "${clipName}"! Tap it anytime to play!`);
+      playChime('success');
+      showToast(`🎉 Claimed "${reward.title}"! Show Mom or Dad & pick your next goal!`);
     };
-
-    function renderGlbAnimationControls(names, activeIdx, idleIdx = 0) {
-      const bar = document.getElementById('glb-anim-bar');
-      if (!bar) return;
-      if (!names || names.length <= 1) {
-        bar.classList.add('hidden');
-        bar.innerHTML = '';
-        return;
-      }
-      const kid = getActiveKid();
-      bar.classList.remove('hidden');
-      bar.innerHTML = names.map((name, i) => {
-        const unlocked = isAnimationUnlocked(kid, name, i, idleIdx);
-        if (unlocked) {
-          return `
-            <button onclick="selectGlbAnimation(${i})" class="px-3 py-1.5 rounded-xl text-[11px] font-extrabold border transition ${i === activeIdx ? 'bg-violet-600 text-white border-violet-600 shadow-sm' : 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-violet-50'}">
-              🎬 ${name}${i === idleIdx ? ' (Default)' : ''}
-            </button>
-          `;
-        }
-        return `
-          <button onclick="unlockGlbAnimation(${i})" class="px-3 py-1.5 rounded-xl text-[11px] font-extrabold border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 transition">
-            🔒 ${name} · ${ANIMATION_UNLOCK_COST} ⭐
-          </button>
-        `;
-      }).join('');
-    }
 
     window.completeChore = (choreId) => {
       const kid = getActiveKid();
       const chore = state.chores.find(c => c.id === choreId);
       if (!kid || !chore) return;
+
       if (!chore.statusByKid) chore.statusByKid = {};
 
       if (state.requireApproval) {
         chore.statusByKid[kid.id] = 'pending';
-        dismissedPendingKeys.delete(`${kid.id}:${chore.id}`);
         persistFamilyState(true);
         playChime('pop');
         sendNativePushAlert(kid, chore);
         sendNtfyPush(kid, chore);
-
         if (devicePrefs.isParentDevice) {
           showParentNotification(kid, chore);
         } else {
-          showToast(`⏳ Sent to Mom/Dad's phone for approval!`);
+          showToast(`⏳ Sent "${chore.title}" to Mom/Dad's phone for approval!`);
         }
       } else {
         chore.statusByKid[kid.id] = 'approved';
         kid.stars += chore.points;
         persistFamilyState(true);
-        playChime('success');
         launchConfetti();
-        mainAvatarStage.triggerPose();
         triggerSparkles();
-        showToast(`🌟 Awesome ${kid.name}! +${chore.points} Stars earned!`);
+        playChime('success');
+        showToast(`⭐ +${chore.points} Stars for ${chore.title}!`);
       }
-    };
-
-    function showParentNotification(kid, chore) {
-      if (!devicePrefs.isParentDevice) return;
-      activeNotifKidId = kid.id;
-      activeNotifChoreId = chore.id;
-      document.getElementById('notif-title').textContent = `${kid.name} finished "${chore.title}"!`;
-      document.getElementById('notif-body').textContent = `Approve to award +${chore.points} ⭐ Stars.`;
-      document.getElementById('android-notif').classList.remove('hidden');
-    }
-
-    window.dismissNotification = (rememberDismiss = true) => {
-      if (rememberDismiss && activeNotifKidId && activeNotifChoreId) {
-        dismissedPendingKeys.add(`${activeNotifKidId}:${activeNotifChoreId}`);
-      }
-      document.getElementById('android-notif').classList.add('hidden');
-      activeNotifKidId = null;
-      activeNotifChoreId = null;
-    };
-
-    window.approveFromNotification = () => {
-      if (activeNotifKidId && activeNotifChoreId) {
-        approveChore(activeNotifKidId, activeNotifChoreId);
-      }
-      dismissNotification(false);
     };
 
     window.buyWardrobeItem = (itemId) => {
@@ -3011,7 +3107,7 @@
         return;
       }
       if (kid.stars < item.cost) {
-        showToast(`Need ${item.cost - kid.stars} more ⭐ stars for ${item.name}!`);
+        showToast(`Need ${item.cost - kid.stars} more ⭐ stars!`);
         return;
       }
 
@@ -3019,11 +3115,10 @@
       kid.ownedWardrobe.push(itemId);
       kid.equipped[item.slot] = itemId;
       persistFamilyState(true);
-      playChime('success');
       launchConfetti();
-      mainAvatarStage.triggerPose();
       triggerSparkles();
-      showToast(`🛍️ Bought & equipped ${item.emoji} ${item.name}!`);
+      playChime('success');
+      showToast(`🛍️ Unlocked & wearing ${item.name}!`);
     };
 
     window.toggleEquipItem = (itemId) => {
@@ -3031,26 +3126,64 @@
       const item = WARDROBE_BY_ID[itemId];
       if (!kid || !item) return;
 
-      if (kid.equipped[item.slot] === itemId) {
-        kid.equipped[item.slot] = null;
-        showToast(`Took off ${item.name}`);
-      } else {
-        kid.equipped[item.slot] = itemId;
-        triggerSparkles();
-        mainAvatarStage.spawnBurst();
-        showToast(`✨ Now wearing ${item.emoji} ${item.name}!`);
-      }
-      playChime('pop');
+      if (!kid.ownedWardrobe.includes(itemId)) return;
+      const isWearing = kid.equipped?.[item.slot] === itemId;
+      kid.equipped[item.slot] = isWearing ? null : itemId;
       persistFamilyState(true);
+      triggerSparkles();
+      playChime('pop');
+    };
+
+    function isAnimationUnlocked(kid, clipName, idx, idleIdx) {
+      if (idx === idleIdx) return true;
+      return Array.isArray(kid?.unlockedAnimations) && kid.unlockedAnimations.includes(clipName);
+    }
+
+    window.selectGlbAnimation = (idx) => {
+      const kid = getActiveKid();
+      const clipName = mainAvatarStage.clipNames[idx];
+      if (!kid || !clipName) return;
+      if (!isAnimationUnlocked(kid, clipName, idx, mainAvatarStage.idleActionIndex)) {
+        unlockGlbAnimation(idx);
+        return;
+      }
+      mainAvatarStage.playAnimationByIndex(idx);
+      playChime('pop');
+    };
+
+    window.unlockGlbAnimation = (idx) => {
+      const kid = getActiveKid();
+      const clipName = mainAvatarStage.clipNames[idx];
+      if (!kid || !clipName) return;
+
+      if (isAnimationUnlocked(kid, clipName, idx, mainAvatarStage.idleActionIndex)) {
+        mainAvatarStage.playAnimationByIndex(idx);
+        return;
+      }
+
+      if (kid.stars < ANIMATION_UNLOCK_COST) {
+        showToast(`Need ${ANIMATION_UNLOCK_COST - kid.stars} more ⭐ to unlock "${clipName}"!`);
+        return;
+      }
+
+      kid.stars -= ANIMATION_UNLOCK_COST;
+      if (!Array.isArray(kid.unlockedAnimations)) kid.unlockedAnimations = [];
+      kid.unlockedAnimations.push(clipName);
+      persistFamilyState(true);
+      mainAvatarStage.playAnimationByIndex(idx);
+      launchConfetti();
+      triggerSparkles();
+      playChime('success');
+      showToast(`💃 Unlocked 3D move: ${clipName}!`);
     };
 
     window.clearOutfit = () => {
       const kid = getActiveKid();
       if (!kid) return;
-      kid.equipped = { head: null, face: null, neck: null, hand: null, back: null, aura: null };
+      EQUIP_SLOTS.forEach(s => { kid.equipped[s] = null; });
       persistFamilyState(true);
       playChime('pop');
-      showToast('Look reset!');
+      showToast('✨ Reset to default look!');
     };
 
     window.randomizeOutfit = () => {
@@ -3061,7 +3194,10 @@
           .map(id => WARDROBE_BY_ID[id])
           .filter(i => i && i.slot === slot);
         if (ownedInSlot.length > 0) {
-          kid.equipped[slot] = ownedInSlot[Math.floor(Math.random() * ownedInSlot.length)].id;
+          const pick = ownedInSlot[Math.floor(Math.random() * ownedInSlot.length)];
+          kid.equipped[slot] = pick.id;
+        } else {
+          kid.equipped[slot] = null;
         }
       });
       persistFamilyState(true);
@@ -3071,23 +3207,8 @@
       showToast('🎲 Fresh Mix & Match look!');
     };
 
-    window.redeemReward = (rewardId) => {
-      const kid = getActiveKid();
-      const reward = state.rewards.find(r => r.id === rewardId);
-      if (!kid || !reward) return;
-      if (kid.stars < reward.cost) {
-        showToast(`Need ${reward.cost - kid.stars} more ⭐ stars for ${reward.title}!`);
-        return;
-      }
-      kid.stars -= reward.cost;
-      persistFamilyState(true);
-      playChime('success');
-      launchConfetti();
-      showToast(`🎁 ${kid.name} redeemed "${reward.title}"! Show Mom or Dad!`);
-    };
-
     // =========================================================================
-    // 8. PARENT CONTROLS, PIN & NATIVE PUSH SETUP
+    // 7. PARENT CONTROLS, PIN & NATIVE PUSH SETUP
     // =========================================================================
     window.openParentAccess = () => {
       enteredPin = '';
@@ -3097,32 +3218,24 @@
 
     window.closePinModal = () => {
       document.getElementById('pin-modal').classList.add('hidden');
-      enteredPin = '';
     };
-
-    function updatePinDots() {
-      const dots = document.querySelectorAll('#pin-dots span');
-      dots.forEach((d, idx) => {
-        d.className = idx < enteredPin.length
-          ? 'w-4 h-4 rounded-full bg-violet-600 transition'
-          : 'w-4 h-4 rounded-full bg-slate-200 transition';
-      });
-    }
 
     window.pressPin = (digit) => {
       if (enteredPin.length >= 4) return;
       enteredPin += digit;
       updatePinDots();
       if (enteredPin.length === 4) {
-        if (enteredPin === state.parentPin) {
-          closePinModal();
-          showPage('page-parent');
-          renderParentDashboard();
-          playChime('pop');
+        if (enteredPin === (state.parentPin || '1234')) {
+          setTimeout(() => {
+            closePinModal();
+            showPage('page-parent');
+            renderParentDashboard();
+            playChime('success');
+          }, 150);
         } else {
-          showToast('❌ Incorrect PIN (Default: 1234)');
+          showToast('❌ Wrong PIN! Try 1234');
           enteredPin = '';
-          updatePinDots();
+          setTimeout(updatePinDots, 250);
         }
       }
     };
@@ -3131,6 +3244,15 @@
       enteredPin = enteredPin.slice(0, -1);
       updatePinDots();
     };
+
+    function updatePinDots() {
+      const dots = document.querySelectorAll('#pin-dots span');
+      dots.forEach((dot, i) => {
+        dot.className = i < enteredPin.length
+          ? 'w-4 h-4 rounded-full bg-violet-600 scale-110 transition'
+          : 'w-4 h-4 rounded-full bg-slate-200 transition';
+      });
+    }
 
     window.exitParentMode = () => {
       if (activeKidId) {
@@ -3153,91 +3275,169 @@
         const btn = document.getElementById(`ptab-${t}`);
         const panel = document.getElementById(`ppanel-${t}`);
         if (!btn || !panel) return;
-        const active = activeParentTab === t;
-        btn.className = active
-          ? 'px-4 py-2.5 rounded-2xl font-display font-bold text-xs sm:text-sm whitespace-nowrap transition bg-violet-600 text-white shadow'
-          : 'px-4 py-2.5 rounded-2xl font-display font-bold text-xs sm:text-sm whitespace-nowrap transition bg-white text-slate-600 border border-slate-200 hover:bg-slate-50';
-        panel.classList.toggle('hidden', !active);
+        const isActive = activeParentTab === t;
+        btn.className = isActive
+          ? 'px-4 py-2.5 rounded-2xl font-display font-bold text-xs sm:text-sm whitespace-nowrap transition bg-slate-900 text-white shadow'
+          : 'px-4 py-2.5 rounded-2xl font-display font-bold text-xs sm:text-sm whitespace-nowrap transition bg-white text-slate-600 hover:bg-slate-200';
+        panel.classList.toggle('hidden', !isActive);
       });
 
-      const toggle = document.getElementById('toggle-require-approval');
-      if (toggle) toggle.checked = !!state.requireApproval;
+      const approvalToggle = document.getElementById('toggle-require-approval');
+      if (approvalToggle) approvalToggle.checked = !!state.requireApproval;
 
-      renderSyncPanel();
-
-      const pending = [];
-      state.chores.forEach(c => {
-        state.kids.forEach(k => {
-          if (c.statusByKid?.[k.id] === 'pending') pending.push({ kid: k, chore: c });
+      // 1. Render Pending Approvals
+      const approvalsList = document.getElementById('parent-approvals-list');
+      const pendingItems = [];
+      state.chores.forEach(chore => {
+        state.kids.forEach(kid => {
+          if (chore.statusByKid?.[kid.id] === 'pending') {
+            pendingItems.push({ kid, chore });
+          }
         });
       });
 
-      const badge = document.getElementById('pending-count-badge');
-      badge.textContent = pending.length;
-      badge.classList.toggle('hidden', pending.length === 0);
+      const pendingBadge = document.getElementById('pending-count-badge');
+      if (pendingBadge) {
+        pendingBadge.textContent = pendingItems.length;
+        pendingBadge.classList.toggle('hidden', pendingItems.length === 0);
+      }
 
-      const appList = document.getElementById('parent-approvals-list');
-      if (pending.length === 0) {
-        appList.innerHTML = `<p class="text-xs font-bold text-slate-400 py-4 text-center">No chores waiting for approval right now! 🎉</p>`;
-      } else {
-        appList.innerHTML = pending.map(({ kid, chore }) => `
-          <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <p class="font-display font-bold text-sm text-slate-800">${kid.avatar} ${kid.name} · ${chore.emoji} ${chore.title}</p>
-              <p class="text-xs font-bold text-amber-700">Reward: +${chore.points} ⭐ Stars</p>
+      if (approvalsList) {
+        if (pendingItems.length === 0) {
+          approvalsList.innerHTML = `<div class="text-center py-6 text-slate-400 font-bold text-sm">🎉 All caught up! No chores waiting for approval.</div>`;
+        } else {
+          approvalsList.innerHTML = pendingItems.map(({ kid, chore }) => `
+            <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="text-2xl">${kid.avatar}</span>
+                <div class="min-w-0">
+                  <p class="font-display font-bold text-sm sm:text-base text-slate-800">${kid.name}: ${chore.emoji} ${chore.title}</p>
+                  <p class="text-xs font-extrabold text-amber-700">+${chore.points} ⭐ Stars</p>
+                </div>
+              </div>
+              <div class="flex gap-2">
+                <button onclick="approveChore('${kid.id}', '${chore.id}')" class="bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-xs px-3.5 py-2 rounded-xl shadow-xs">✅ Approve</button>
+                <button onclick="rejectChore('${kid.id}', '${chore.id}')" class="bg-rose-100 hover:bg-rose-200 text-rose-700 font-extrabold text-xs px-3 py-2 rounded-xl">✕ Redo</button>
+              </div>
             </div>
-            <div class="flex gap-2">
-              <button onclick="approveChore('${kid.id}', '${chore.id}')" class="bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-xs px-3.5 py-2 rounded-xl">✅ Approve</button>
-              <button onclick="rejectChore('${kid.id}', '${chore.id}')" class="bg-rose-100 hover:bg-rose-200 text-rose-700 font-extrabold text-xs px-3 py-2 rounded-xl">Undo</button>
+          `).join('');
+        }
+      }
+
+      // 2. Render Kids & Avatars List
+      const kidsList = document.getElementById('parent-kids-list');
+      if (kidsList) {
+        kidsList.innerHTML = state.kids.map(kid => `
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <span class="text-2xl">${kid.avatar}</span>
+                <div>
+                  <p class="font-display font-bold text-base text-slate-800">${kid.name}</p>
+                  <p class="text-xs font-extrabold text-amber-600">⭐ ${kid.stars} Stars</p>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button onclick="giveBonusStars('${kid.id}', 10)" class="bg-amber-100 hover:bg-amber-200 text-amber-800 font-extrabold text-xs px-2.5 py-1.5 rounded-xl">+10 ⭐</button>
+                <button onclick="giveBonusStars('${kid.id}', -10)" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-extrabold text-xs px-2.5 py-1.5 rounded-xl">-10 ⭐</button>
+                ${state.kids.length > 1 ? `<button onclick="deleteKidProfile('${kid.id}')" class="bg-rose-100 hover:bg-rose-200 text-rose-700 font-extrabold text-xs px-2.5 py-1.5 rounded-xl">Remove</button>` : ''}
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+              <div class="flex items-center gap-1.5">
+                <input id="glb-input-${kid.id}" type="text" value="${kid.modelFile || ''}" placeholder="models/${kid.name.toLowerCase()}.glb" class="flex-1 bg-white border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-mono font-bold" />
+                <button onclick="saveKidGlbPath('${kid.id}')" class="bg-violet-600 hover:bg-violet-700 text-white font-extrabold text-xs px-3 py-1.5 rounded-xl shrink-0">Save .GLB</button>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-[11px] font-extrabold text-slate-600 shrink-0">🎯 Goal:</span>
+                <select onchange="setKidGoalFromParent('${kid.id}', this.value)" class="flex-1 bg-white border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs font-bold">
+                  <option value="">Unlocked (Kid Picks)</option>
+                  ${state.rewards.map(r => `<option value="${r.id}" ${kid.activeGoalRewardId === r.id ? 'selected' : ''}>${r.emoji} ${r.title} (${r.cost} ⭐)</option>`).join('')}
+                </select>
+              </div>
             </div>
           </div>
         `).join('');
       }
 
-      const kidsList = document.getElementById('parent-kids-list');
-      kidsList.innerHTML = state.kids.map(kid => `
-        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2.5">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2.5">
-              <span class="text-2xl">${kid.avatar}</span>
-              <div>
-                <p class="font-display font-bold text-base text-slate-800">${kid.name}</p>
-                <p class="text-xs font-bold text-amber-600">⭐ ${kid.stars} Stars · 👗 ${kid.ownedWardrobe.length} Wardrobe Items</p>
-              </div>
+      // 3. Render Chores List
+      const choresList = document.getElementById('parent-chores-list');
+      if (choresList) {
+        choresList.innerHTML = state.chores.map(c => `
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="text-xl">${c.emoji}</span>
+              <span class="font-display font-bold text-sm text-slate-800 truncate">${c.title}</span>
+              <span class="bg-amber-100 text-amber-800 font-extrabold text-xs px-2 py-0.5 rounded-full shrink-0">+${c.points} ⭐</span>
             </div>
-            <div class="flex items-center gap-1.5">
-              <button onclick="giveBonusStars('${kid.id}', 20)" class="bg-amber-100 hover:bg-amber-200 text-amber-800 font-extrabold text-xs px-3 py-1.5 rounded-xl">+20 ⭐</button>
-              ${state.kids.length > 1 ? `<button onclick="deleteKidProfile('${kid.id}')" class="bg-rose-100 hover:bg-rose-200 text-rose-700 font-extrabold text-xs px-2.5 py-1.5 rounded-xl">🗑️</button>` : ''}
+            <button onclick="deleteChore('${c.id}')" class="bg-rose-100 hover:bg-rose-200 text-rose-700 font-extrabold text-xs px-3 py-1.5 rounded-xl shrink-0">Delete</button>
+          </div>
+        `).join('');
+      }
+
+      // 4. Render Rewards List (With Editable Star Goal Points)
+      const rewardsList = document.getElementById('parent-rewards-list');
+      if (rewardsList) {
+        rewardsList.innerHTML = state.rewards.map(r => `
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0 flex-1">
+              <span class="text-xl">${r.emoji}</span>
+              <span class="font-display font-bold text-sm text-slate-800 truncate">${r.title}</span>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span class="text-xs font-extrabold text-amber-700">Goal ⭐</span>
+              <input id="reward-cost-${r.id}" type="number" min="5" max="2000" value="${r.cost}" class="w-20 bg-white border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs font-extrabold text-center" />
+              <button onclick="updateRewardCost('${r.id}')" class="bg-violet-600 hover:bg-violet-700 text-white font-extrabold text-xs px-3 py-1.5 rounded-xl">Save Goal</button>
+              <button onclick="deleteReward('${r.id}')" class="bg-rose-100 hover:bg-rose-200 text-rose-700 font-extrabold text-xs px-3 py-1.5 rounded-xl">Delete</button>
             </div>
           </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="text-[11px] font-extrabold text-slate-500">🧊 .GLB Path:</span>
-            <input id="glb-input-${kid.id}" type="text" value="${kid.modelFile || slugifyModelName(kid.name)}" class="flex-1 min-w-[160px] bg-white border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs font-mono font-bold" />
-            <button onclick="saveKidGlbPath('${kid.id}')" class="bg-violet-600 hover:bg-violet-700 text-white font-extrabold text-xs px-3 py-1.5 rounded-xl">Save .GLB Path</button>
-          </div>
-        </div>
-      `).join('');
+        `).join('');
+      }
 
-      document.getElementById('parent-chores-list').innerHTML = state.chores.map(c => `
-        <div class="bg-slate-50 border border-slate-200 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2">
-          <span class="font-bold text-sm text-slate-700">${c.emoji} ${c.title} <strong class="text-amber-600">(+${c.points} ⭐)</strong></span>
-          <button onclick="deleteChore('${c.id}')" class="text-rose-600 hover:bg-rose-100 font-extrabold text-xs px-2.5 py-1 rounded-lg">Delete</button>
-        </div>
-      `).join('');
+      // 5. Render Sync & Alerts Controls
+      const roleBadge = document.getElementById('sync-panel-role-badge');
+      const btnKid = document.getElementById('role-btn-kid');
+      const btnParent = document.getElementById('role-btn-parent');
+      if (roleBadge && btnKid && btnParent) {
+        roleBadge.textContent = devicePrefs.isParentDevice ? '📱 Parent Phone' : '🧒 Kid Tablet';
+        btnKid.className = !devicePrefs.isParentDevice
+          ? 'p-3.5 rounded-2xl border-2 border-violet-600 bg-violet-50 text-violet-900 text-left transition'
+          : 'p-3.5 rounded-2xl border-2 border-slate-200 bg-white text-slate-600 text-left transition';
+        btnParent.className = devicePrefs.isParentDevice
+          ? 'p-3.5 rounded-2xl border-2 border-violet-600 bg-violet-50 text-violet-900 text-left transition'
+          : 'p-3.5 rounded-2xl border-2 border-slate-200 bg-white text-slate-600 text-left transition';
+      }
 
-      document.getElementById('parent-rewards-list').innerHTML = state.rewards.map(r => `
-        <div class="bg-slate-50 border border-slate-200 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2">
-          <span class="font-bold text-sm text-slate-700">${r.emoji} ${r.title} <strong class="text-fuchsia-600">(⭐ ${r.cost})</strong></span>
-          <button onclick="deleteReward('${r.id}')" class="text-rose-600 hover:bg-rose-100 font-extrabold text-xs px-2.5 py-1 rounded-lg">Delete</button>
-        </div>
-      `).join('');
+      const famInput = document.getElementById('family-code-input');
+      if (famInput && document.activeElement !== famInput) {
+        famInput.value = devicePrefs.familyCode || 'BARSIN-HOME';
+      }
+      const vapidInput = document.getElementById('fcm-vapid-input');
+      if (vapidInput && document.activeElement !== vapidInput) {
+        vapidInput.value = state.fcmVapidKey || '';
+      }
+      const workerInput = document.getElementById('push-worker-input');
+      if (workerInput && document.activeElement !== workerInput) {
+        workerInput.value = state.pushWorkerUrl || '';
+      }
+      const pushBadge = document.getElementById('native-push-status-badge');
+      if (pushBadge) {
+        const count = Array.isArray(state.parentPushTokens) ? state.parentPushTokens.length : 0;
+        pushBadge.textContent = `${count} phone${count === 1 ? '' : 's'} linked`;
+        pushBadge.className = count > 0
+          ? 'bg-emerald-100 text-emerald-800 font-extrabold text-xs px-3 py-1 rounded-full'
+          : 'bg-slate-100 text-slate-600 font-extrabold text-xs px-3 py-1 rounded-full';
+      }
+      const ntfyInput = document.getElementById('ntfy-topic-input');
+      if (ntfyInput && document.activeElement !== ntfyInput) {
+        ntfyInput.value = state.ntfyTopic || '';
+      }
     }
 
     window.toggleApprovalSetting = () => {
-      const toggle = document.getElementById('toggle-require-approval');
-      state.requireApproval = !!toggle?.checked;
+      state.requireApproval = document.getElementById('toggle-require-approval').checked;
       persistFamilyState(true);
-      showToast(state.requireApproval ? '🔒 Parent approval required for chores' : '⚡ Instant star awards enabled');
     };
 
     window.approveChore = (kidId, choreId) => {
@@ -3245,30 +3445,26 @@
       const chore = state.chores.find(c => c.id === choreId);
       if (!kid || !chore) return;
       if (!chore.statusByKid) chore.statusByKid = {};
-      if (chore.statusByKid[kid.id] === 'approved') return;
-
       chore.statusByKid[kid.id] = 'approved';
       kid.stars += chore.points;
       dismissedPendingKeys.delete(`${kid.id}:${chore.id}`);
       persistFamilyState(true);
       playChime('success');
-      launchConfetti();
-      showToast(`✅ Approved! ${kid.name} earned +${chore.points} ⭐ Stars!`);
+      showToast(`✅ Approved ${kid.name}'s chore (+${chore.points} ⭐)!`);
     };
 
     window.rejectChore = (kidId, choreId) => {
       const chore = state.chores.find(c => c.id === choreId);
-      if (!chore || !chore.statusByKid) return;
-      delete chore.statusByKid[kidId];
+      if (!chore) return;
+      if (!chore.statusByKid) chore.statusByKid = {};
+      chore.statusByKid[kidId] = 'todo';
       dismissedPendingKeys.delete(`${kidId}:${choreId}`);
       persistFamilyState(true);
-      showToast('Chore reset to To-Do');
+      showToast('↩️ Sent chore back to To-Do list');
     };
 
     window.resetAllChoresForNewDay = () => {
-      state.chores.forEach(c => {
-        c.statusByKid = {};
-      });
+      state.chores.forEach(c => { c.statusByKid = {}; });
       dismissedPendingKeys.clear();
       persistFamilyState(true);
       playChime('pop');
@@ -3295,7 +3491,7 @@
         stars: 30,
         ownedWardrobe: ['hat_bow'],
         unlockedAnimations: [],
-        fitOffsets: {},
+        activeGoalRewardId: null,
         equipped: { head: null, face: null, neck: null, hand: null, back: null, aura: null }
       };
       state.kids.push(newKid);
@@ -3303,24 +3499,7 @@
       if (glbInput) glbInput.value = '';
       persistFamilyState(true);
       playChime('success');
-      showToast(`🎉 Added ${newKid.name} (${newKid.modelFile})!`);
-    };
-
-    window.giveBonusStars = (kidId, amount) => {
-      const kid = state.kids.find(k => k.id === kidId);
-      if (!kid) return;
-      kid.stars += amount;
-      persistFamilyState(true);
-      playChime('success');
-      showToast(`⭐ Gave +${amount} bonus stars to ${kid.name}!`);
-    };
-
-    window.deleteKidProfile = (kidId) => {
-      if (state.kids.length <= 1) return;
-      state.kids = state.kids.filter(k => k.id !== kidId);
-      if (activeKidId === kidId) activeKidId = null;
-      persistFamilyState(true);
-      showToast('Profile removed');
+      showToast(`🎉 Added profile for ${name}!`);
     };
 
     window.saveKidGlbPath = (kidId) => {
@@ -3331,6 +3510,31 @@
       input.value = kid.modelFile;
       persistFamilyState(true);
       showToast(`🧊 Saved 3D model path: ${kid.modelFile}`);
+    };
+
+    window.giveBonusStars = (kidId, amount) => {
+      const kid = state.kids.find(k => k.id === kidId);
+      if (!kid) return;
+      kid.stars = Math.max(0, kid.stars + amount);
+      persistFamilyState(true);
+      playChime('pop');
+      showToast(`${amount > 0 ? '⭐ Gave' : 'Adjusted'} ${amount} stars for ${kid.name}`);
+    };
+
+    window.setKidGoalFromParent = (kidId, rewardId) => {
+      const kid = state.kids.find(k => k.id === kidId);
+      if (!kid) return;
+      kid.activeGoalRewardId = rewardId || null;
+      persistFamilyState(true);
+      showToast(rewardId ? `🎯 Updated ${kid.name}'s reward goal!` : `🔓 Unlocked ${kid.name}'s reward goal picker!`);
+    };
+
+    window.deleteKidProfile = (kidId) => {
+      if (state.kids.length <= 1) return;
+      state.kids = state.kids.filter(k => k.id !== kidId);
+      if (activeKidId === kidId) activeKidId = null;
+      persistFamilyState(true);
+      showToast('Removed profile');
     };
 
     window.addNewChore = () => {
@@ -3353,13 +3557,13 @@
       if (titleInput) titleInput.value = '';
       persistFamilyState(true);
       playChime('pop');
-      showToast(`✅ Added chore "${title}" (+${points} ⭐)`);
+      showToast(`🧹 Added chore "${title}" (+${points} ⭐)`);
     };
 
     window.deleteChore = (choreId) => {
       state.chores = state.chores.filter(c => c.id !== choreId);
       persistFamilyState(true);
-      showToast('Chore deleted');
+      showToast('Deleted chore');
     };
 
     window.addNewReward = () => {
@@ -3381,101 +3585,36 @@
       if (titleInput) titleInput.value = '';
       persistFamilyState(true);
       playChime('pop');
-      showToast(`🎁 Added reward "${title}" (⭐ ${cost})`);
+      showToast(`🎁 Added reward "${title}" (${cost} ⭐ goal)`);
+    };
+
+    window.updateRewardCost = (rewardId) => {
+      const reward = state.rewards.find(r => r.id === rewardId);
+      const input = document.getElementById(`reward-cost-${rewardId}`);
+      if (!reward || !input) return;
+      reward.cost = Math.max(5, parseInt(input.value || '50', 10) || 50);
+      input.value = reward.cost;
+      persistFamilyState(true);
+      playChime('pop');
+      showToast(`🎯 Updated "${reward.title}" goal to ${reward.cost} ⭐!`);
     };
 
     window.deleteReward = (rewardId) => {
       state.rewards = state.rewards.filter(r => r.id !== rewardId);
+      state.kids.forEach(k => {
+        if (k.activeGoalRewardId === rewardId) k.activeGoalRewardId = null;
+      });
       persistFamilyState(true);
-      showToast('Reward deleted');
+      showToast('Deleted reward');
     };
-
-    window.updateParentPin = () => {
-      const input = document.getElementById('new-pin-input');
-      const pin = (input?.value || '').trim();
-      if (!/^\d{4}$/.test(pin)) {
-        showToast('PIN must be exactly 4 digits!');
-        return;
-      }
-      state.parentPin = pin;
-      if (input) input.value = '';
-      persistFamilyState(false);
-      playChime('success');
-      showToast('🔑 Parent PIN updated!');
-    };
-
-    function renderSyncPanel() {
-      const isParent = !!devicePrefs.isParentDevice;
-      const roleBadge = document.getElementById('sync-panel-role-badge');
-      const btnKid = document.getElementById('role-btn-kid');
-      const btnParent = document.getElementById('role-btn-parent');
-
-      if (roleBadge) {
-        roleBadge.textContent = isParent ? '📱 Parent Phone' : '🧒 Kid Tablet';
-        roleBadge.className = isParent
-          ? 'bg-violet-600 text-white font-extrabold text-xs px-3 py-1 rounded-full shrink-0'
-          : 'bg-slate-200 text-slate-700 font-extrabold text-xs px-3 py-1 rounded-full shrink-0';
-      }
-      if (btnKid && btnParent) {
-        btnKid.className = !isParent
-          ? 'p-3.5 rounded-2xl border-2 border-violet-600 bg-violet-50 text-violet-900 text-left transition shadow-sm'
-          : 'p-3.5 rounded-2xl border-2 border-slate-200 bg-slate-50 text-slate-600 text-left transition hover:bg-slate-100';
-        btnParent.className = isParent
-          ? 'p-3.5 rounded-2xl border-2 border-violet-600 bg-violet-50 text-violet-900 text-left transition shadow-sm'
-          : 'p-3.5 rounded-2xl border-2 border-slate-200 bg-slate-50 text-slate-600 text-left transition hover:bg-slate-100';
-      }
-
-      const codeInput = document.getElementById('family-code-input');
-      if (codeInput && document.activeElement !== codeInput) {
-        codeInput.value = devicePrefs.familyCode || 'BARSIN-HOME';
-      }
-
-      const vapidInput = document.getElementById('fcm-vapid-input');
-      if (vapidInput && document.activeElement !== vapidInput) {
-        vapidInput.value = state.fcmVapidKey || '';
-      }
-
-      const workerInput = document.getElementById('push-worker-input');
-      if (workerInput && document.activeElement !== workerInput) {
-        workerInput.value = state.pushWorkerUrl || '';
-      }
-
-      const pushBadge = document.getElementById('native-push-status-badge');
-      if (pushBadge) {
-        const count = Array.isArray(state.parentPushTokens) ? state.parentPushTokens.length : 0;
-        const thisPhoneActive = count > 0 && !!devicePrefs.fcmToken && state.parentPushTokens.includes(devicePrefs.fcmToken);
-        pushBadge.textContent = thisPhoneActive
-          ? `✅ This Phone Linked (${count} total)`
-          : `${count} phone${count === 1 ? '' : 's'} linked`;
-        pushBadge.className = thisPhoneActive
-          ? 'bg-emerald-100 text-emerald-800 font-extrabold text-xs px-3 py-1 rounded-full'
-          : 'bg-slate-100 text-slate-600 font-extrabold text-xs px-3 py-1 rounded-full';
-      }
-
-      const ntfyInput = document.getElementById('ntfy-topic-input');
-      if (ntfyInput && document.activeElement !== ntfyInput) {
-        ntfyInput.value = state.ntfyTopic || '';
-      }
-
-      const ghSetup = document.getElementById('github-firebase-setup');
-      const hasInjectedConfig = (typeof __firebase_config !== 'undefined' && !!__firebase_config) || !!DEFAULT_FIREBASE_CONFIG;
-      if (ghSetup) {
-        ghSetup.classList.toggle('hidden', hasInjectedConfig);
-      }
-    }
 
     window.setDeviceRole = async (isParent) => {
       devicePrefs.isParentDevice = !!isParent;
       await saveDevicePrefs();
       updateSyncStatusUI(cloudConnected);
-      renderSyncPanel();
-      if (isParent) {
-        showToast('📱 Set to Parent Phone! Approval popups will appear on this device.');
-        checkPendingApprovalsForParentPhone();
-      } else {
-        dismissNotification(false);
-        showToast('🧒 Set to Kid Tablet! Approval popups are hidden on this device.');
-      }
+      renderParentDashboard();
+      if (isParent) checkPendingApprovalsForParentPhone();
+      showToast(isParent ? '📱 Set as Parent Phone (Approval popups ON)' : '🧒 Set as Kids Tablet (Approval popups OFF)');
     };
 
     window.saveFamilySyncCode = async () => {
@@ -3484,191 +3623,170 @@
       devicePrefs.familyCode = sanitizeFamilyCode(input.value);
       input.value = devicePrefs.familyCode;
       await saveDevicePrefs();
-      if (cloudDb && cloudUser) {
-        await attachFamilyRoomListener();
-        showToast(`☁️ Connected to Family Room: ${devicePrefs.familyCode}`);
-      } else {
-        await initCloudSync();
-        showToast(`Saved Family Room: ${devicePrefs.familyCode}`);
-      }
-    };
-
-    window.saveNativePushSettings = () => {
-      const vapidInput = document.getElementById('fcm-vapid-input');
-      const workerInput = document.getElementById('push-worker-input');
-      if (!vapidInput || !workerInput) return;
-      state.fcmVapidKey = vapidInput.value.trim();
-      state.pushWorkerUrl = workerInput.value.trim();
-      persistFamilyState(true);
-      playChime('pop');
-      showToast('🔔 Saved Push Settings! Now tap "Enable Push on This Phone".');
-    };
-
-    window.enablePushOnThisPhone = async () => {
-      const vapidKey = (document.getElementById('fcm-vapid-input')?.value || state.fcmVapidKey || '').trim();
-      const workerUrl = (document.getElementById('push-worker-input')?.value || state.pushWorkerUrl || '').trim();
-
-      if (!vapidKey || !workerUrl) {
-        showToast('Paste both the VAPID Key and Cloudflare Worker URL first!');
-        return;
-      }
-
-      state.fcmVapidKey = vapidKey;
-      state.pushWorkerUrl = workerUrl;
-
-      if (!('Notification' in window) || !('serviceWorker' in navigator)) {
-        showToast('Install ChoreCritter to your Home Screen first to enable push!');
-        return;
-      }
-
-      try {
-        const permission = await Notification.requestPermission();
-        if (permission !== 'granted') {
-          showToast('❌ Notification permission was blocked in browser settings.');
-          return;
-        }
-
-        const sdk = window.FirebaseSDK;
-        if (!sdk || !cloudApp || !sdk.getMessaging || !sdk.getToken) {
-          showToast('Waiting for Firebase connection — try again in 2 seconds.');
-          return;
-        }
-
-        setupForegroundMessaging(sdk);
-        if (!cloudMessaging) {
-          showToast('Push messaging not supported in this browser view. Open installed Home Screen app!');
-          return;
-        }
-
-        const swReg = await navigator.serviceWorker.register('./firebase-messaging-sw.js');
-        await navigator.serviceWorker.ready;
-
-        const token = await sdk.getToken(cloudMessaging, {
-          vapidKey,
-          serviceWorkerRegistration: swReg
-        });
-
-        if (!token) {
-          showToast('Could not generate push token — double-check your VAPID Key.');
-          return;
-        }
-
-        devicePrefs.fcmToken = token;
-        devicePrefs.isParentDevice = true;
-        await saveDevicePrefs();
-
-        if (!Array.isArray(state.parentPushTokens)) state.parentPushTokens = [];
-        if (!state.parentPushTokens.includes(token)) {
-          state.parentPushTokens.push(token);
-        }
-
-        persistFamilyState(true);
-        updateSyncStatusUI(cloudConnected);
-        playChime('success');
-        showToast('📲 Native ChoreCritter Push enabled on this phone!');
-      } catch (err) {
-        showToast('Push setup error: make sure firebase-messaging-sw.js is on GitHub.');
-      }
-    };
-
-    window.testNativePushAlert = async () => {
-      const workerUrl = (document.getElementById('push-worker-input')?.value || state.pushWorkerUrl || '').trim();
-      const tokens = Array.isArray(state.parentPushTokens) ? state.parentPushTokens.filter(Boolean) : [];
-      if (!workerUrl || tokens.length === 0) {
-        showToast('Tap "Enable Push on This Phone" first!');
-        return;
-      }
-      try {
-        const res = await fetch(workerUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            tokens,
-            title: 'ChoreCritter Test Buzz!',
-            body: 'Lock-screen alerts from ChoreCritter are working! ✨'
-          })
-        });
-        if (res.ok) {
-          showToast('🧪 Sent lock-screen buzz! Lock your phone to see it.');
-        } else {
-          showToast('Worker returned an error — check your Service Account JSON in Cloudflare.');
-        }
-      } catch (e) {
-        showToast('Could not reach Cloudflare Worker URL.');
-      }
-    };
-
-    window.clearRegisteredPushTokens = async () => {
-      state.parentPushTokens = [];
-      devicePrefs.fcmToken = '';
-      await saveDevicePrefs();
-      persistFamilyState(true);
-      showToast('Cleared linked push phones');
+      await attachFamilyRoomListener();
+      showToast(`☁️ Connected to room: ${devicePrefs.familyCode}`);
     };
 
     window.saveCustomFirebaseConfig = async () => {
       const input = document.getElementById('custom-firebase-config-input');
       if (!input) return;
-      const raw = input.value.trim();
-      try {
-        const parsed = JSON.parse(raw);
-        if (!parsed.apiKey || !parsed.projectId) {
-          showToast('Config must include apiKey and projectId!');
-          return;
-        }
-        devicePrefs.customFirebaseConfig = JSON.stringify(parsed);
-        await saveDevicePrefs();
-        await initCloudSync();
-        showToast('☁️ Firebase Cloud Sync connected!');
-      } catch (e) {
-        showToast('Invalid JSON — paste the { ... } firebaseConfig object');
-      }
+      devicePrefs.customFirebaseConfig = input.value.trim();
+      await saveDevicePrefs();
+      await initCloudSync();
+      showToast('Saved Firebase config');
     };
 
     window.clearCustomFirebaseConfig = async () => {
       devicePrefs.customFirebaseConfig = '';
       await saveDevicePrefs();
-      const input = document.getElementById('custom-firebase-config-input');
-      if (input) input.value = '';
-      updateSyncStatusUI(false, 'Cleared Custom Config');
-      showToast('Firebase config cleared');
+      showToast('Cleared custom config');
+    };
+
+    window.saveNativePushSettings = () => {
+      const vapid = (document.getElementById('fcm-vapid-input')?.value || '').trim();
+      const worker = (document.getElementById('push-worker-input')?.value || '').trim();
+      state.fcmVapidKey = vapid;
+      state.pushWorkerUrl = worker;
+      persistFamilyState(true);
+      showToast('💾 Saved Native Push settings!');
+    };
+
+    window.enablePushOnThisPhone = async () => {
+      saveNativePushSettings();
+      if (!state.fcmVapidKey) {
+        showToast('Paste your Firebase Web Push VAPID Key in Box 1 first!');
+        return;
+      }
+      if (!('Notification' in window) || !('serviceWorker' in navigator)) {
+        showToast('Install ChoreCritter to your Home Screen first to enable push!');
+        return;
+      }
+      try {
+        const perm = await Notification.requestPermission();
+        if (perm !== 'granted') {
+          showToast('Please allow notifications in your phone browser settings.');
+          return;
+        }
+        const reg = await navigator.serviceWorker.register('./firebase-messaging-sw.js');
+        const sdk = window.FirebaseSDK;
+        if (!sdk || !cloudApp || !sdk.getMessaging || !sdk.getToken) {
+          showToast('Firebase Messaging SDK still loading — try again in a second.');
+          return;
+        }
+        if (!cloudMessaging) cloudMessaging = sdk.getMessaging(cloudApp);
+        const token = await sdk.getToken(cloudMessaging, {
+          vapidKey: state.fcmVapidKey,
+          serviceWorkerRegistration: reg
+        });
+        if (!token) {
+          showToast('Could not generate push token — double-check your VAPID key.');
+          return;
+        }
+        devicePrefs.fcmToken = token;
+        devicePrefs.isParentDevice = true;
+        await saveDevicePrefs();
+        if (!Array.isArray(state.parentPushTokens)) state.parentPushTokens = [];
+        if (!state.parentPushTokens.includes(token)) {
+          state.parentPushTokens.push(token);
+        }
+        persistFamilyState(true);
+        playChime('success');
+        showToast('🔔 Lock-screen push enabled on this phone!');
+      } catch (err) {
+        showToast('Push setup error — check VAPID key & installed PWA.');
+      }
+    };
+
+    window.testNativePushAlert = async () => {
+      saveNativePushSettings();
+      if (!state.pushWorkerUrl || !state.parentPushTokens || state.parentPushTokens.length === 0) {
+        showToast('Save your Worker URL and tap "Enable Push on This Phone" first!');
+        return;
+      }
+      await sendNativePushAlert(
+        { name: 'Test Kid', avatar: '✨' },
+        { title: 'Lock-Screen Buzz Test', points: 10 }
+      );
+      showToast('🧪 Sent test push! Lock your phone screen to see the buzz.');
+    };
+
+    window.clearRegisteredPushTokens = () => {
+      state.parentPushTokens = [];
+      devicePrefs.fcmToken = '';
+      saveDevicePrefs();
+      persistFamilyState(true);
+      showToast('Cleared linked phones');
     };
 
     window.saveNtfyTopic = () => {
-      const input = document.getElementById('ntfy-topic-input');
-      if (!input) return;
-      state.ntfyTopic = input.value.trim();
+      const val = (document.getElementById('ntfy-topic-input')?.value || '').trim();
+      state.ntfyTopic = val;
       persistFamilyState(true);
-      showToast(state.ntfyTopic ? `📲 Saved backup ntfy topic: ${state.ntfyTopic}` : 'Backup ntfy topic cleared');
+      showToast('💾 Saved ntfy topic');
     };
 
     window.testNtfyAlert = async () => {
-      const input = document.getElementById('ntfy-topic-input');
-      const topic = (input?.value || state.ntfyTopic || '').trim();
-      if (!topic) {
-        showToast('Enter a secret ntfy topic name first!');
+      saveNtfyTopic();
+      if (!state.ntfyTopic) {
+        showToast('Enter an ntfy topic first!');
         return;
       }
-      state.ntfyTopic = topic;
-      persistFamilyState(false);
-      try {
-        await fetch(`https://ntfy.sh/${encodeURIComponent(topic)}`, {
-          method: 'POST',
-          headers: {
-            'Title': 'ChoreCritter Test Alert!',
-            'Priority': 'high',
-            'Tags': 'tada,star'
-          },
-          body: 'Your phone is connected to ChoreCritter chore alerts!'
-        });
-        showToast('🔔 Sent test ntfy buzz!');
-      } catch (e) {
-        showToast('Could not reach ntfy.sh — check connection');
+      await sendNtfyPush({ name: 'Test Kid', avatar: '✨' }, { title: 'Test Chore', points: 10 });
+      showToast('📲 Sent test ntfy alert!');
+    };
+
+    window.updateParentPin = () => {
+      const input = document.getElementById('new-pin-input');
+      const val = (input?.value || '').trim();
+      if (!/^\d{4}$/.test(val)) {
+        showToast('PIN must be exactly 4 digits!');
+        return;
       }
+      state.parentPin = val;
+      if (input) input.value = '';
+      persistFamilyState(true);
+      playChime('success');
+      showToast('🔑 Updated Parent PIN!');
     };
 
     // =========================================================================
-    // 9. BOOT APP
+    // 8. CENTERED PARENT PHONE APPROVAL POPUP MODAL
+    // =========================================================================
+    function showParentNotification(kid, chore) {
+      if (!devicePrefs.isParentDevice) return;
+      activeNotifKidId = kid.id;
+      activeNotifChoreId = chore.id;
+
+      const modal = document.getElementById('android-notif');
+      const titleEl = document.getElementById('notif-title');
+      const bodyEl = document.getElementById('notif-body');
+      if (!modal || !titleEl || !bodyEl) return;
+
+      titleEl.textContent = `${kid.avatar} ${kid.name} finished "${chore.title}"!`;
+      bodyEl.textContent = `Tap Approve Stars to award +${chore.points} ⭐`;
+      modal.classList.remove('hidden');
+      if (navigator.vibrate) navigator.vibrate([180, 80, 180]);
+    }
+
+    window.approveFromNotification = () => {
+      if (activeNotifKidId && activeNotifChoreId) {
+        approveChore(activeNotifKidId, activeNotifChoreId);
+      }
+      dismissNotification(false);
+    };
+
+    window.dismissNotification = (rememberDismissal = true) => {
+      if (rememberDismissal && activeNotifKidId && activeNotifChoreId) {
+        dismissedPendingKeys.add(`${activeNotifKidId}:${activeNotifChoreId}`);
+      }
+      activeNotifKidId = null;
+      activeNotifChoreId = null;
+      const modal = document.getElementById('android-notif');
+      if (modal) modal.classList.add('hidden');
+    };
+
+    // =========================================================================
+    // 9. BOOT SEQUENCE
     // =========================================================================
     async function bootApp() {
       await loadDevicePrefs();
@@ -3676,7 +3794,7 @@
       updateSyncStatusUI(false, 'Connecting Sync...');
       showPage('page-profiles');
       renderAll();
-      await initCloudSync();
+      initCloudSync();
     }
 
     if (document.readyState === 'loading') {
