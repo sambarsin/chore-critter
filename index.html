@@ -99,20 +99,20 @@
     <div id="toast-msg-inner" class="bg-slate-900/95 text-white font-display font-bold text-xs sm:text-sm px-5 py-3 rounded-2xl shadow-2xl border border-white/15 text-center max-w-md animate-pop"></div>
   </div>
 
-  <!-- Centered Parent Phone Approval Popup Modal (Only shown on Parent Phone devices) -->
+  <!-- Centered Parent Phone Popup Modal (Chores & Achieved Real-Life Goals) -->
   <div id="android-notif" class="hidden fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="w-full max-w-md bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl border-2 border-violet-300 p-4 animate-pop">
       <div class="flex items-start gap-3">
-        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-violet-500 to-fuchsia-500 flex items-center justify-center text-white text-xl shadow shrink-0">🔔</div>
+        <div id="notif-icon" class="w-11 h-11 rounded-2xl bg-gradient-to-br from-violet-500 to-fuchsia-500 flex items-center justify-center text-white text-xl shadow shrink-0">🔔</div>
         <div class="min-w-0 flex-1">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-[10px] font-extrabold uppercase tracking-wider text-violet-600">Parent Phone · Approval Needed</span>
+            <span id="notif-label" class="text-[10px] font-extrabold uppercase tracking-wider text-violet-600">Parent Phone · Approval Needed</span>
             <button onclick="dismissNotification()" class="text-slate-400 hover:text-slate-600 text-xs font-extrabold px-1.5 py-0.5">✕</button>
           </div>
           <p id="notif-title" class="font-display font-bold text-base text-slate-800 leading-tight mt-0.5"></p>
           <p id="notif-body" class="text-xs font-bold text-slate-500 mt-0.5"></p>
           <div class="flex gap-2 mt-3">
-            <button onclick="approveFromNotification()" class="flex-1 bg-emerald-500 hover:bg-emerald-600 active:scale-95 text-white font-extrabold text-xs py-2.5 rounded-xl shadow-sm transition">
+            <button id="notif-primary-btn" onclick="approveFromNotification()" class="flex-1 bg-emerald-500 hover:bg-emerald-600 active:scale-95 text-white font-extrabold text-xs py-2.5 rounded-xl shadow-sm transition">
               ✅ Approve Stars
             </button>
             <button onclick="dismissNotification()" class="px-3.5 bg-slate-100 hover:bg-slate-200 text-slate-600 font-extrabold text-xs py-2.5 rounded-xl transition">
@@ -406,7 +406,7 @@
           🧹 Chores
         </button>
         <button id="ptab-rewards" onclick="switchParentTab('rewards')" class="px-4 py-2.5 rounded-2xl font-display font-bold text-xs sm:text-sm whitespace-nowrap transition">
-          🎁 Rewards
+          🎁 Rewards <span id="rewards-pending-badge" class="hidden ml-1 bg-fuchsia-500 text-white text-[10px] px-1.5 py-0.5 rounded-full">0</span>
         </button>
         <button id="ptab-sync" onclick="switchParentTab('sync')" class="px-4 py-2.5 rounded-2xl font-display font-bold text-xs sm:text-sm whitespace-nowrap transition">
           📱 Sync &amp; Alerts
@@ -509,6 +509,43 @@
 
       <!-- SUBTAB 4: REAL-LIFE REWARDS -->
       <div id="ppanel-rewards" class="hidden space-y-4">
+        <!-- Real-Life Goal Achievement Tracker -->
+        <div class="bg-white rounded-3xl p-5 shadow-md border-2 border-fuchsia-200 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="font-display font-bold text-lg text-slate-800">🎯 Real-Life Goal Tracker</h3>
+              <p class="text-xs font-bold text-slate-500">Track goals your kids have earned and mark them off once completed.</p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span id="tracker-waiting-pill" class="bg-fuchsia-100 text-fuchsia-800 font-extrabold text-xs px-3 py-1 rounded-full">0 Waiting</span>
+              <span id="tracker-done-pill" class="bg-emerald-100 text-emerald-800 font-extrabold text-xs px-3 py-1 rounded-full">0 Completed</span>
+            </div>
+          </div>
+
+          <!-- Achieved & Waiting to Complete -->
+          <div class="space-y-2">
+            <h4 class="text-xs font-extrabold uppercase tracking-wider text-fuchsia-700">🔔 Achieved &amp; Waiting to Complete</h4>
+            <div id="parent-goals-pending-list" class="space-y-2"></div>
+          </div>
+
+          <!-- Kids' Current Goal Progress -->
+          <div class="pt-3 border-t border-slate-100 space-y-2">
+            <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">📊 Kids' Active Goal Progress</h4>
+            <div id="parent-goals-progress-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+          </div>
+
+          <!-- Completed History -->
+          <div class="pt-3 border-t border-slate-100 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <h4 class="text-xs font-extrabold uppercase tracking-wider text-emerald-700">🏆 Completed Goals History</h4>
+              <button id="clear-completed-goals-btn" onclick="clearCompletedGoalClaims()" class="hidden text-[11px] font-extrabold text-slate-400 hover:text-rose-600 transition">
+                Clear History
+              </button>
+            </div>
+            <div id="parent-goals-completed-list" class="space-y-2"></div>
+          </div>
+        </div>
+
         <div class="bg-white rounded-3xl p-5 shadow-md border border-slate-200 space-y-3">
           <h3 class="font-display font-bold text-lg text-slate-800">Add a Real-Life Reward</h3>
           <p class="text-xs font-bold text-slate-500">Set how many ⭐ stars/points your child needs to reach each real-life reward goal.</p>
@@ -962,18 +999,34 @@
     }
 
     function checkPendingApprovalsForParentPhone() {
-      if (!devicePrefs.isParentDevice || !state || !state.requireApproval) {
+      if (!devicePrefs.isParentDevice || !state) {
         dismissNotification(false);
         return;
       }
 
-      for (const chore of state.chores) {
-        for (const kid of state.kids) {
-          if (chore.statusByKid?.[kid.id] === 'pending') {
-            const key = `${kid.id}:${chore.id}`;
+      // 1. Check achieved real-life goals waiting to be marked complete (always active)
+      if (Array.isArray(state.claimedRewards)) {
+        for (const claim of state.claimedRewards) {
+          if (claim.status === 'pending') {
+            const key = `reward:${claim.id}`;
             if (!dismissedPendingKeys.has(key)) {
-              showParentNotification(kid, chore);
+              showParentGoalNotification(claim);
               return;
+            }
+          }
+        }
+      }
+
+      // 2. Check pending chore approvals (when requireApproval is enabled)
+      if (state.requireApproval && Array.isArray(state.chores) && Array.isArray(state.kids)) {
+        for (const chore of state.chores) {
+          for (const kid of state.kids) {
+            if (chore.statusByKid?.[kid.id] === 'pending') {
+              const key = `chore:${kid.id}:${chore.id}`;
+              if (!dismissedPendingKeys.has(key)) {
+                showParentNotification(kid, chore);
+                return;
+              }
             }
           }
         }
@@ -1011,6 +1064,41 @@
           body: `${kid.avatar} ${kid.name} completed "${chore.title}" (+${chore.points} Stars). Open ChoreCritter on your phone to approve!`
         });
       } catch (e) {}
+    }
+
+    async function sendParentPushPayload(title, body, tags = 'trophy,gift,tada') {
+      const workerUrl = (state?.pushWorkerUrl || '').trim();
+      const tokens = Array.isArray(state?.parentPushTokens) ? state.parentPushTokens.filter(Boolean) : [];
+      if (workerUrl && tokens.length > 0) {
+        try {
+          await fetch(workerUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ tokens, title, body })
+          });
+        } catch (e) {}
+      }
+
+      const topic = (state?.ntfyTopic || '').trim();
+      if (topic) {
+        try {
+          await fetch(`https://ntfy.sh/${encodeURIComponent(topic)}`, {
+            method: 'POST',
+            headers: {
+              'Title': title,
+              'Priority': 'high',
+              'Tags': tags
+            },
+            body
+          });
+        } catch (e) {}
+      }
+    }
+
+    async function sendGoalAchievedPush(kid, reward) {
+      const title = `ChoreCritter Goal Achieved: ${kid.name}!`;
+      const body = `${kid.avatar} ${kid.name} earned "${reward.emoji} ${reward.title}" (${reward.cost} Stars). Open Parent Mode → Rewards to mark it complete!`;
+      await sendParentPushPayload(title, body, 'trophy,gift,tada');
     }
 
     // =========================================================================
@@ -1094,6 +1182,22 @@
     let enteredPin = '';
     let activeNotifKidId = null;
     let activeNotifChoreId = null;
+    let activeNotifType = null; // 'chore' | 'reward'
+    let activeNotifClaimId = null;
+
+    function formatGoalTime(ts) {
+      if (!ts) return '';
+      try {
+        return new Date(ts).toLocaleString([], {
+          month: 'short',
+          day: 'numeric',
+          hour: 'numeric',
+          minute: '2-digit'
+        });
+      } catch (e) {
+        return '';
+      }
+    }
 
     function slugifyModelName(name) {
       const clean = (name || 'user').toLowerCase().replace(/[^a-z0-9]+/g, '').trim() || 'user';
@@ -1171,7 +1275,8 @@
           { id: 'r1', title: 'Pick Family Movie Night', emoji: '🎬', cost: 50 },
           { id: 'r2', title: '15 Min Extra Screen Time', emoji: '🎮', cost: 40 },
           { id: 'r3', title: 'Special Ice Cream Treat', emoji: '🍦', cost: 60 }
-        ]
+        ],
+        claimedRewards: []
       };
     }
 
@@ -1185,6 +1290,11 @@
       if (typeof raw.ntfyTopic !== 'string') raw.ntfyTopic = '';
       if (!Array.isArray(raw.chores)) raw.chores = createDefaultState().chores;
       if (!Array.isArray(raw.rewards)) raw.rewards = createDefaultState().rewards;
+      if (!Array.isArray(raw.claimedRewards)) raw.claimedRewards = [];
+      raw.claimedRewards.forEach(claim => {
+        if (!claim.status) claim.status = 'pending';
+        if (!claim.claimedAt) claim.claimedAt = Date.now();
+      });
 
       raw.kids.forEach((kid, idx) => {
         if (!kid.modelFile) kid.modelFile = slugifyModelName(kid.name);
@@ -2414,23 +2524,28 @@
     }
 
     function updatePendingIndicators() {
-      let count = 0;
+      let pendingChores = 0;
       if (state && Array.isArray(state.chores) && Array.isArray(state.kids)) {
         state.chores.forEach(c => {
           state.kids.forEach(k => {
-            if (c.statusByKid?.[k.id] === 'pending') count++;
+            if (c.statusByKid?.[k.id] === 'pending') pendingChores++;
           });
         });
       }
+      const pendingGoals = Array.isArray(state?.claimedRewards)
+        ? state.claimedRewards.filter(c => c.status === 'pending').length
+        : 0;
+      const total = pendingChores + pendingGoals;
+
       const headerDot = document.getElementById('header-pending-dot');
       if (headerDot) {
-        headerDot.textContent = count;
-        headerDot.classList.toggle('hidden', count === 0);
+        headerDot.textContent = total;
+        headerDot.classList.toggle('hidden', total === 0);
       }
       const kidDot = document.getElementById('kid-header-pending-dot');
       if (kidDot) {
-        kidDot.textContent = count;
-        kidDot.classList.toggle('hidden', count === 0);
+        kidDot.textContent = total;
+        kidDot.classList.toggle('hidden', total === 0);
       }
     }
 
@@ -2524,12 +2639,33 @@
         ? state.rewards.find(r => r.id === kid.activeGoalRewardId)
         : null;
 
+      const kidPendingClaims = (state.claimedRewards || []).filter(
+        c => c.kidId === kid.id && c.status === 'pending'
+      );
+      const pendingStripHtml = kidPendingClaims.length > 0 ? `
+        <div class="mt-2 bg-emerald-50 border-2 border-emerald-200 rounded-2xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 text-xs font-extrabold text-emerald-800">
+            <span>🎉</span>
+            <span>Earned &amp; waiting on Mom/Dad:</span>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            ${kidPendingClaims.map(c => `
+              <span class="inline-flex items-center gap-1 bg-white border border-emerald-300 text-emerald-900 font-bold text-xs px-2.5 py-1 rounded-full shadow-xs">
+                <span>${c.rewardEmoji}</span>
+                <span>${c.rewardTitle}</span>
+              </span>
+            `).join('')}
+          </div>
+        </div>
+      ` : '';
+
       if (!activeGoal) {
         if (!state.rewards || state.rewards.length === 0) {
           wrap.innerHTML = `
             <div class="bg-white/90 rounded-2xl px-4 py-3 border-2 border-dashed border-fuchsia-200 flex items-center justify-between gap-2">
               <span class="text-xs font-extrabold text-slate-500">🎁 No real-life rewards set yet — Mom or Dad can add rewards in Parent Mode!</span>
             </div>
+            ${pendingStripHtml}
           `;
           return;
         }
@@ -2562,6 +2698,7 @@
               `).join('')}
             </div>
           </div>
+          ${pendingStripHtml}
         `;
         return;
       }
@@ -2612,6 +2749,7 @@
             <div class="h-full rounded-full transition-all duration-500 ${reached ? 'bg-gradient-to-r from-emerald-400 via-teal-400 to-amber-400' : 'bg-gradient-to-r from-amber-400 via-fuchsia-500 to-violet-600'}" style="width: ${pct}%"></div>
           </div>
         </div>
+        ${pendingStripHtml}
       `;
     }
 
@@ -3044,6 +3182,38 @@
       showToast(`🎯 Locked in goal: ${reward.emoji} ${reward.title} (${reward.cost} ⭐)!`);
     };
 
+    function recordGoalClaim(kid, reward, notifyParents = true) {
+      if (!Array.isArray(state.claimedRewards)) state.claimedRewards = [];
+
+      kid.stars -= reward.cost;
+      kid.activeGoalRewardId = null;
+
+      const claim = {
+        id: 'claim_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        kidId: kid.id,
+        kidName: kid.name,
+        kidAvatar: kid.avatar || '🦄',
+        rewardId: reward.id,
+        rewardTitle: reward.title,
+        rewardEmoji: reward.emoji || '🎁',
+        cost: reward.cost,
+        status: 'pending',
+        claimedAt: Date.now(),
+        completedAt: null
+      };
+
+      state.claimedRewards.unshift(claim);
+      persistFamilyState(true);
+
+      if (notifyParents) {
+        sendGoalAchievedPush(kid, reward);
+        if (devicePrefs.isParentDevice) {
+          showParentGoalNotification(claim);
+        }
+      }
+      return claim;
+    }
+
     window.claimGoalReward = () => {
       const kid = getActiveKid();
       if (!kid || !kid.activeGoalRewardId) return;
@@ -3059,13 +3229,11 @@
         return;
       }
 
-      kid.stars -= reward.cost;
-      kid.activeGoalRewardId = null;
-      persistFamilyState(true);
+      recordGoalClaim(kid, reward, true);
       launchConfetti();
       triggerSparkles();
       playChime('success');
-      showToast(`🎉 Claimed "${reward.title}"! Show Mom or Dad & pick your next goal!`);
+      showToast(`🎉 Claimed "${reward.title}"! Mom & Dad have been notified!`);
     };
 
     window.completeChore = (choreId) => {
@@ -3376,6 +3544,134 @@
         `).join('');
       }
 
+      // 4a. Render Real-Life Goal Tracker
+      const allClaims = Array.isArray(state.claimedRewards) ? state.claimedRewards : [];
+      const pendingClaims = allClaims
+        .filter(c => c.status === 'pending')
+        .sort((a, b) => (b.claimedAt || 0) - (a.claimedAt || 0));
+      const completedClaims = allClaims
+        .filter(c => c.status === 'completed')
+        .sort((a, b) => (b.completedAt || 0) - (a.completedAt || 0));
+
+      const rewardsBadge = document.getElementById('rewards-pending-badge');
+      if (rewardsBadge) {
+        rewardsBadge.textContent = pendingClaims.length;
+        rewardsBadge.classList.toggle('hidden', pendingClaims.length === 0);
+      }
+      const waitingPill = document.getElementById('tracker-waiting-pill');
+      if (waitingPill) waitingPill.textContent = `${pendingClaims.length} Waiting`;
+      const donePill = document.getElementById('tracker-done-pill');
+      if (donePill) donePill.textContent = `${completedClaims.length} Completed`;
+
+      const pendingGoalsList = document.getElementById('parent-goals-pending-list');
+      if (pendingGoalsList) {
+        if (pendingClaims.length === 0) {
+          pendingGoalsList.innerHTML = `<div class="text-center py-4 bg-slate-50 rounded-2xl border border-dashed border-slate-200 text-slate-400 font-bold text-xs">No earned goals waiting to be fulfilled right now.</div>`;
+        } else {
+          pendingGoalsList.innerHTML = pendingClaims.map(claim => `
+            <div class="bg-fuchsia-50 border-2 border-fuchsia-300 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-11 h-11 rounded-2xl bg-white border border-fuchsia-200 flex items-center justify-center text-2xl shrink-0">
+                  ${claim.rewardEmoji}
+                </div>
+                <div class="min-w-0">
+                  <p class="font-display font-bold text-sm sm:text-base text-slate-800">
+                    ${claim.kidAvatar} ${claim.kidName}: ${claim.rewardTitle}
+                  </p>
+                  <p class="text-[11px] font-extrabold text-fuchsia-700">
+                    ⭐ ${claim.cost} Stars redeemed · Earned ${formatGoalTime(claim.claimedAt)}
+                  </p>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <button onclick="completeClaimedReward('${claim.id}')" class="bg-emerald-500 hover:bg-emerald-600 active:scale-95 text-white font-extrabold text-xs px-3.5 py-2 rounded-xl shadow-xs transition">
+                  ✅ Mark Complete
+                </button>
+                <button onclick="refundClaimedReward('${claim.id}')" title="Cancel & refund stars" class="bg-white hover:bg-rose-50 border border-slate-200 hover:border-rose-200 text-slate-600 hover:text-rose-700 font-extrabold text-xs px-2.5 py-2 rounded-xl transition">
+                  ↩️ Refund
+                </button>
+              </div>
+            </div>
+          `).join('');
+        }
+      }
+
+      const progressGoalsList = document.getElementById('parent-goals-progress-list');
+      if (progressGoalsList) {
+        progressGoalsList.innerHTML = state.kids.map(kid => {
+          const goal = kid.activeGoalRewardId
+            ? state.rewards.find(r => r.id === kid.activeGoalRewardId)
+            : null;
+          if (!goal) {
+            return `
+              <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="text-xl">${kid.avatar}</span>
+                  <div class="min-w-0">
+                    <p class="font-display font-bold text-sm text-slate-800 truncate">${kid.name}</p>
+                    <p class="text-[11px] font-bold text-slate-400">No active goal selected (⭐ ${kid.stars})</p>
+                  </div>
+                </div>
+              </div>
+            `;
+          }
+          const target = Math.max(1, Number(goal.cost) || 1);
+          const pct = Math.min(100, Math.round((kid.stars / target) * 100));
+          const ready = kid.stars >= target;
+          return `
+            <div class="rounded-2xl p-3 border-2 space-y-2 ${ready ? 'bg-emerald-50/70 border-emerald-300' : 'bg-slate-50 border-slate-200'}">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="text-xl">${kid.avatar}</span>
+                  <div class="min-w-0">
+                    <p class="font-display font-bold text-sm text-slate-800 truncate">${kid.name} → ${goal.emoji} ${goal.title}</p>
+                    <p class="text-[11px] font-extrabold ${ready ? 'text-emerald-700' : 'text-amber-700'}">
+                      ⭐ ${kid.stars} / ${target} (${pct}%)${ready ? ' · Ready to claim!' : ''}
+                    </p>
+                  </div>
+                </div>
+                ${ready ? `
+                  <button onclick="claimKidGoalFromParent('${kid.id}')" class="bg-fuchsia-600 hover:bg-fuchsia-700 text-white font-extrabold text-[11px] px-2.5 py-1.5 rounded-xl shrink-0">
+                    🎁 Claim
+                  </button>
+                ` : ''}
+              </div>
+              <div class="w-full h-2 bg-white rounded-full overflow-hidden border border-slate-200">
+                <div class="h-full rounded-full ${ready ? 'bg-emerald-500' : 'bg-gradient-to-r from-amber-400 to-fuchsia-500'}" style="width: ${pct}%"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const completedGoalsList = document.getElementById('parent-goals-completed-list');
+      const clearHistoryBtn = document.getElementById('clear-completed-goals-btn');
+      if (clearHistoryBtn) clearHistoryBtn.classList.toggle('hidden', completedClaims.length === 0);
+      if (completedGoalsList) {
+        if (completedClaims.length === 0) {
+          completedGoalsList.innerHTML = `<div class="text-center py-3 text-slate-400 font-bold text-xs">Completed real-life rewards will appear here.</div>`;
+        } else {
+          completedGoalsList.innerHTML = completedClaims.map(claim => `
+            <div class="bg-emerald-50/60 border border-emerald-200 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="text-xl">✅</span>
+                <div class="min-w-0">
+                  <p class="font-display font-bold text-sm text-emerald-950 truncate">
+                    ${claim.kidAvatar} ${claim.kidName}: ${claim.rewardEmoji} ${claim.rewardTitle}
+                  </p>
+                  <p class="text-[11px] font-bold text-emerald-700">
+                    Completed ${formatGoalTime(claim.completedAt)} · ⭐ ${claim.cost} Stars
+                  </p>
+                </div>
+              </div>
+              <button onclick="reopenClaimedReward('${claim.id}')" class="bg-white hover:bg-slate-100 border border-emerald-200 text-slate-600 font-extrabold text-[11px] px-2.5 py-1.5 rounded-xl shrink-0">
+                Undo
+              </button>
+            </div>
+          `).join('');
+        }
+      }
+
       // 4. Render Rewards List (With Editable Star Goal Points)
       const rewardsList = document.getElementById('parent-rewards-list');
       if (rewardsList) {
@@ -3445,12 +3741,21 @@
       const chore = state.chores.find(c => c.id === choreId);
       if (!kid || !chore) return;
       if (!chore.statusByKid) chore.statusByKid = {};
+      const prevStars = kid.stars;
       chore.statusByKid[kid.id] = 'approved';
       kid.stars += chore.points;
-      dismissedPendingKeys.delete(`${kid.id}:${chore.id}`);
+      dismissedPendingKeys.delete(`chore:${kid.id}:${chore.id}`);
       persistFamilyState(true);
       playChime('success');
-      showToast(`✅ Approved ${kid.name}'s chore (+${chore.points} ⭐)!`);
+
+      const activeGoal = kid.activeGoalRewardId
+        ? state.rewards.find(r => r.id === kid.activeGoalRewardId)
+        : null;
+      if (activeGoal && prevStars < activeGoal.cost && kid.stars >= activeGoal.cost) {
+        showToast(`🎉 Approved! ${kid.name} just hit their goal for ${activeGoal.emoji} ${activeGoal.title}!`);
+      } else {
+        showToast(`✅ Approved ${kid.name}'s chore (+${chore.points} ⭐)!`);
+      }
     };
 
     window.rejectChore = (kidId, choreId) => {
@@ -3458,9 +3763,66 @@
       if (!chore) return;
       if (!chore.statusByKid) chore.statusByKid = {};
       chore.statusByKid[kidId] = 'todo';
-      dismissedPendingKeys.delete(`${kidId}:${choreId}`);
+      dismissedPendingKeys.delete(`chore:${kidId}:${choreId}`);
       persistFamilyState(true);
       showToast('↩️ Sent chore back to To-Do list');
+    };
+
+    window.claimKidGoalFromParent = (kidId) => {
+      const kid = state.kids.find(k => k.id === kidId);
+      if (!kid || !kid.activeGoalRewardId) return;
+      const reward = state.rewards.find(r => r.id === kid.activeGoalRewardId);
+      if (!reward || kid.stars < reward.cost) return;
+
+      recordGoalClaim(kid, reward, false);
+      playChime('success');
+      showToast(`🎯 Logged "${reward.title}" for ${kid.name} in the tracker!`);
+    };
+
+    window.completeClaimedReward = (claimId) => {
+      const claim = (state.claimedRewards || []).find(c => c.id === claimId);
+      if (!claim) return;
+      claim.status = 'completed';
+      claim.completedAt = Date.now();
+      dismissedPendingKeys.delete(`reward:${claim.id}`);
+      persistFamilyState(true);
+      launchConfetti();
+      playChime('success');
+      showToast(`✅ Marked "${claim.rewardTitle}" complete for ${claim.kidName}!`);
+    };
+
+    window.reopenClaimedReward = (claimId) => {
+      const claim = (state.claimedRewards || []).find(c => c.id === claimId);
+      if (!claim) return;
+      claim.status = 'pending';
+      claim.completedAt = null;
+      dismissedPendingKeys.add(`reward:${claim.id}`);
+      persistFamilyState(true);
+      showToast(`↩️ Moved "${claim.rewardTitle}" back to Waiting`);
+    };
+
+    window.refundClaimedReward = (claimId) => {
+      const idx = (state.claimedRewards || []).findIndex(c => c.id === claimId);
+      if (idx < 0) return;
+      const claim = state.claimedRewards[idx];
+      const kid = state.kids.find(k => k.id === claim.kidId);
+      if (kid) {
+        kid.stars += Number(claim.cost) || 0;
+        if (!kid.activeGoalRewardId && state.rewards.some(r => r.id === claim.rewardId)) {
+          kid.activeGoalRewardId = claim.rewardId;
+        }
+      }
+      dismissedPendingKeys.delete(`reward:${claim.id}`);
+      state.claimedRewards.splice(idx, 1);
+      persistFamilyState(true);
+      showToast(`↩️ Cancelled & refunded ⭐ ${claim.cost} stars to ${claim.kidName}`);
+    };
+
+    window.clearCompletedGoalClaims = () => {
+      if (!Array.isArray(state.claimedRewards)) return;
+      state.claimedRewards = state.claimedRewards.filter(c => c.status !== 'completed');
+      persistFamilyState(true);
+      showToast('🧹 Cleared completed goal history');
     };
 
     window.resetAllChoresForNewDay = () => {
@@ -3750,35 +4112,76 @@
     };
 
     // =========================================================================
-    // 8. CENTERED PARENT PHONE APPROVAL POPUP MODAL
+    // 8. CENTERED PARENT PHONE POPUP MODAL (CHORES & REAL-LIFE GOALS)
     // =========================================================================
     function showParentNotification(kid, chore) {
       if (!devicePrefs.isParentDevice) return;
+      activeNotifType = 'chore';
       activeNotifKidId = kid.id;
       activeNotifChoreId = chore.id;
+      activeNotifClaimId = null;
 
       const modal = document.getElementById('android-notif');
+      const iconEl = document.getElementById('notif-icon');
+      const labelEl = document.getElementById('notif-label');
       const titleEl = document.getElementById('notif-title');
       const bodyEl = document.getElementById('notif-body');
+      const primaryBtn = document.getElementById('notif-primary-btn');
       if (!modal || !titleEl || !bodyEl) return;
 
+      if (iconEl) iconEl.textContent = '🔔';
+      if (labelEl) labelEl.textContent = 'Parent Phone · Approval Needed';
+      if (primaryBtn) primaryBtn.textContent = '✅ Approve Stars';
       titleEl.textContent = `${kid.avatar} ${kid.name} finished "${chore.title}"!`;
       bodyEl.textContent = `Tap Approve Stars to award +${chore.points} ⭐`;
       modal.classList.remove('hidden');
       if (navigator.vibrate) navigator.vibrate([180, 80, 180]);
     }
 
+    function showParentGoalNotification(claim) {
+      if (!devicePrefs.isParentDevice || !claim) return;
+      activeNotifType = 'reward';
+      activeNotifClaimId = claim.id;
+      activeNotifKidId = claim.kidId;
+      activeNotifChoreId = null;
+
+      const modal = document.getElementById('android-notif');
+      const iconEl = document.getElementById('notif-icon');
+      const labelEl = document.getElementById('notif-label');
+      const titleEl = document.getElementById('notif-title');
+      const bodyEl = document.getElementById('notif-body');
+      const primaryBtn = document.getElementById('notif-primary-btn');
+      if (!modal || !titleEl || !bodyEl) return;
+
+      if (iconEl) iconEl.textContent = claim.rewardEmoji || '🎁';
+      if (labelEl) labelEl.textContent = 'Parent Phone · Real-Life Goal Achieved!';
+      if (primaryBtn) primaryBtn.textContent = '✅ Mark Complete';
+      titleEl.textContent = `🎉 ${claim.kidAvatar} ${claim.kidName} earned "${claim.rewardTitle}"!`;
+      bodyEl.textContent = `Redeemed ⭐ ${claim.cost} Stars. Mark complete now, or tap Later to keep it in Parent Mode → Rewards.`;
+      modal.classList.remove('hidden');
+      if (navigator.vibrate) navigator.vibrate([220, 80, 220, 80, 220]);
+    }
+
     window.approveFromNotification = () => {
-      if (activeNotifKidId && activeNotifChoreId) {
+      if (activeNotifType === 'reward' && activeNotifClaimId) {
+        completeClaimedReward(activeNotifClaimId);
+      } else if (activeNotifKidId && activeNotifChoreId) {
         approveChore(activeNotifKidId, activeNotifChoreId);
       }
       dismissNotification(false);
+      setTimeout(checkPendingApprovalsForParentPhone, 150);
     };
 
     window.dismissNotification = (rememberDismissal = true) => {
-      if (rememberDismissal && activeNotifKidId && activeNotifChoreId) {
-        dismissedPendingKeys.add(`${activeNotifKidId}:${activeNotifChoreId}`);
+      if (rememberDismissal) {
+        if (activeNotifType === 'reward' && activeNotifClaimId) {
+          dismissedPendingKeys.add(`reward:${activeNotifClaimId}`);
+        } else if (activeNotifKidId && activeNotifChoreId) {
+          dismissedPendingKeys.add(`chore:${activeNotifKidId}:${activeNotifChoreId}`);
+        }
       }
+      activeNotifType = null;
+      activeNotifClaimId = null;
       activeNotifKidId = null;
       activeNotifChoreId = null;
       const modal = document.getElementById('android-notif');
